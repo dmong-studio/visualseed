@@ -1,0 +1,204 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests Labo — vue « Combinaison »</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+// Vue « Combinaison » du panneau Générateur (chantier Labo, étape 4) : l'image du Labo est
+// celle de la galerie (pixels comparés à renderGenerator), plusieurs axes à la fois ; la
+// vitrine se compose là et enregistre exactement l'image affichée.
+import { runInFrame } from './harness.js';
+import { renderGenerator, pickAxes, axisSamples } from '../../js/generator.js';
+import { VisualSeed } from '../../js/VisualSeed.js';
+
+const DRAFT_KEY = 'visualseed:draft-generator';
+localStorage.removeItem(DRAFT_KEY);
+localStorage.setItem('visualseed:locale', 'fr');
+const draft = () => JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null');
+
+// Manifesto : 6 axes (dont Densité, continu), 3 calques, textures ; l'image « dessau » de sa
+// vitrine fixe 3 axes et laisse les 3 autres à la graine
+const manifesto = await (await fetch('../../generators/manifesto.json')).json();
+await VisualSeed.initTextures();
+
+const gallery = (gen, seed, axes, width, height) => {
+    const c = Object.assign(document.createElement('canvas'), { width, height });
+    renderGenerator(c, gen, seed, axes);
+    return c;
+};
+const pixels = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+/** Nombre d'octets différents entre deux canvas (-1 : tailles différentes). */
+const diff = (a, b) => {
+    const [pa, pb] = [pixels(a), pixels(b)];
+    if (pa.length !== pb.length) return -1;
+    let n = 0;
+    for (let i = 0; i < pa.length; i++) if (pa[i] !== pb[i]) n++;
+    return n;
+};
+
+runInFrame('../../lab.html?generator=manifesto', async ({ w, d, ok, wait }) => {
+    const $ = id => d.getElementById(id);
+    const panel = () => $('gen-body');
+    const q = sel => panel().querySelector(sel);
+    const fire = (el, type) => el.dispatchEvent(new w.Event(type, { bubbles: true }));
+    const step = 400;
+    const group = 750; // retouches regroupées par l'historique : 500 ms, plus une marge
+    const badge = () => $('gen-mode-badge').textContent;
+    const canvas = () => $('lab-canvas');
+    const asGallery = (gen, seed, axes) => diff(canvas(), gallery(gen, seed, axes, canvas().width, canvas().height));
+    const menu = name => q(`select[data-field="combo"][data-axis="${name}"]`);
+    const menus = () => [...panel().querySelectorAll('select[data-field="combo"]')].map(m => `${m.dataset.axis}=${m.value}`).join(' ');
+    // Comme au clavier ou à la souris : le menu a le focus quand sa valeur change
+    const choose = (name, value) => { const m = menu(name); m.focus(); m.value = value; fire(m, 'input'); fire(m, 'change'); };
+    const press = (key, shift = false) => d.body.dispatchEvent(new w.KeyboardEvent('keydown', { key: shift ? key.toUpperCase() : key, ctrlKey: true, shiftKey: shift, bubbles: true, cancelable: true }));
+    const add = () => q('[data-action="add-showcase"]');
+    const open = i => q(`[data-action="open-showcase"][data-index="${i}"]`);
+    const label = name => manifesto.axes[name].label;
+
+    for (let i = 0; i < 80 && !/Base/.test(badge()); i++) await wait(100);
+    ok('Manifesto ouvert dans le Labo, en mode Base', /Base/.test(badge()) && draft()?.id === 'manifesto', badge());
+    const seedBefore = $('p-seed').value;
+    const count = draft().showcase.length;
+
+    // --- Vitrine : bouton désactivé hors de la vue ---
+    ok('hors de la vue : « + Ajouter l\'image actuelle » désactivé, aide reliée',
+        add().getAttribute('aria-disabled') === 'true' && /^Ouvrez « Combinaison »/.test($(add().getAttribute('aria-describedby'))?.textContent ?? ''));
+    add().click(); await wait(step);
+    ok('bouton désactivé : aucune image ajoutée', draft().showcase.length === count);
+
+    // --- Rouvrir l'image « dessau » ---
+    const dessau = manifesto.showcase.findIndex(s => s.seed === 'dessau');
+    const axesDessau = manifesto.showcase[dessau].axes;
+    ok('vitrine : chaque graine est un bouton nommé', open(dessau)?.textContent === 'dessau' && open(dessau).getAttribute('aria-label') === `Ouvrir l'image ${dessau + 1} (graine dessau)`,
+        open(dessau)?.getAttribute('aria-label'));
+    open(dessau).click(); await wait(step);
+    ok('image rouverte : graine dessau, vue Combinaison', $('p-seed').value === 'dessau' && /Combinaison/.test(badge()), badge());
+    ok('menus : axes fixés comme dans le JSON, les autres tirés par la graine',
+        menu('palette').value === 'jaune' && menu('inclinaison').value === '45' && menu('traits').value === 'epais' && ['composition', 'densite', 'disque'].every(n => menu(n).value === ''), menus());
+    const drawnDessau = pickAxes(manifesto, 'dessau');
+    ok('option « Tirée par la graine » : avec la valeur que tire la graine', menu('composition').options[0].textContent === `Tirée par la graine (${drawnDessau.composition})`
+        && menu('densite').options[0].textContent === `Tirée par la graine (${drawnDessau.densite})`, menu('composition').options[0].textContent);
+    ok('pixels de l\'image du Labo = ceux de la galerie (dessau, 3 axes tirés)', asGallery(manifesto, 'dessau', axesDessau) === 0, `${asGallery(manifesto, 'dessau', axesDessau)} octets différents`);
+    ok('image rouverte mise en évidence ; « Remplacer » proposé', open(dessau).getAttribute('aria-current') === 'true' && q('[data-action="replace-showcase"]')?.textContent === `Remplacer l'image ${dessau + 1}`);
+    ok('bandeau : axes fixés et axes tirés', badge().includes(`${label('palette')} = jaune`) && badge().includes(`${label('composition')} = tirée (${drawnDessau.composition})`), badge());
+    ok('bouton d\'ajout actif dans la vue, aide à jour', add().getAttribute('aria-disabled') === 'false' && /^Ajoute l'image affichée/.test($(add().getAttribute('aria-describedby')).textContent));
+    const unlabelled = [...panel().querySelectorAll('select[data-field="combo"]')].filter(s => s.labels.length !== 1 || !s.labels[0].textContent.trim());
+    ok('chaque menu de la combinaison a son étiquette', unlabelled.length === 0 && menus().split(' ').length === 6, unlabelled.map(s => s.id).join());
+    ok('bloc « Combinaison » : groupe nommé et décrit', q('.gen-combo')?.getAttribute('role') === 'group' && $(q('.gen-combo').getAttribute('aria-labelledby'))?.textContent === 'Combinaison'
+        && /^Une valeur par axe/.test($(q('.gen-combo').getAttribute('aria-describedby'))?.textContent ?? ''));
+
+    // --- Retouches bloquées ---
+    ok('retouches bloquées : réglages, boutons des calques et import désactivés ; mention visible',
+        ['p-density', 'p-palette', 'p-fill', 'p-layer-opacity', 'add-layer', 'duplicate-layer', 'remove-layer', 'apply-json'].every(id => $(id).matches(':disabled')) && !$('edit-locked').hidden
+        && $('move-layer-up').getAttribute('aria-disabled') === 'true');
+    ok('« Traits et contours », grille flottante et variation des formes bloqués aussi',
+        ['p-line-width', 'p-line-width-range', 'p-line-dash', 'p-line-cap', 'p-outline-color', 'p-outline-color-text', 'p-outline-shade', 'p-shadow-color', 'p-shadow-offset', 'p-shadow-blur', 'p-outline-shadow',
+            'p-layer-fill', 'p-layer-fill-picker', 'p-grid-jitter', 'sh-lines-jitter', 'sh-discs-jitter'].every(id => $(id).matches(':disabled')) && $('sec-strokes').disabled);
+    ok('le calque actif et les titres de sections restent utilisables',
+        !$('layer-active-select').matches(':disabled') && ![...d.querySelectorAll('#panel-right .grp-toggle')].some(b => b.matches(':disabled')));
+    const json = $('json-live').textContent;
+    $('p-fill').click(); $('add-layer').click(); await wait(step);
+    ok('clic sur un réglage désactivé : rien ne change', $('json-live').textContent === json && asGallery(manifesto, 'dessau', axesDessau) === 0);
+    const sel = $('layer-active-select');
+    sel.value = '1'; fire(sel, 'change'); await wait(step);
+    ok('changer de calque actif dans la vue : image inchangée', sel.value === '1' && asGallery(manifesto, 'dessau', axesDessau) === 0 && /Combinaison/.test(badge()));
+
+    // --- Menus : une navigation, pas une retouche ---
+    choose('composition', 'asymetrique'); await wait(step);
+    const combo1 = { ...axesDessau, composition: 'asymetrique' };
+    ok('menu changé : l\'image est celle de la galerie avec cette valeur', asGallery(manifesto, 'dessau', combo1) === 0, `${asGallery(manifesto, 'dessau', combo1)} octets`);
+    ok('menu changé : le focus reste sur le menu, le calque actif aussi', d.activeElement === menu('composition') && $('layer-active-select').value === '1',
+        d.activeElement?.outerHTML.slice(0, 80));
+    press('z'); await wait(step);
+    ok('Ctrl+Z après un menu : l\'ouverture de l\'image est annulée (le menu n\'était pas un pas)', /Base/.test(badge()) && $('p-seed').value === seedBefore, `${badge()} / ${$('p-seed').value}`);
+    press('y'); await wait(step);
+    ok('Ctrl+Y : image rouverte, menus du moment de l\'ouverture', /Combinaison/.test(badge()) && $('p-seed').value === 'dessau' && menu('composition').value === '', menus());
+    ok('Ctrl+Y : image de la galerie', asGallery(manifesto, 'dessau', axesDessau) === 0);
+    choose('composition', 'asymetrique'); await wait(step);
+
+    // --- Aperçu de l'axe dans la vue ---
+    const preview = $('axis-preview');
+    const stripAxis = preview.querySelector('select');
+    stripAxis.value = 'disque'; fire(stripAxis, 'change'); await wait(step);
+    const thumbs = () => [...preview.querySelectorAll('figure')];
+    ok('aperçu : vignette « tirée par la graine » puis une par valeur', thumbs()[0]?.dataset.drawn === '1' && thumbs().length === 1 + Object.keys(manifesto.axes.disque.values).length
+        && thumbs()[0].querySelector('figcaption').textContent === `tirée (${drawnDessau.disque})`, thumbs().map(f => f.querySelector('figcaption').textContent).join(','));
+    ok('aperçu : la vignette « tirée » est mise en évidence (axe tiré)', thumbs()[0].classList.contains('editing'));
+    const deux = thumbs().find(f => f.dataset.value === 'deux');
+    const combo2 = { ...combo1, disque: 'deux' };
+    ok('aperçu : chaque vignette garde les autres axes de la combinaison', diff(deux.querySelector('canvas'), gallery(manifesto, 'dessau', combo2, 192, 120)) === 0);
+    deux.click(); await wait(step);
+    ok('clic sur une vignette : la valeur est choisie, la vue reste', menu('disque').value === 'deux' && /Combinaison/.test(badge()) && asGallery(manifesto, 'dessau', combo2) === 0, menus());
+    ok('aperçu : la valeur choisie est mise en évidence', preview.querySelector('figure.editing')?.dataset.value === 'deux');
+
+    // --- Autre graine ---
+    $('p-seed').value = 'autre-graine'; fire($('p-seed'), 'input'); await wait(step);
+    const drawnOther = pickAxes(manifesto, 'autre-graine');
+    ok('autre graine : la combinaison est redessinée', asGallery(manifesto, 'autre-graine', combo2) === 0);
+    ok('autre graine : options « tirée » mises à jour', menu('densite').options[0].textContent === `Tirée par la graine (${drawnOther.densite})`, menu('densite').options[0].textContent);
+    await wait(group);
+
+    // --- Remplacer l'image rouverte ---
+    q('[data-action="replace-showcase"]').click(); await wait(step);
+    const replaced = draft().showcase[dessau];
+    ok('« Remplacer » : graine et axes de la vue, dans l\'ordre du générateur',
+        replaced.seed === 'autre-graine' && JSON.stringify(replaced.axes) === JSON.stringify({ palette: 'jaune', composition: 'asymetrique', inclinaison: 45, disque: 'deux', traits: 'epais' }), JSON.stringify(replaced));
+    ok('« Remplacer » : légende et traduction gardées', replaced.caption === manifesto.showcase[dessau].caption && replaced.i18n?.en?.caption === manifesto.showcase[dessau].i18n.en.caption);
+
+    // --- Ajouter une image : axes fixés seulement ---
+    const dens = axisSamples(manifesto.axes.densite)[1];
+    choose('densite', String(dens)); await wait(step);
+    choose('traits', ''); await wait(step);
+    const combo3 = { palette: 'jaune', composition: 'asymetrique', inclinaison: 45, densite: dens, disque: 'deux' };
+    ok('axe continu fixé, axe remis à la graine : image de la galerie', asGallery(manifesto, 'autre-graine', combo3) === 0);
+    add().click(); await wait(step);
+    const added = draft().showcase.at(-1);
+    ok('« + Ajouter » : graine et axes fixés ; l\'axe tiré n\'est pas écrit', draft().showcase.length === count + 1 && added.seed === 'autre-graine'
+        && JSON.stringify(added.axes) === JSON.stringify(combo3) && added.caption === '', JSON.stringify(added));
+    ok('image ajoutée : la galerie du brouillon dessine l\'image du Labo', diff(canvas(), gallery(draft(), added.seed, added.axes, canvas().width, canvas().height)) === 0);
+    ok('image ajoutée : ouverte, « Remplacer » la vise', q('[data-action="replace-showcase"]')?.textContent === `Remplacer l'image ${count + 1}` && open(count).getAttribute('aria-current') === 'true');
+
+    // --- Historique ---
+    press('z'); await wait(step);
+    ok('Ctrl+Z : l\'image ajoutée quitte la vitrine, la vue et ses menus restent', draft().showcase.length === count && /Combinaison/.test(badge()) && menu('traits').value === '' && menu('densite').value === String(dens), menus());
+    press('z'); await wait(step);
+    ok('Ctrl+Z : remplacement annulé', draft().showcase[dessau].seed === 'dessau' && JSON.stringify(draft().showcase[dessau].axes) === JSON.stringify(axesDessau));
+    press('y'); await wait(step);
+    press('y'); await wait(step);
+    ok('Ctrl+Y deux fois : remplacement et ajout rétablis', draft().showcase.length === count + 1 && draft().showcase[dessau].seed === 'autre-graine');
+
+    // --- Une valeur créée depuis la vue part de la base ---
+    const newValue = q('[data-field="new-value"][data-axis="traits"]');
+    newValue.value = 'essai'; fire(newValue, 'input');
+    q('[data-action="add-value"][data-axis="traits"]').click(); await wait(step);
+    ok('valeur créée depuis la vue : à partir de la base, ouverte', /Valeur « essai » créée à partir de la base/.test(q('#gen-status').textContent) && /= essai/.test(badge())
+        && draft().axes.traits.patches?.essai === undefined, JSON.stringify(draft().axes.traits.patches?.essai));
+    ok('hors de la vue : réglages de nouveau actifs, mention cachée', !$('p-density').matches(':disabled') && !$('add-layer').matches(':disabled') && $('edit-locked').hidden);
+
+    // --- Mémoire de la combinaison ---
+    q('[data-action="edit-value"][data-axis="palette"][data-value="nuit"]').click(); await wait(step);
+    q('[data-action="edit-combination"]').click(); await wait(step);
+    ok('retour à la vue après une valeur : combinaison reprise, avec cette valeur', menu('palette').value === 'nuit' && menu('composition').value === 'asymetrique'
+        && menu('disque').value === 'deux' && menu('traits').value === '' && menu('densite').value === String(dens), menus());
+    ok('… et l\'image de la galerie', asGallery(draft(), $('p-seed').value, { ...combo3, palette: 'nuit' }) === 0);
+
+    // --- Retour à la base : chaque champ retrouve son propre état ---
+    q('[data-action="edit-base"]').click(); await wait(step);
+    sel.value = '1'; fire(sel, 'change'); await wait(step);
+    ok('calque superposé : le fond reste désactivé (son propre état)', $('p-bg').disabled && $('p-bgtextype').disabled && !$('p-density').matches(':disabled'));
+    ok('origine : X / Y suivent le choix d\'origine', $('p-origin-x').disabled === ($('p-origin').value !== 'custom'));
+    ok('grille flottante : suit la disposition, épaisseur de nouveau active', $('p-grid-jitter').disabled === !['orthogonal-grid', 'loose-grid', 'staggered-grid', 'hex-grid'].includes($('p-layout').value)
+        && !$('p-line-width').matches(':disabled') && !$('sec-strokes').disabled, $('p-layout').value);
+
+    // --- Anglais ---
+    d.querySelector('[data-locale="en"]').click(); await wait(step);
+    q('[data-action="edit-combination"]').click(); await wait(step);
+    ok('anglais : bouton, bandeau, option tirée, aide du bouton d\'ajout', q('[data-action="edit-combination"]').textContent === 'Combination' && /· Combination: /.test(badge())
+        && /^Drawn by the seed \(/.test(menu('traits').options[0].textContent)
+        && /^Adds the image shown/.test($(add().getAttribute('aria-describedby')).textContent), `${badge()} | ${menu('traits').options[0].textContent}`);
+    ok('anglais : mention des réglages bloqués', $('edit-locked').textContent.startsWith('Image composed as the gallery draws it'), $('edit-locked').textContent);
+    localStorage.setItem('visualseed:locale', 'fr');
+    localStorage.removeItem(DRAFT_KEY);
+}, { width: 1400, height: 900 });
+</script>
+</body>

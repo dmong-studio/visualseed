@@ -1,0 +1,345 @@
+{
+  "id": "labyrinthe",
+  "title": "Labyrinthe",
+  "description": "Murs droits en grille qui dessinent des couloirs, avec une ombre portée.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Maze",
+      "description": "Straight walls on a grid that form corridors, with a drop shadow."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "monochrome": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f5f5f5"
+      },
+      "encre": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3f0e8"
+      },
+      "kraft": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#c9a97c"
+      },
+      "ardoise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1e2124"
+      },
+      "jade": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d1f1a"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      },
+      "terracotta": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e9d8c4"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "monochrome": 10,
+        "encre": 10,
+        "kraft": 10,
+        "ardoise": 10,
+        "jade": 10,
+        "nuit": 10,
+        "glacier": 10,
+        "terracotta": 10
+      }
+    },
+    "couloirs": {
+      "label": "Couloirs",
+      "values": {
+        "larges": 10,
+        "etroits": 10,
+        "serres": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Corridors",
+          "values": {
+            "larges": "wide",
+            "etroits": "narrow",
+            "serres": "tight"
+          }
+        }
+      }
+    },
+    "inclinaison": {
+      "label": "Inclinaison",
+      "values": {
+        "0": 50,
+        "15": 25,
+        "45": 25
+      },
+      "description": "Rotation de toute la composition (degrés).",
+      "i18n": {
+        "en": {
+          "label": "Tilt",
+          "description": "Rotation of the whole composition (degrees)."
+        }
+      }
+    },
+    "ombre": {
+      "label": "Ombre",
+      "values": {
+        "sans": 35,
+        "portee": 65
+      },
+      "i18n": {
+        "en": {
+          "label": "Shadow",
+          "values": {
+            "sans": "none",
+            "portee": "cast"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "murs",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "straight",
+      "gridCols": {
+        "$axis": "couloirs",
+        "map": {
+          "larges": 8,
+          "etroits": 16,
+          "serres": 24
+        }
+      },
+      "gridRows": {
+        "$axis": "couloirs",
+        "map": {
+          "larges": 5,
+          "etroits": 10,
+          "serres": 15
+        }
+      },
+      "density": {
+        "$axis": "couloirs",
+        "map": {
+          "larges": 8,
+          "etroits": 32,
+          "serres": 72
+        }
+      },
+      "sizeMultipliers": {
+        "small": {
+          "$axis": "couloirs",
+          "map": {
+            "larges": 0.75,
+            "etroits": 0.38,
+            "serres": 0.25
+          }
+        }
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "accentUsage": 30,
+          "foregroundUsage": 50
+        }
+      },
+      "lineWidth": {
+        "$axis": "couloirs",
+        "map": {
+          "larges": 6,
+          "etroits": 3,
+          "serres": 2
+        }
+      },
+      "layoutTransform": {
+        "rotation": {
+          "$axis": "inclinaison"
+        },
+        "scale": {
+          "$axis": "inclinaison",
+          "map": {
+            "0": 1,
+            "15": 1.3,
+            "45": 1.65
+          }
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "ombre",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "straight",
+      "gridCols": {
+        "$axis": "couloirs",
+        "map": {
+          "larges": 8,
+          "etroits": 16,
+          "serres": 24
+        }
+      },
+      "gridRows": {
+        "$axis": "couloirs",
+        "map": {
+          "larges": 5,
+          "etroits": 10,
+          "serres": 15
+        }
+      },
+      "density": {
+        "$axis": "couloirs",
+        "map": {
+          "larges": 8,
+          "etroits": 32,
+          "serres": 72
+        }
+      },
+      "sizeMultipliers": {
+        "small": {
+          "$axis": "couloirs",
+          "map": {
+            "larges": 0.75,
+            "etroits": 0.38,
+            "serres": 0.25
+          }
+        }
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "accentUsage": 30,
+          "foregroundUsage": 50
+        }
+      },
+      "lineWidth": {
+        "$axis": "couloirs",
+        "map": {
+          "larges": 6,
+          "etroits": 3,
+          "serres": 2
+        }
+      },
+      "layoutTransform": {
+        "rotation": {
+          "$axis": "inclinaison"
+        },
+        "scale": {
+          "$axis": "inclinaison",
+          "map": {
+            "0": 1,
+            "15": 1.3,
+            "45": 1.65
+          }
+        },
+        "origin": {
+          "x": 0.506,
+          "y": 0.51
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "presence": {
+        "$axis": "ombre",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "accentColor": "#000000",
+      "foregroundColor": "#000000",
+      "baseColor": "#000000",
+      "layerOpacity": 0.25,
+      "seedFrom": "murs",
+      "compositeOperation": "multiply"
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "labyrinthe-1",
+      "axes": {
+        "palette": "monochrome"
+      },
+      "caption": "Palette Monochrome.",
+      "i18n": {
+        "en": {
+          "caption": "Monochrome palette."
+        }
+      }
+    },
+    {
+      "seed": "labyrinthe-2",
+      "axes": {
+        "palette": "ardoise"
+      },
+      "caption": "Palette Ardoise.",
+      "i18n": {
+        "en": {
+          "caption": "Slate palette."
+        }
+      }
+    },
+    {
+      "seed": "labyrinthe-3",
+      "axes": {
+        "palette": "glacier"
+      },
+      "caption": "Palette Glacier.",
+      "i18n": {
+        "en": {
+          "caption": "Glacier palette."
+        }
+      }
+    }
+  ]
+}

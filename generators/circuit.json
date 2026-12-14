@@ -1,0 +1,349 @@
+{
+  "id": "circuit",
+  "title": "Circuit",
+  "description": "Pistes de circuit imprimé et leurs soudures, sous tension.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Circuit",
+      "description": "Printed circuit traces and their solder joints, powered up."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "jade": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d1f1a"
+      },
+      "foret": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0c120c"
+      },
+      "cyberpunk": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0b0014"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "minuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#070b1a"
+      },
+      "ocean": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#04161f"
+      },
+      "olive": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#2b2d1f"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "jade": 10,
+        "foret": 10,
+        "cyberpunk": 10,
+        "nuit": 10,
+        "minuit": 10,
+        "ocean": 10,
+        "olive": 10
+      }
+    },
+    "maillage": {
+      "label": "Maillage",
+      "values": {
+        "large": 10,
+        "fin": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Grid",
+          "values": {
+            "large": "coarse",
+            "fin": "fine"
+          }
+        }
+      }
+    },
+    "tension": {
+      "label": "Tension",
+      "values": {
+        "coupee": 25,
+        "basse": 40,
+        "haute": 35
+      },
+      "i18n": {
+        "en": {
+          "label": "Voltage",
+          "values": {
+            "coupee": "off",
+            "basse": "low",
+            "haute": "high"
+          }
+        }
+      }
+    },
+    "soudures": {
+      "label": "Soudures",
+      "values": {
+        "sans": 30,
+        "avec": 70
+      },
+      "i18n": {
+        "en": {
+          "label": "Solder joints",
+          "values": {
+            "sans": "without",
+            "avec": "with"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "pistes",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "straight",
+      "gridCols": {
+        "$axis": "maillage",
+        "map": {
+          "large": 10,
+          "fin": 18
+        }
+      },
+      "gridRows": {
+        "$axis": "maillage",
+        "map": {
+          "large": 6,
+          "fin": 11
+        }
+      },
+      "density": {
+        "$axis": "maillage",
+        "map": {
+          "large": 12,
+          "fin": 39.6
+        }
+      },
+      "sizeMultipliers": {
+        "small": {
+          "$axis": "maillage",
+          "map": {
+            "large": 0.9,
+            "fin": 0.5
+          }
+        }
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "soudures",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "straight",
+      "gridCols": {
+        "$axis": "maillage",
+        "map": {
+          "large": 10,
+          "fin": 18
+        }
+      },
+      "gridRows": {
+        "$axis": "maillage",
+        "map": {
+          "large": 6,
+          "fin": 11
+        }
+      },
+      "density": {
+        "$axis": "maillage",
+        "map": {
+          "large": 12,
+          "fin": 39.6
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.22
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "accentUsage": 80
+        }
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "seedFrom": "pistes",
+      "presence": {
+        "$axis": "soudures",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      }
+    },
+    {
+      "id": "tension",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "straight",
+      "gridCols": {
+        "$axis": "maillage",
+        "map": {
+          "large": 10,
+          "fin": 18
+        }
+      },
+      "gridRows": {
+        "$axis": "maillage",
+        "map": {
+          "large": 6,
+          "fin": 11
+        }
+      },
+      "density": {
+        "$axis": "maillage",
+        "map": {
+          "large": 12,
+          "fin": 39.6
+        }
+      },
+      "sizeMultipliers": {
+        "small": {
+          "$axis": "maillage",
+          "map": {
+            "large": 0.9,
+            "fin": 0.5
+          }
+        }
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "lineWidth": 7,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "seedFrom": "pistes",
+      "presence": {
+        "$axis": "tension",
+        "map": {
+          "coupee": 0
+        },
+        "default": 100
+      },
+      "compositeOperation": "screen",
+      "layerOpacity": {
+        "$axis": "tension",
+        "map": {
+          "haute": 0.45
+        },
+        "default": 0.22
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "circuit-1",
+      "axes": {
+        "palette": "jade"
+      },
+      "caption": "Palette Jade.",
+      "i18n": {
+        "en": {
+          "caption": "Jade palette."
+        }
+      }
+    },
+    {
+      "seed": "circuit-2",
+      "axes": {
+        "palette": "nuit"
+      },
+      "caption": "Palette Nuit.",
+      "i18n": {
+        "en": {
+          "caption": "Night palette."
+        }
+      }
+    },
+    {
+      "seed": "circuit-3",
+      "axes": {
+        "palette": "olive"
+      },
+      "caption": "Palette Olive.",
+      "i18n": {
+        "en": {
+          "caption": "Olive palette."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests page de démonstration</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+import { runInFrame } from './harness.js';
+import { COVER_TITLES, daySeed } from '../../js/demo.js';
+
+// Une page dans une iframe, l'une après l'autre ; les résultats sont mis bout à bout
+const results = [];
+function run(locale, src, scenario, size) {
+    return new Promise(resolve => {
+        localStorage.setItem('visualseed:locale', locale);
+        runInFrame(src, scenario, size);
+        const watch = setInterval(() => {
+            const out = document.getElementById('out').textContent;
+            if (out !== 'en cours') {
+                clearInterval(watch);
+                results.push(out);
+                document.getElementById('out').textContent = 'en cours';
+                document.querySelector('iframe').remove();
+                resolve();
+            }
+        }, 100);
+    });
+}
+
+const ready = async (d, wait) => {
+    for (let t = 0; t < 100 && d.body.dataset.ready !== 'true'; t++) await wait(100);
+    return d.body.dataset.ready === 'true';
+};
+const isBlank = c => {
+    const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    const colors = new Set();
+    for (let i = 0; i < px.length; i += 4) colors.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]);
+    return colors.size < 3;
+};
+
+await run('fr', '../../demo.html', async ({ w, d, ok, wait }) => {
+    ok('page prête', await ready(d, wait));
+    ok('langue de la page', d.documentElement.lang === 'fr');
+    const canvases = [...d.querySelectorAll('main canvas')];
+    ok('34 images (8 pochettes, 6 articles, aperçu, 6 épisodes, image du jour, 12 vignettes)', canvases.length === 34, canvases.length);
+    const blank = canvases.filter(isBlank).map(c => `${c.dataset.gen}/${c.dataset.seed}`);
+    ok('aucune image vide', blank.length === 0, blank.join(', '));
+    const noAlt = canvases.filter(c => c.getAttribute('role') !== 'img' || !c.getAttribute('aria-label'));
+    ok('chaque image a une alternative', noAlt.length === 0, noAlt.length);
+    ok('alternative : galerie et graine', canvases[0].getAttribute('aria-label').startsWith('Kaléidoscope — graine Morning Pages'), canvases[0].getAttribute('aria-label'));
+
+    const fields = [...d.querySelectorAll('main input, main select')];
+    const unlabelled = fields.filter(f => !d.querySelector(`label[for="${f.id}"]`));
+    ok('chaque champ a son étiquette', fields.length === 6 && unlabelled.length === 0, unlabelled.map(f => f.id).join(', '));
+    ok('un « Voir le code » par section', d.querySelectorAll('details pre code').length === 5);
+    ok('code non vide', [...d.querySelectorAll('details pre code')].every(c => c.textContent.includes('./visualseed/')));
+
+    // Pochettes
+    const covers = () => [...d.querySelectorAll('#covers-list canvas')];
+    ok('pochettes dans l’ordre des titres', covers().map(c => c.dataset.seed).join('|') === COVER_TITLES.join('|'));
+    ok('titres anglais marqués lang="en"', [...d.querySelectorAll('#covers-list figcaption b')].every(b => b.lang === 'en'));
+    const input = d.getElementById('cover-title');
+    const error = d.getElementById('cover-title-error');
+    d.querySelector('#covers-form button[type="submit"]').click();
+    ok('titre vide : erreur affichée', !error.hidden && input.getAttribute('aria-invalid') === 'true');
+    ok('titre vide : erreur reliée au champ', input.getAttribute('aria-describedby').split(' ').includes('cover-title-error'));
+    ok('titre vide : focus sur le champ', d.activeElement === input);
+    ok('titre vide : aucune pochette ajoutée', covers().length === 8);
+    input.value = 'Night Drive';
+    input.dispatchEvent(new w.Event('input'));
+    ok('saisie : erreur effacée', error.hidden && !input.hasAttribute('aria-invalid'));
+    d.querySelector('#covers-form button[type="submit"]').click();
+    ok('pochette ajoutée au début', covers().length === 9 && covers()[0].dataset.seed === 'Night Drive' && covers()[0].dataset.gen === 'feux-d-artifice');
+    ok('titre saisi : pas de lang imposé', !d.querySelector('#covers-list figcaption b').hasAttribute('lang'));
+    ok('code de la pochette saisie', d.getElementById('covers-code').textContent.includes("const title = 'Night Drive';"));
+    await wait(100);
+    ok('ajout annoncé', d.getElementById('demo-announce').textContent === "Pochette ajoutée : Night Drive (Feux d'artifice).", d.getElementById('demo-announce').textContent);
+    ok('champ vidé', input.value === '');
+
+    // Blog : six articles, aperçu suivant l'adresse et le sujet
+    ok('articles : galeries de la table', [...d.querySelectorAll('#posts-list canvas')].map(c => c.dataset.gen).join(',') === 'foret-fractale,reseau,topographie,ondes,origami,circuit');
+    ok('articles : graine = adresse', d.querySelector('#posts-list canvas').dataset.seed === '/blog/understanding-recursion');
+    const address = d.getElementById('blog-address');
+    const topic = d.getElementById('blog-topic');
+    address.value = '/blog/a-year-of-running';
+    address.dispatchEvent(new w.Event('input'));
+    await wait(400);
+    const preview = () => d.querySelector('#blog-preview canvas');
+    ok('aperçu : nouvelle adresse', preview().dataset.seed === '/blog/a-year-of-running' && preview().dataset.gen === 'foret-fractale');
+    topic.value = '';
+    topic.dispatchEvent(new w.Event('change'));
+    const calm = ['aurore-polaire', 'topographie', 'horizon', 'skyline', 'aube-cosmique', 'eclipses', 'karesansui', 'arbre-lune', 'synthwave', 'foret-fractale'];
+    ok('aperçu sans sujet : sélection calme', calm.includes(preview().dataset.gen), preview().dataset.gen);
+    ok('code du blog suivi', d.getElementById('blog-code').textContent.includes('const topic = null;'));
+    topic.value = 'graphs';
+    topic.dispatchEvent(new w.Event('change'));
+    ok('aperçu : sujet « graphes » → Réseau', preview().dataset.gen === 'reseau');
+
+    // Série
+    const episodes = () => [...d.querySelectorAll('#episodes-list canvas')];
+    ok('série : six épisodes Skyline', episodes().length === 6 && episodes().every(c => c.dataset.gen === 'skyline') && episodes()[5].dataset.seed === 'episode-6');
+    ok('série : palette de départ', d.getElementById('series-palette').value === 'synthwave');
+    const paperOption = d.querySelector('#series-palette option[value="papier-japon"]').textContent;
+    ok('série : palettes nommées, pas leurs identifiants', paperOption !== 'papier-japon' && paperOption !== '', paperOption);
+    const genSelect = d.getElementById('series-generator');
+    genSelect.value = 'manifesto';
+    genSelect.dispatchEvent(new w.Event('change'));
+    ok('série : Manifesto, palette « nuit »', episodes().every(c => c.dataset.gen === 'manifesto') && d.getElementById('series-palette').value === 'nuit');
+    ok('série : code suivi', d.getElementById('series-code').textContent.includes("composition: 'grille'"));
+
+    // Image du jour
+    const day = d.getElementById('day-date');
+    ok('image du jour : date UTC', day.value === daySeed() && d.querySelector('#day-image canvas').dataset.seed === daySeed());
+    day.value = '2026-01-01';
+    day.dispatchEvent(new w.Event('change'));
+    ok('image du jour : autre date', d.querySelector('#day-image canvas').dataset.seed === '2026-01-01');
+
+    // Comment ça marche
+    const palettes = [...d.querySelectorAll('#how-palettes canvas')];
+    const seeds = [...d.querySelectorAll('#how-seeds canvas')];
+    ok('bande des palettes : même graine', palettes.length === 6 && palettes.every(c => c.dataset.seed === 'skyline-1'));
+    ok('bande des graines : a à f', seeds.map(c => c.dataset.seed).join('') === 'abcdef');
+
+    // Télécharger en SVG : fichier nommé d'après la galerie, la graine et la taille
+    let blob = null;
+    w.URL.createObjectURL = b => ((blob = b), 'blob:test');
+    w.URL.revokeObjectURL = () => {};
+    const button = d.querySelector('#covers-list li:nth-child(2) button');
+    ok('bouton SVG nommé d’après l’image', button.textContent === 'Télécharger en SVG : Morning Pages', button.textContent);
+    button.click();
+    const svg = blob ? await blob.text() : '';
+    ok('SVG produit', blob?.type === 'image/svg+xml' && svg.includes('<svg') && svg.includes('<title>Kaléidoscope — graine Morning Pages'), svg.slice(0, 120));
+    await wait(100);
+    ok('téléchargement annoncé', d.getElementById('demo-announce').textContent === 'Téléchargement lancé : kaleidoscope-Morning-Pages-480x300.svg', d.getElementById('demo-announce').textContent);
+
+    // Passage en anglais
+    d.querySelector('.locale-switch button[data-locale="en"]').click();
+    ok('anglais : titre', d.querySelector('h1').textContent === 'One seed, one image.' && d.documentElement.lang === 'en');
+    ok('anglais : nombre de galeries gardé', /from the 58 galleries\.$/.test(d.getElementById('covers-lead').textContent), d.getElementById('covers-lead').textContent);
+    ok('anglais : titres des pochettes sans lang', ![...d.querySelectorAll('#covers-list figcaption b')].some(b => b.hasAttribute('lang')));
+    ok('anglais : galeries traduites', d.querySelector('#covers-list li:nth-child(2) figcaption span').textContent === 'Kaleidoscope');
+    ok('anglais : alternative traduite', d.querySelector('#covers-list li:nth-child(2) canvas').getAttribute('aria-label').startsWith('Kaleidoscope — seed Morning Pages'));
+    ok('anglais : sujets traduits', d.querySelector('#blog-topic option[value="recursion"]').textContent === 'Recursion, trees');
+}, { width: 1400, height: 900 });
+
+await run('en', '../../demo.html', async ({ d, ok, wait }) => {
+    ok('390 px : page prête', await ready(d, wait));
+    ok('390 px : pas de défilement horizontal', d.documentElement.scrollWidth <= 390, d.documentElement.scrollWidth);
+    ok('390 px : pochettes sur deux colonnes', d.querySelector('#covers-list').getBoundingClientRect().width < 390);
+}, { width: 390, height: 900 });
+
+localStorage.setItem('visualseed:locale', 'fr');
+document.getElementById('out').textContent = results.join('\n');
+</script>
+</body>

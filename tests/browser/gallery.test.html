@@ -1,0 +1,351 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests galeries</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+import { runInFrame } from './harness.js';
+
+// Interface en français, quelle que soit la langue du navigateur de test
+localStorage.setItem('visualseed:locale', 'fr');
+
+// Brouillon minimal au format Labo (base + patches + axe continu)
+localStorage.setItem('visualseed:draft-generator', JSON.stringify({
+    id: 'brouillon-test', title: 'Brouillon test', lang: 'fr', engineVersion: 2,
+    layers: [{ id: 'fond', density: 6, shapes: { circles: { usage: 1 } } }],
+    axes: {
+        palette: { label: 'Palette', values: { nuit: 1, aube: 1 }, patches: { nuit: { fond: { palette: 'nuit' } }, aube: { fond: { palette: 'aube' } } } },
+        densite: { label: 'Densité', range: { min: 2, max: 10, step: 1 }, samples: 4, targets: [{ layer: 'fond', path: 'density' }] }
+    },
+    showcase: [{ seed: 'a', axes: { palette: 'aube' }, caption: 'Aube' }]
+}));
+
+const pages = [
+    ['../../index.html', async ({ d, ok, wait }) => {
+        for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200);
+        ok('liste : une carte par générateur publié', d.querySelectorAll('.list figure').length >= 2);
+    }],
+    ['../../index.html?gen=manifesto', async ({ w, d, ok, wait }) => {
+        for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200);
+        ok('manifesto : vitrine', d.querySelectorAll('.showcase figure').length === 4);
+        ok('manifesto : une grille d\'anatomie par axe', d.querySelectorAll('.anat').length === 6);
+        ok('manifesto : 32 graines explorées', d.querySelectorAll('.explore figure').length === 32);
+        d.querySelector('.explore figure').click(); await wait(300);
+        ok('agrandissement ouvert', d.getElementById('zoom').open);
+        const big = d.getElementById('zoom-canvas').getContext('2d').getImageData(0, 0, 1200, 750).data;
+        const colors = new Set();
+        for (let i = 0; i < big.length; i += 4 * 1009) colors.add(big[i] << 16 | big[i + 1] << 8 | big[i + 2]);
+        ok('agrandissement dessiné', colors.size > 3, colors.size);
+        const opened = [];
+        w.open = url => opened.push(url);
+        d.getElementById('zoom-lab').click();
+        ok('ouvrir dans le Labo', opened[0] === 'lab.html?import=1' && JSON.parse(localStorage.getItem('visualseed:lab-import')).layers.length === 3);
+    }],
+    // « Copier le code » : l'extrait reproduit l'image de l'agrandissement
+    ['../../index.html?gen=manifesto', async ({ w, d, ok, wait }) => {
+        for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200);
+        const setClipboard = value => Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value });
+        const status = d.getElementById('zoom-status');
+        const box = d.getElementById('zoom-snippet');
+        const area = d.getElementById('zoom-snippet-text');
+        const zoomPixels = () => d.getElementById('zoom-canvas').getContext('2d').getImageData(0, 0, 1200, 750).data;
+
+        // Presse-papiers accepté : extrait copié, « Code copié » annoncé
+        let copied = null;
+        setClipboard({ writeText: async text => { copied = text; } });
+        d.querySelectorAll('.showcase figure')[1].click(); await wait(300);
+        const button = d.getElementById('zoom-code');
+        ok('copier le code : bouton dans la barre, entre Télécharger et Labo',
+            button.previousElementSibling.id === 'zoom-download' && button.nextElementSibling.id === 'zoom-lab' && button.textContent === 'Copier le code');
+        button.click(); await wait(400);
+        ok('copier le code : extrait de « dessau » copié, avec ses axes et initTextures',
+            copied?.includes("const seed = 'dessau';") && copied.includes("{ palette: 'jaune', inclinaison: 45, traits: 'epais' }") && copied.includes('await VisualSeed.initTextures();'),
+            copied?.slice(0, 60));
+        ok('copier le code : « Code copié » annoncé (role="status")', status.textContent === 'Code copié' && status.getAttribute('role') === 'status' && status.getAttribute('aria-live') === 'polite', status.textContent);
+        ok('copier le code : extrait non affiché quand la copie réussit', box.hidden);
+
+        // L'extrait exécuté dans une page (chemins de la copie remplacés par la racine du dépôt)
+        const frame = document.createElement('iframe');
+        frame.srcdoc = (copied ?? '').replaceAll('./visualseed/', new URL('../../', location.href).href);
+        document.body.append(frame);
+        let drawn = null;
+        for (let t = 0; t < 150 && !drawn; t++) {
+            await wait(100);
+            const c = frame.contentDocument?.getElementById('visualseed');
+            if (c && c.getContext('2d').getImageData(0, 0, 1, 1).data[3] > 0) drawn = c;
+        }
+        let diff = Infinity;
+        if (drawn) {
+            const a = drawn.getContext('2d').getImageData(0, 0, 1200, 750).data;
+            const b = zoomPixels();
+            diff = 0;
+            for (let i = 0; i < b.length; i += 4)
+                if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2] || a[i + 3] !== b[i + 3]) diff++;
+        }
+        ok("l'extrait exécuté dans une page donne les mêmes pixels que l'agrandissement", diff === 0, drawn ? `${diff} pixels différents` : 'extrait non dessiné');
+        frame.remove();
+
+        // Presse-papiers refusé : l'extrait s'affiche sous la barre, sélectionné, avec le focus
+        setClipboard({ writeText: async () => { throw new DOMException('refusé', 'NotAllowedError'); } });
+        button.click(); await wait(400);
+        ok('copie refusée : extrait affiché', !box.hidden && area.value === copied);
+        ok('copie refusée : focus et sélection sur l\'extrait', d.activeElement === area && area.selectionStart === 0 && area.selectionEnd === area.value.length);
+        ok('copie refusée : message annoncé', status.textContent === 'Copie refusée : code sélectionné ci-dessous', status.textContent);
+        ok('copie refusée : champ nommé par son étiquette et décrit par l\'aide', area.labels[0]?.textContent === "Code de l'image" && area.readOnly
+            && d.getElementById(area.getAttribute('aria-describedby'))?.textContent.includes('Ctrl+C'));
+
+        // Une autre image : extrait masqué, message effacé ; sans presse-papiers (hors HTTPS), même repli
+        d.getElementById('zoom-close').click(); await wait(200);
+        d.querySelector('.explore figure').click(); await wait(300);
+        ok('autre image : extrait masqué et message effacé', box.hidden && status.textContent === '', status.textContent);
+        setClipboard(undefined);
+        button.click(); await wait(400);
+        ok('sans presse-papiers : extrait de l\'image affichée, sans axe imposé',
+            !box.hidden && area.value.includes("const seed = 'manifesto-0';") && area.value.includes('resolveGenerator(gen, seed);'),
+            area.value.split('\n').find(l => l.includes('const seed')));
+    }],
+    // Agrandissement : graine tapée, formats, export PNG ou SVG, textures, accessibilité
+    ['../../index.html?gen=manifesto', async ({ w, d, ok, wait }) => {
+        for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200);
+        const $ = id => d.getElementById(id);
+        const canvas = $('zoom-canvas');
+        const seed = $('zoom-seed');
+        const format = $('zoom-format');
+        const status = $('zoom-status');
+        const pixels = () => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+        const differing = (a, b) => {
+            if (a.length !== b.length) return Infinity;
+            let n = 0;
+            for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++;
+            return n;
+        };
+        const type = value => {
+            const input = d.querySelector(`input[name="zoom-type"][value="${value}"]`);
+            input.checked = true;
+            input.dispatchEvent(new w.Event('change', { bubbles: true }));
+        };
+        const choose = async id => {
+            format.value = id;
+            format.dispatchEvent(new w.Event('change', { bubbles: true }));
+            await wait(100);
+        };
+        const typeIn = async (input, value) => {
+            input.value = value;
+            input.dispatchEvent(new w.Event('input', { bubbles: true }));
+            await wait(500);
+        };
+        // Téléchargements : le lien créé par l'export est retenu au lieu d'être suivi
+        const downloads = [];
+        w.HTMLAnchorElement.prototype.click = function () {
+            if (this.download) downloads.push({ name: this.download, href: this.href });
+        };
+        const download = async () => {
+            const count = downloads.length;
+            $('zoom-download').click();
+            for (let t = 0; t < 600 && downloads.length === count; t++) await wait(50);
+            const last = downloads[count];
+            if (!last) return null;
+            // Le message de fin paraît 100 ms après le téléchargement et s'efface au bout de 8 s :
+            // il est relevé avant de lire le fichier, car l'horloge simulée de Chrome headless
+            // avance pendant cette lecture (plus de 8 s sur une machine lente, comme celle de la CI).
+            for (let t = 0; t < 20 && !status.textContent.startsWith('Téléchargement lancé'); t++) await wait(50);
+            const announced = status.textContent;
+            // Lu par la page de test : la politique de la galerie (connect-src 'self') refuse blob:
+            const blob = await (await fetch(last.href)).blob();
+            return { ...last, blob, announced };
+        };
+        // Largeur et hauteur d'un PNG, lues dans son en-tête (IHDR)
+        const pngSize = async blob => {
+            const b = new Uint8Array(await blob.slice(16, 24).arrayBuffer());
+            const int = k => ((b[k] << 24) | (b[k + 1] << 16) | (b[k + 2] << 8) | b[k + 3]) >>> 0;
+            return [int(0), int(4)];
+        };
+
+        d.querySelectorAll('.showcase figure')[1].click(); await wait(300);
+        ok('graine : champ relié à son étiquette et à son aide, valeur de l\'image cliquée',
+            seed.labels[0]?.textContent === 'Graine' && seed.value === 'dessau' && $(seed.getAttribute('aria-describedby'))?.textContent.includes('/blog/'), seed.value);
+        ok('format : menu relié à son étiquette, 8 choix, 16:10 par défaut',
+            format.labels[0]?.textContent === 'Format' && format.options.length === 8 && format.value === 'cover' && format.options[0].textContent === '16:10 — 1200 × 750');
+        ok('réglages : groupe nommé par sa légende ; type de fichier en groupe à légende',
+            d.querySelector('#zoom fieldset.settings > legend')?.textContent === "Réglages de l'image"
+            && d.querySelector('input[name="zoom-type"]').closest('fieldset').querySelector('legend').textContent === 'Fichier');
+        ok('focus dans la fenêtre, sur « Télécharger PNG »', d.activeElement === $('zoom-download') && $('zoom-download').textContent === 'Télécharger PNG', d.activeElement?.id);
+        const alt = canvas.getAttribute('aria-label');
+        ok('aperçu 1200×750 et alternative : générateur, graine, axes, format', canvas.width === 1200 && canvas.height === 750
+            && alt.startsWith('Manifesto — graine dessau — ') && alt.includes('Inclinaison : 45') && alt.endsWith(' — 1200 × 750 pixels'), alt);
+        const dessau = pixels();
+
+        // Graine tapée : axes tirés de la graine, comme renderGenerator (et l'extrait copié)
+        await typeIn(seed, '/blog/understanding-recursion');
+        const typed = pixels();
+        const ref = document.createElement('canvas');
+        [ref.width, ref.height] = [1200, 750];
+        const gen = await (await fetch('../../generators/manifesto.json')).json();
+        const { renderGenerator } = await import('../../js/generator.js');
+        const { VisualSeed } = await import('../../js/VisualSeed.js');
+        await VisualSeed.initTextures();
+        renderGenerator(ref, gen, '/blog/understanding-recursion');
+        ok('graine tapée : image redessinée', differing(dessau, typed) > 1000, differing(dessau, typed));
+        ok('graine tapée : mêmes pixels que renderGenerator(canvas, gen, graine)', differing(typed, ref.getContext('2d').getImageData(0, 0, 1200, 750).data) === 0);
+        ok('graine tapée : alternative et résumé mis à jour',
+            canvas.getAttribute('aria-label').includes('graine /blog/understanding-recursion') && $('zoom-info').textContent.startsWith('graine /blog/understanding-recursion · ') && $('zoom-info').textContent.endsWith('1200 × 750 px'),
+            $('zoom-info').textContent);
+        let copied = null;
+        Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: async text => { copied = text; } } });
+        $('zoom-code').click(); await wait(400);
+        ok('graine tapée : l\'extrait copié la reprend, sans axe imposé',
+            copied?.includes("const seed = '/blog/understanding-recursion';") && copied.includes('resolveGenerator(gen, seed);'), copied?.split('\n').find(l => l.includes('resolveGenerator')));
+        await typeIn(seed, 'dessau');
+        ok('graine de l\'image cliquée retapée : ses axes reviennent', differing(dessau, pixels()) === 0);
+
+        // « Préparation… » annoncé avant le rendu, bouton indisponible pendant l'export
+        const count = downloads.length;
+        $('zoom-download').click(); await wait(120);
+        const preparing = status.textContent;
+        const busy = $('zoom-download').getAttribute('aria-disabled');
+        for (let t = 0; t < 600 && downloads.length === count; t++) await wait(50);
+        ok('export : « Préparation de l\'image… » annoncé, bouton indisponible pendant le rendu', preparing === 'Préparation de l\'image…' && busy === 'true', `${preparing} / ${busy}`);
+
+        // Formats : aperçu aux proportions du format, PNG aux bonnes dimensions
+        const formats = [...format.options].map(o => o.value).filter(v => v !== 'custom');
+        const pngs = [];
+        for (const id of formats) {
+            await choose(id);
+            const [, W, H] = format.selectedOptions[0].textContent.match(/(\d+) × (\d+)/).map(Number);
+            const ratio = Math.abs(canvas.width / canvas.height - W / H) < 0.01 && Math.max(canvas.width, canvas.height) === 1200;
+            const file = await download();
+            const size = file ? await pngSize(file.blob) : null;
+            pngs.push(`${id} ${canvas.width}×${canvas.height} → ${file?.name} ${size?.join('×')}`);
+            if (!(ratio && file?.name === `manifesto-dessau-${W}x${H}.png` && size?.join() === `${W},${H}` && file.blob.type === 'image/png'))
+                pngs.push('ÉCART');
+            if (id === 'cover')
+                ok('export : fin annoncée avec le nom du fichier (role="status")', file?.announced === 'Téléchargement lancé : manifesto-dessau-1200x750.png', file?.announced || 'aucun message');
+        }
+        ok('formats : aperçu aux proportions du format, PNG aux bonnes dimensions', formats.length === 7 && !pngs.includes('ÉCART'), pngs.join(' ; '));
+
+        // SVG : viewBox de chaque format, titre, textures au choix
+        type('svg');
+        await wait(100);
+        ok('SVG : bouton « Télécharger SVG », case des textures affichée et cochée',
+            $('zoom-download').textContent === 'Télécharger SVG' && !$('zoom-textures-field').hidden && $('zoom-textures').checked && $('zoom-textures').labels[0].textContent.trim() === 'Inclure les textures');
+        const svgs = [];
+        for (const id of formats) {
+            await choose(id);
+            const [, W, H] = format.selectedOptions[0].textContent.match(/(\d+) × (\d+)/).map(Number);
+            const file = await download();
+            const text = file ? await file.blob.text() : '';
+            const good = file?.name === `manifesto-dessau-${W}x${H}.svg` && file.blob.type === 'image/svg+xml'
+                && text.includes(`width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"`) && text.includes('<title>Manifesto — graine dessau') && text.includes('<pattern');
+            svgs.push(`${id}${good ? '' : ' ÉCART'}`);
+        }
+        ok('SVG : viewBox de chaque format, titre, motifs', !svgs.join().includes('ÉCART'), svgs.join(', '));
+        $('zoom-textures').click();
+        const flat = await download();
+        const flatText = flat ? await flat.blob.text() : '';
+        ok('SVG sans textures : aucun motif', flatText.startsWith('<svg') && !flatText.includes('<pattern'), flatText.length);
+        $('zoom-textures').click();
+
+        // Sur mesure : champs pré-remplis, valeur fausse signalée, export à la taille saisie
+        await choose('cover');
+        await choose('custom');
+        const [wInput, hInput] = [$('zoom-width'), $('zoom-height')];
+        ok('sur mesure : champs affichés, reliés, pré-remplis par la taille affichée',
+            !$('zoom-custom').hidden && wInput.labels[0].textContent === 'Largeur (px)' && hInput.labels[0].textContent === 'Hauteur (px)' && wInput.value === '1200' && hInput.value === '750'
+            && $('zoom-size-help').textContent === 'De 1 à 8000 pixels.' && wInput.getAttribute('aria-describedby') === 'zoom-size-help');
+        await typeIn(hInput, '9000');
+        ok('sur mesure : valeur fausse signalée sur le champ, aide en erreur',
+            hInput.getAttribute('aria-invalid') === 'true' && !wInput.hasAttribute('aria-invalid') && $('zoom-size-help').textContent === 'Valeur incorrecte : un nombre entier de 1 à 8000.');
+        await typeIn(wInput, '640');
+        await typeIn(hInput, '400');
+        type('png');
+        const custom = await download();
+        ok('sur mesure : aperçu et PNG à la taille saisie',
+            canvas.width === 640 && canvas.height === 400 && custom?.name === 'manifesto-dessau-640x400.png' && (await pngSize(custom.blob)).join() === '640,400', custom?.name);
+        ok('sur mesure : l\'extrait copié prend la taille saisie', ($('zoom-code').click(), await wait(400), copied.includes('<canvas id="visualseed" width="640" height="400">')));
+        await choose('cover');
+        type('png');
+    }],
+    // Galerie sans texture : pas de case « Inclure les textures »
+    ['../../index.html?gen=skyline', async ({ w, d, ok, wait }) => {
+        for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200);
+        d.querySelector('.showcase figure').click(); await wait(300);
+        const input = d.querySelector('input[name="zoom-type"][value="svg"]');
+        input.checked = true;
+        input.dispatchEvent(new w.Event('change', { bubbles: true }));
+        ok('Skyline en SVG : pas de case « Inclure les textures »', d.getElementById('zoom-textures-field').hidden);
+    }],
+    // Agrandissement sur téléphone : ni débordement horizontal, ni aperçu plus large que l'écran
+    ['../../index.html?gen=manifesto', async ({ d, ok, wait }) => {
+        for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200);
+        d.querySelector('.explore figure').click(); await wait(300);
+        const zoom = d.getElementById('zoom');
+        const canvas = d.getElementById('zoom-canvas');
+        ok('mobile 390 px : agrandissement sans défilement horizontal', zoom.scrollWidth <= zoom.clientWidth && canvas.getBoundingClientRect().width <= zoom.clientWidth,
+            `${zoom.scrollWidth} pour ${zoom.clientWidth}`);
+    }, { width: 390, height: 800 }],
+    ['../../index.html?draft=1', async ({ w, d, ok, wait }) => {
+        for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200);
+        ok('brouillon : badge', !!d.querySelector('.draft-badge'));
+        ok('brouillon : pas de problème signalé', !d.querySelector('.message'), d.querySelector('.message')?.textContent);
+        ok('brouillon : anatomie (2 axes)', d.querySelectorAll('.anat').length === 2);
+        ok('brouillon : lien de modification', d.querySelector('a.btn.primary').getAttribute('href') === 'lab.html?draft=1');
+        let copied = null;
+        Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: async text => { copied = text; } } });
+        d.querySelector('.showcase figure').click(); await wait(300);
+        d.getElementById('zoom-code').click(); await wait(400);
+        ok('brouillon : l\'extrait charge le JSON téléchargé', copied?.includes("fetch('./brouillon-test.json')") && !copied.includes('initTextures'),
+            copied?.split('\n').find(l => l.includes('fetch')));
+    }],
+    ['../../lab.html?generator=rayons', async ({ d, ok, wait }) => {
+        await wait(2500);
+        const checked = [...d.querySelectorAll('.shape-card input[type="checkbox"]')].filter(c => c.checked).map(c => c.id);
+        ok('Labo : les formes du générateur sont cochées (sans enabled dans le JSON)', checked.join() === 'sh-lines', checked.join());
+        ok('Labo : échelle de disposition 0 affichée', d.getElementById('p-layout-scale').value === '0', d.getElementById('p-layout-scale').value);
+        d.getElementById('p-layout-rotation').value = '10';
+        d.getElementById('p-layout-rotation').dispatchEvent(new Event('input', { bubbles: true }));
+        await wait(500);
+        const j = JSON.parse(d.getElementById('json-live').textContent);
+        const doc = j.layers ? j : Object.values(j)[0];
+        ok("Labo : éditer la rotation ne perd pas l'échelle 0", doc.layers[0].layoutTransform.scale === 0 && doc.layers[0].layoutTransform.rotation === 10, JSON.stringify(doc.layers[0].layoutTransform));
+    }],
+    ['../../lab.html?generator=newsprint', async ({ d, ok, wait }) => {
+        await wait(2500);
+        const status = d.querySelector('#gen-status')?.textContent ?? '';
+        ok('Labo : générateur publié ouvert et converti', d.querySelectorAll('.gen-axis').length === 6, d.querySelectorAll('.gen-axis').length);
+        ok('Labo : générateur ouvert valide', /Générateur valide/.test(status), status);
+    }],
+    // Affichage sur téléphone : aucune page ne doit défiler horizontalement
+    ['../../index.html', async ({ d, ok, wait }) => {
+        for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200);
+        const { scrollWidth, clientWidth } = d.documentElement;
+        ok('mobile 390 px : liste sans défilement horizontal', scrollWidth <= clientWidth, `${scrollWidth} pour ${clientWidth}`);
+    }, { width: 390, height: 800 }],
+    ['../../index.html?gen=sonar', async ({ d, ok, wait }) => {
+        for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200);
+        const { scrollWidth, clientWidth } = d.documentElement;
+        ok('mobile 390 px : galerie sans défilement horizontal', scrollWidth <= clientWidth, `${scrollWidth} pour ${clientWidth}`);
+    }, { width: 390, height: 800 }],
+];
+
+const results = [];
+for (const [src, scenario, frameSize] of pages) {
+    // Ouvrir une galerie dans le Labo demande avant de remplacer un brouillon retouché (le
+    // brouillon de test ci-dessus) : ces pages partent sans brouillon
+    if (src.includes('lab.html?generator=')) localStorage.removeItem('visualseed:draft-generator');
+    await new Promise(resolve => {
+        runInFrame(src, scenario, frameSize);
+        const watch = setInterval(() => {
+            const out = document.getElementById('out').textContent;
+            if (out !== 'en cours') {
+                clearInterval(watch);
+                results.push(out);
+                document.getElementById('out').textContent = 'en cours';
+                document.querySelector('iframe').remove();
+                resolve();
+            }
+        }, 100);
+    });
+}
+document.getElementById('out').textContent = results.join('\n');
+</script>
+</body>

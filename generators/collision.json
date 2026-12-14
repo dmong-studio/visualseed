@@ -1,0 +1,294 @@
+{
+  "id": "collision",
+  "title": "Collision",
+  "description": "Deux galaxies spirales qui se rencontrent, de même taille ou non, tournant dans le même sens ou en sens contraire.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Collision",
+      "description": "Two spiral galaxies meeting, of the same size or not, turning the same way or in opposite directions."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "nuit": {
+        "blend": "screen",
+        "bg": "#07070d"
+      },
+      "minuit": {
+        "blend": "screen",
+        "bg": "#070b1a"
+      },
+      "polaire": {
+        "blend": "screen",
+        "bg": "#0b1320"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "cerise": {
+        "blend": "screen",
+        "bg": "#2a0a12"
+      },
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "aurore-boreale": {
+        "blend": "screen",
+        "bg": "#06141b"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "nuit": 10,
+        "minuit": 10,
+        "polaire": 10,
+        "abysse": 10,
+        "cerise": 10,
+        "synthwave": 10,
+        "aurore-boreale": 10
+      }
+    },
+    "rencontre": {
+      "label": "Rencontre",
+      "values": {
+        "frontale": 10,
+        "diagonale": 10,
+        "frolement": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Encounter",
+          "values": {
+            "frontale": "head-on",
+            "diagonale": "diagonal",
+            "frolement": "grazing"
+          }
+        }
+      }
+    },
+    "tailles": {
+      "label": "Tailles",
+      "values": {
+        "egales": 10,
+        "inegales": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Sizes",
+          "values": {
+            "egales": "equal",
+            "inegales": "unequal"
+          }
+        }
+      }
+    },
+    "sens": {
+      "label": "Sens",
+      "values": {
+        "meme": 10,
+        "oppose": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Spin",
+          "values": {
+            "meme": "same",
+            "oppose": "opposite"
+          }
+        }
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 30,
+        "max": 80,
+        "step": 10
+      },
+      "samples": 6
+    }
+  },
+  "layers": [
+    {
+      "id": "galaxie-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "golden-ratio": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "rencontre",
+          "map": {
+            "frontale": {
+              "x": 0.3,
+              "y": 0.5
+            },
+            "diagonale": {
+              "x": 0.3,
+              "y": 0.36
+            },
+            "frolement": {
+              "x": 0.36,
+              "y": 0.3
+            }
+          }
+        },
+        "scale": 0.42
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 80,
+          "sizeMedium": 20,
+          "sizeLarge": 0,
+          "jitter": 0.6,
+          "accentUsage": 40,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.18,
+        "medium": 0.32
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "galaxie-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "golden-ratio": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "rencontre",
+          "map": {
+            "frontale": {
+              "x": 0.7,
+              "y": 0.5
+            },
+            "diagonale": {
+              "x": 0.68,
+              "y": 0.66
+            },
+            "frolement": {
+              "x": 0.62,
+              "y": 0.74
+            }
+          }
+        },
+        "scale": {
+          "$axis": "tailles",
+          "map": {
+            "egales": 0.42,
+            "inegales": 0.26
+          }
+        },
+        "rotation": {
+          "$axis": "sens",
+          "map": {
+            "meme": 0,
+            "oppose": 180
+          }
+        }
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 80,
+          "sizeMedium": 20,
+          "sizeLarge": 0,
+          "jitter": 0.6,
+          "accentUsage": 40,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.18,
+        "medium": 0.32
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "screen"
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "collision-1",
+      "axes": {
+        "palette": "nuit",
+        "rencontre": "frontale",
+        "tailles": "egales"
+      },
+      "caption": "Rencontre frontale, galaxies égales.",
+      "i18n": {
+        "en": {
+          "caption": "Head-on encounter, equal galaxies."
+        }
+      }
+    },
+    {
+      "seed": "collision-2",
+      "axes": {
+        "palette": "abysse",
+        "rencontre": "diagonale",
+        "sens": "oppose"
+      },
+      "caption": "Diagonale, sens opposés.",
+      "i18n": {
+        "en": {
+          "caption": "Diagonal, opposite spins."
+        }
+      }
+    },
+    {
+      "seed": "collision-3",
+      "axes": {
+        "palette": "aurore-boreale",
+        "rencontre": "frolement",
+        "tailles": "inegales"
+      },
+      "caption": "Frôlement d'une petite galaxie.",
+      "i18n": {
+        "en": {
+          "caption": "A small galaxy grazing past."
+        }
+      }
+    }
+  ]
+}

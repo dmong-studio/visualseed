@@ -1,0 +1,173 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests politique de sécurité du contenu</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+// Axe A1 (20 novembre 2026) : chaque page déclare une politique de sécurité du contenu par
+// une balise <meta>. Chaque page est ouverte et utilisée (export PNG et SVG, « Copier le
+// code », Labo, démonstration, planches) : aucun événement securitypolicyviolation ne doit
+// survenir. Puis un attribut onerror est injecté dans la page : il ne doit pas s'exécuter.
+localStorage.setItem('visualseed:locale', 'fr');
+const DRAFT = 'visualseed:draft-generator';
+const IMPORT = 'visualseed:lab-import';
+const saved = { [DRAFT]: localStorage.getItem(DRAFT), [IMPORT]: localStorage.getItem(IMPORT) };
+const gen = await (await fetch('../../generators/manifesto.json')).json();
+localStorage.setItem(DRAFT, JSON.stringify({ ...gen, id: 'brouillon-csp' }));
+localStorage.setItem(IMPORT, JSON.stringify({ engineVersion: 2, seed: 'csp', layers: [{ id: 'fond', density: 8 }] }));
+
+const out = [];
+const ok = (name, cond, extra = '') => {
+    const detail = String(extra).replace(/\s+/g, ' ').trim();
+    out.push(`${cond ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`);
+};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const until = async (cond, tries = 100, ms = 100) => {
+    for (let t = 0; t < tries && !cond(); t++) await wait(ms);
+    return cond();
+};
+
+/**
+ * Ouvre `src` dans un cadre, relève les violations de politique et les erreurs dès que le
+ * document existe, joue le scénario, puis injecte un attribut onerror.
+ */
+async function visit(name, src, scenario) {
+    const frame = document.createElement('iframe');
+    frame.width = 1400;
+    frame.height = 900;
+    const violations = [];
+    const errors = [];
+    let watched = null;
+    const watch = () => {
+        const doc = frame.contentDocument;
+        if (!doc || doc === watched || doc.URL === 'about:blank') return;
+        watched = doc;
+        doc.addEventListener('securitypolicyviolation', e =>
+            violations.push(`${e.effectiveDirective} ${e.blockedURI || '(en ligne)'} ${e.sourceFile}:${e.lineNumber}`));
+        frame.contentWindow.addEventListener('error', e => errors.push(e.message));
+        frame.contentWindow.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+    };
+    const poll = setInterval(watch, 1);
+    const loaded = new Promise(r => frame.addEventListener('load', r, { once: true }));
+    frame.src = src;
+    document.body.append(frame);
+    await loaded;
+    clearInterval(poll);
+    watch();
+    const w = frame.contentWindow;
+    const d = frame.contentDocument;
+    // Téléchargements relevés sans être lancés (le fichier est relu par la page de test)
+    const downloads = [];
+    w.HTMLAnchorElement.prototype.click = function () {
+        if (this.download) downloads.push({ name: this.download, href: this.href });
+    };
+    try {
+        await scenario({ w, d, downloads });
+    } catch (e) {
+        errors.push(`scénario : ${e.stack}`);
+    }
+    await wait(300);
+    ok(`${name} : aucune violation de la politique`, violations.length === 0, violations.join(' | '));
+    ok(`${name} : aucune erreur JS`, errors.length === 0, errors.join(' | '));
+    // Attribut onerror injecté : refusé par script-src 'self' (pas de 'unsafe-inline')
+    const before = violations.length;
+    d.body.insertAdjacentHTML('beforeend', '<img alt="" src="/__absent__.png" onerror="window.__cspProbe = 1">');
+    await until(() => violations.length > before, 30, 50);
+    ok(`${name} : attribut onerror injecté non exécuté, refusé par script-src`,
+        w.__cspProbe === undefined && violations.slice(before).some(v => v.startsWith('script-src-attr')), violations.slice(before).join(' | '));
+    frame.remove();
+}
+
+const ready = d => until(() => d.body.dataset.ready === 'true', 150);
+const lastFile = async (downloads, count) => {
+    await until(() => downloads.length > count, 300, 50);
+    const last = downloads[count];
+    return last ? { ...last, blob: await (await fetch(last.href)).blob() } : null;
+};
+
+// Galeries : liste, galerie à textures, agrandissement, export PNG et SVG, « Copier le code »
+await visit('liste des galeries', '../../index.html', async ({ d }) => {
+    ok('liste des galeries : affichée', await ready(d) && d.querySelectorAll('.list figure').length === 58);
+});
+await visit('galerie à textures (Manifesto)', '../../index.html?gen=manifesto', async ({ w, d, downloads }) => {
+    ok('galerie Manifesto : affichée', await ready(d) && d.querySelectorAll('.explore figure').length === 32);
+    d.querySelector('.showcase figure').click();
+    await wait(300);
+    const $ = id => d.getElementById(id);
+    $('zoom-download').click();
+    const png = await lastFile(downloads, 0);
+    ok('agrandissement : PNG exporté', png?.name.endsWith('.png') && png.blob.type === 'image/png' && png.blob.size > 1000, png?.name);
+    const svgType = d.querySelector('input[name="zoom-type"][value="svg"]');
+    svgType.checked = true;
+    svgType.dispatchEvent(new w.Event('change', { bubbles: true }));
+    $('zoom-download').click();
+    const svg = await lastFile(downloads, 1);
+    const text = svg ? await svg.blob.text() : '';
+    ok('agrandissement : SVG exporté, avec ses motifs de texture', svg?.name.endsWith('.svg') && text.includes('<pattern') && text.includes('data:image/png;base64,'), svg?.name);
+    // Presse-papiers simulé (comme gallery.test.html) : sous Windows, Chrome headless écrit dans
+    // celui du système, et la promesse peut rester en attente (échec relevé le 20 novembre,
+    // aussi sur le code d'avant) ; ce test vérifie la politique, pas le presse-papiers
+    let copiedText = '';
+    Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: async text => { copiedText = text; } } });
+    $('zoom-code').click();
+    const copied = await until(() => /copi/i.test($('zoom-status').textContent), 30, 50);
+    ok('« Copier le code » : code copié, sans violation', copied && copiedText.includes('<canvas'), $('zoom-status').textContent);
+    $('zoom-close').click();
+});
+await visit('galerie du brouillon', '../../index.html?draft', async ({ d }) => {
+    ok('galerie du brouillon : affichée', await ready(d) && !!d.querySelector('.draft-badge'));
+});
+
+// Labo : image importée, export PNG et SVG ; brouillon de générateur
+await visit('Labo (image importée, export)', '../../lab.html?import=1', async ({ w, d, downloads }) => {
+    const $ = id => d.getElementById(id);
+    ok('Labo : image importée', await until(() => $('p-seed')?.value === 'csp'), $('p-seed')?.value);
+    await wait(500);
+    $('export-image').click();
+    await wait(500);
+    $('export-download').click();
+    const png = await lastFile(downloads, 0);
+    ok('Labo : PNG exporté', png?.blob.type === 'image/png' && png.blob.size > 1000, png?.name);
+    $('export-svg').checked = true;
+    $('export-svg').dispatchEvent(new w.Event('change', { bubbles: true }));
+    await wait(100);
+    $('export-download').click();
+    const svg = await lastFile(downloads, 1);
+    ok('Labo : SVG exporté', svg?.blob.type === 'image/svg+xml', svg?.name);
+});
+await visit('Labo (brouillon de générateur)', '../../lab.html?draft=1', async ({ d }) => {
+    ok('Labo : brouillon ouvert, panneau Générateur', await until(() => !!d.querySelector('[data-field="weight"]')));
+    d.querySelector('[data-action="edit-combination"]')?.click();
+    await wait(800);
+});
+
+// Démonstration : « Télécharger en SVG »
+await visit('démonstration', '../../demo.html', async ({ d, downloads }) => {
+    ok('démonstration : affichée', await ready(d));
+    d.querySelector('#covers-list li button').click();
+    const svg = await lastFile(downloads, 0);
+    ok('démonstration : SVG téléchargé', svg?.blob.type === 'image/svg+xml', svg?.name);
+});
+
+// Planches
+await visit('planche de contrôle', '../../tools/planche.html?gen=manifesto&n=8', async ({ d }) => {
+    ok('planche de contrôle : affichée', await ready(d) && d.querySelectorAll('#explore figure').length === 8);
+});
+await visit('planche des vitrines', '../../tools/couvertures.html?only=manifesto,skyline', async ({ d }) => {
+    ok('planche des vitrines : affichée', await ready(d) && d.querySelectorAll('.row').length === 2);
+});
+await visit('nuancier', '../../tools/palettes.html', async ({ d }) => {
+    ok('nuancier : affiché', await ready(d) && d.querySelectorAll('figure').length > 10);
+});
+
+// Témoin : sans politique (cette page de test), le même attribut s'exécute
+document.body.insertAdjacentHTML('beforeend', '<img alt="" src="/__absent__.png" onerror="window.__cspProbe = 1">');
+ok('témoin : sans politique, l\'attribut onerror s\'exécute', await until(() => window.__cspProbe === 1, 30, 50));
+
+for (const [key, value] of Object.entries(saved)) {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+}
+document.getElementById('out').textContent = out.join('\n');
+</script>
+</body>

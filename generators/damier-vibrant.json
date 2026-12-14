@@ -1,0 +1,393 @@
+{
+  "id": "damier-vibrant",
+  "title": "Damier vibrant",
+  "description": "Deux damiers dont les carrés enflent autour d'un foyer ; le second est tourné et inverse le premier.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Vibrating Checkerboard",
+      "description": "Two checkerboards whose squares swell around a focal point; the second is rotated and inverts the first."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "monochrome": {
+        "blend": "multiply",
+        "bg": "#f5f5f5"
+      },
+      "nordique": {
+        "blend": "multiply",
+        "bg": "#eceff4"
+      },
+      "retro": {
+        "blend": "multiply",
+        "bg": "#f2e8cf"
+      },
+      "pop": {
+        "blend": "multiply",
+        "bg": "#ffde00"
+      },
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "papier-japon": {
+        "blend": "multiply",
+        "bg": "#f4efe6"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "monochrome": 10,
+        "nordique": 10,
+        "retro": 10,
+        "pop": 10,
+        "synthwave": 10,
+        "abysse": 10,
+        "papier-japon": 10
+      }
+    },
+    "foyer": {
+      "label": "Foyer",
+      "values": {
+        "centre": 10,
+        "or-gauche": 10,
+        "or-droit": 10,
+        "coin": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Focal point",
+          "values": {
+            "centre": "center",
+            "or-gauche": "golden ratio (left)",
+            "or-droit": "golden ratio (right)",
+            "coin": "corner"
+          }
+        }
+      }
+    },
+    "angle": {
+      "label": "Angle du second damier",
+      "i18n": {
+        "en": {
+          "label": "Angle of the second checkerboard"
+        }
+      },
+      "values": {
+        "8": 10,
+        "15": 10,
+        "45": 10
+      }
+    },
+    "maillage": {
+      "label": "Maillage",
+      "values": {
+        "fin": 10,
+        "large": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Grid",
+          "values": {
+            "fin": "fine",
+            "large": "coarse"
+          }
+        }
+      }
+    },
+    "inversion": {
+      "label": "Inversion",
+      "values": {
+        "difference": 60,
+        "exclusion": 40
+      },
+      "i18n": {
+        "en": {
+          "label": "Inversion",
+          "values": {
+            "difference": "difference",
+            "exclusion": "exclusion"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "damier",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "none",
+      "gridCols": {
+        "$axis": "maillage",
+        "map": {
+          "fin": 20,
+          "large": 12
+        }
+      },
+      "gridRows": {
+        "$axis": "maillage",
+        "map": {
+          "fin": 12,
+          "large": 8
+        }
+      },
+      "density": {
+        "$axis": "maillage",
+        "map": {
+          "fin": 48,
+          "large": 19.2
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "maillage",
+          "map": {
+            "fin": 0.45,
+            "large": 0.75
+          }
+        }
+      },
+      "sizeField": {
+        "$axis": "foyer",
+        "map": {
+          "centre": {
+            "type": "radial",
+            "center": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "min": 0.2,
+            "max": 1.3
+          },
+          "or-gauche": {
+            "type": "radial",
+            "center": {
+              "x": 0.382,
+              "y": 0.382
+            },
+            "min": 0.2,
+            "max": 1.3
+          },
+          "or-droit": {
+            "type": "radial",
+            "center": {
+              "x": 0.618,
+              "y": 0.618
+            },
+            "min": 0.2,
+            "max": 1.3
+          },
+          "coin": {
+            "type": "radial",
+            "center": {
+              "x": 0.04,
+              "y": 0.06
+            },
+            "min": 0.2,
+            "max": 1.3
+          }
+        }
+      },
+      "shapes": {
+        "rectangles": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 30,
+          "foregroundUsage": 40
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "damier-tourne",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "none",
+      "gridCols": {
+        "$axis": "maillage",
+        "map": {
+          "fin": 20,
+          "large": 12
+        }
+      },
+      "gridRows": {
+        "$axis": "maillage",
+        "map": {
+          "fin": 12,
+          "large": 8
+        }
+      },
+      "density": {
+        "$axis": "maillage",
+        "map": {
+          "fin": 48,
+          "large": 19.2
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "maillage",
+          "map": {
+            "fin": 0.45,
+            "large": 0.75
+          }
+        }
+      },
+      "sizeField": {
+        "$axis": "foyer",
+        "map": {
+          "centre": {
+            "type": "radial",
+            "center": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "min": 0.2,
+            "max": 1.3
+          },
+          "or-gauche": {
+            "type": "radial",
+            "center": {
+              "x": 0.382,
+              "y": 0.382
+            },
+            "min": 0.2,
+            "max": 1.3
+          },
+          "or-droit": {
+            "type": "radial",
+            "center": {
+              "x": 0.618,
+              "y": 0.618
+            },
+            "min": 0.2,
+            "max": 1.3
+          },
+          "coin": {
+            "type": "radial",
+            "center": {
+              "x": 0.04,
+              "y": 0.06
+            },
+            "min": 0.2,
+            "max": 1.3
+          }
+        }
+      },
+      "shapes": {
+        "rectangles": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 30,
+          "foregroundUsage": 40
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "layoutTransform": {
+        "rotation": {
+          "$axis": "angle"
+        },
+        "scale": {
+          "$axis": "angle",
+          "map": {
+            "8": 1.15,
+            "15": 1.3,
+            "45": 1.6
+          }
+        }
+      },
+      "compositeOperation": {
+        "$axis": "inversion",
+        "map": {
+          "difference": "difference",
+          "exclusion": "exclusion"
+        }
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "damier-vibrant-1",
+      "axes": {
+        "palette": "monochrome",
+        "foyer": "centre",
+        "angle": 8,
+        "maillage": "fin"
+      },
+      "caption": "Foyer central, damier tourné de 8°.",
+      "i18n": {
+        "en": {
+          "caption": "Central focal point, checkerboard rotated 8°."
+        }
+      }
+    },
+    {
+      "seed": "damier-vibrant-2",
+      "axes": {
+        "palette": "pop",
+        "foyer": "or-gauche",
+        "angle": 45
+      },
+      "caption": "Foyer au nombre d'or, 45°.",
+      "i18n": {
+        "en": {
+          "caption": "Focal point on the golden ratio, 45°."
+        }
+      }
+    },
+    {
+      "seed": "damier-vibrant-3",
+      "axes": {
+        "palette": "papier-japon",
+        "foyer": "coin",
+        "maillage": "large",
+        "angle": 15
+      },
+      "caption": "Maillage large, foyer en coin.",
+      "i18n": {
+        "en": {
+          "caption": "Coarse grid, focal point in a corner."
+        }
+      }
+    }
+  ]
+}

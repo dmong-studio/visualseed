@@ -1,0 +1,305 @@
+{
+  "id": "cellules",
+  "title": "Cellules",
+  "description": "Membranes organiques et leurs noyaux, en amas, en culture ou alignées.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Cells",
+      "description": "Organic membranes and their nuclei, in clusters, in culture or in rows."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "menthe": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e8f6ef"
+      },
+      "jade": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d1f1a"
+      },
+      "sakura": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff5f7"
+      },
+      "lavande": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3effa"
+      },
+      "corail": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff1ec"
+      },
+      "foret": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0c120c"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "menthe": 10,
+        "jade": 10,
+        "sakura": 10,
+        "lavande": 10,
+        "corail": 10,
+        "foret": 10,
+        "nuit": 10,
+        "glacier": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 6,
+        "max": 20,
+        "step": 2
+      },
+      "samples": 5
+    },
+    "tissu": {
+      "label": "Tissu",
+      "values": {
+        "amas": 10,
+        "culture": 10,
+        "alignees": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Tissue",
+          "values": {
+            "amas": "cluster",
+            "culture": "culture",
+            "alignees": "aligned"
+          }
+        }
+      }
+    },
+    "noyaux": {
+      "label": "Noyaux",
+      "values": {
+        "sans": 25,
+        "avec": 75
+      },
+      "i18n": {
+        "en": {
+          "label": "Nuclei",
+          "values": {
+            "sans": "without",
+            "avec": "with"
+          }
+        }
+      }
+    },
+    "contour": {
+      "label": "Contour",
+      "values": {
+        "libre": 10,
+        "cerne": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Outline",
+          "values": {
+            "libre": "free",
+            "cerne": "ringed"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "membranes",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "tissu",
+        "map": {
+          "amas": {
+            "swarm-small": 100
+          },
+          "culture": {
+            "random": 100
+          },
+          "alignees": {
+            "loose-grid": 100
+          }
+        }
+      },
+      "gridCols": 6,
+      "gridRows": 4,
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 30,
+          "sizeMedium": 50,
+          "sizeLarge": 20,
+          "accentUsage": 50,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.4,
+        "medium": 0.6,
+        "large": 0.9
+      },
+      "texture": {
+        "type": "organic",
+        "variant": 2,
+        "opacity": 0.25,
+        "blend": "multiply"
+      },
+      "lineWidth": 2,
+      "styles": {
+        "$axis": "contour",
+        "map": {
+          "cerne": {
+            "fill": true,
+            "outline": true,
+            "shadow": false,
+            "opacity": true
+          }
+        },
+        "default": {
+          "fill": true,
+          "outline": false,
+          "shadow": false,
+          "opacity": true
+        }
+      }
+    },
+    {
+      "id": "noyaux",
+      "seedFrom": "membranes",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "noyaux",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "tissu",
+        "map": {
+          "amas": {
+            "swarm-small": 100
+          },
+          "culture": {
+            "random": 100
+          },
+          "alignees": {
+            "loose-grid": 100
+          }
+        }
+      },
+      "gridCols": 6,
+      "gridRows": 4,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "jitter": 0.4,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.45
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "cellules-1",
+      "axes": {
+        "palette": "menthe",
+        "noyaux": "avec",
+        "tissu": "culture"
+      },
+      "caption": "Palette Menthe.",
+      "i18n": {
+        "en": {
+          "caption": "Mint palette."
+        }
+      }
+    },
+    {
+      "seed": "cellules-2",
+      "axes": {
+        "palette": "lavande",
+        "noyaux": "avec",
+        "tissu": "amas"
+      },
+      "caption": "Palette Lavande.",
+      "i18n": {
+        "en": {
+          "caption": "Lavender palette."
+        }
+      }
+    },
+    {
+      "seed": "cellules-3",
+      "axes": {
+        "palette": "nuit",
+        "noyaux": "avec",
+        "tissu": "alignees",
+        "contour": "cerne"
+      },
+      "caption": "Palette Nuit.",
+      "i18n": {
+        "en": {
+          "caption": "Night palette."
+        }
+      }
+    }
+  ]
+}

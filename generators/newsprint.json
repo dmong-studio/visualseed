@@ -1,0 +1,230 @@
+{
+  "id": "newsprint",
+  "title": "Newsprint",
+  "description": "Impression de presse : trame de points dont la taille rend un ton (dégradé, halo, nuage), angles de trame d'imprimerie, seconde encre imprimée avec un défaut de repérage.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Newsprint",
+      "description": "Newspaper printing: a halftone screen of dots whose size renders a tone (gradient, halo, cloud), printing screen angles, and a second ink printed out of register."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "encres": {
+      "noir": { "background": "#e8e4d8", "ink1": "#1b1b1b", "ink2": "#1b1b1b", "title": "#1b1b1b", "blend": "multiply" },
+      "bichromie": { "background": "#ebe6d6", "ink1": "#1b1b1b", "ink2": "#c1272d", "title": "#c1272d", "blend": "multiply" },
+      "cmj": { "background": "#efece2", "ink1": "#0093c4", "ink2": "#e5007e", "title": "#1b1b1b", "blend": "multiply" },
+      "risographie": { "background": "#f5f1e8", "ink1": "#0078bf", "ink2": "#ff48b0", "title": "#0078bf", "blend": "multiply" },
+      "sepia": { "background": "#efe3cc", "ink1": "#5b3a1e", "ink2": "#a0522d", "title": "#3b2412", "blend": "multiply" },
+      "vert": { "background": "#e9eadf", "ink1": "#1e5631", "ink2": "#f2a900", "title": "#1e5631", "blend": "multiply" },
+      "kraft": { "background": "#c8a97e", "ink1": "#1b1b1b", "ink2": "#7a1f1f", "title": "#1b1b1b", "blend": "multiply" },
+      "cyanotype": { "background": "#1f4e79", "ink1": "#e8eef2", "ink2": "#9fc5e8", "title": "#e8eef2", "blend": "screen" },
+      "ardoise": { "background": "#1b1b1f", "ink1": "#f2efe6", "ink2": "#ff5a36", "title": "#ff5a36", "blend": "screen" }
+    }
+  },
+  "axes": {
+    "encre": {
+      "label": "Encres",
+      "values": { "noir": 18, "bichromie": 15, "cmj": 12, "risographie": 12, "sepia": 10, "vert": 8, "kraft": 9, "cyanotype": 8, "ardoise": 8 },
+      "i18n": {
+        "en": {
+          "label": "Inks",
+          "values": {
+            "noir": "black",
+            "bichromie": "duotone",
+            "cmj": "CMY",
+            "risographie": "risograph",
+            "sepia": "sepia",
+            "vert": "green",
+            "kraft": "kraft",
+            "cyanotype": "cyanotype",
+            "ardoise": "slate"
+          }
+        }
+      }
+    },
+    "trame": {
+      "label": "Trame",
+      "description": "Finesse de la trame : nombre de cellules et taille des points.",
+      "values": { "tres-fine": 15, "fine": 25, "moyenne": 30, "grosse": 20, "affiche": 10 },
+      "i18n": {
+        "en": {
+          "label": "Screen",
+          "description": "Screen ruling: number of cells and dot size.",
+          "values": {
+            "tres-fine": "very fine",
+            "fine": "fine",
+            "moyenne": "medium",
+            "grosse": "coarse",
+            "affiche": "poster"
+          }
+        }
+      }
+    },
+    "ton": {
+      "label": "Ton",
+      "description": "Ce que la trame représente.",
+      "values": { "degrade": 30, "halo": 20, "vignette": 15, "nuage": 20, "nuage-fin": 15 },
+      "i18n": {
+        "en": {
+          "label": "Tone",
+          "description": "What the screen depicts.",
+          "values": {
+            "degrade": "gradient",
+            "halo": "halo",
+            "vignette": "vignette",
+            "nuage": "cloud",
+            "nuage-fin": "fine cloud"
+          }
+        }
+      }
+    },
+    "angle": {
+      "label": "Angle de trame",
+      "description": "Angles de l'imprimerie (degrés).",
+      "i18n": {
+        "en": {
+          "label": "Screen angle",
+          "description": "Printing angles (degrees)."
+        }
+      },
+      "values": { "0": 15, "15": 20, "30": 15, "45": 25, "60": 10, "75": 15 }
+    },
+    "reperage": {
+      "label": "Repérage",
+      "description": "Décalage de la seconde encre par rapport à la première.",
+      "values": { "aucun": 25, "leger": 30, "moyen": 20, "fort": 15, "derive": 10 },
+      "i18n": {
+        "en": {
+          "label": "Registration",
+          "description": "Offset of the second ink relative to the first.",
+          "values": {
+            "aucun": "none",
+            "leger": "slight",
+            "moyen": "medium",
+            "fort": "strong",
+            "derive": "drift"
+          }
+        }
+      }
+    },
+    "titres": {
+      "label": "Titres",
+      "values": { "sans": 30, "bandeaux": 30, "blocs": 20, "colonnes": 20 },
+      "i18n": {
+        "en": {
+          "label": "Headlines",
+          "values": {
+            "sans": "none",
+            "bandeaux": "banners",
+            "blocs": "blocks",
+            "colonnes": "columns"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "trame",
+      "palette": {
+        "background": { "$axis": "encre", "from": "encres", "field": "background" },
+        "accent": { "$axis": "encre", "from": "encres", "field": "ink1" }
+      },
+      "density": { "$axis": "trame", "map": { "tres-fine": 72, "fine": 39.6, "moyenne": 19.2, "grosse": 5.6, "affiche": 3 } },
+      "gridCols": { "$axis": "trame", "map": { "tres-fine": 24, "fine": 18, "moyenne": 12, "grosse": 7, "affiche": 5 } },
+      "gridRows": { "$axis": "trame", "map": { "tres-fine": 15, "fine": 11, "moyenne": 8, "grosse": 4, "affiche": 3 } },
+      "sizeMultipliers": { "$axis": "trame", "map": {
+        "tres-fine": { "medium": 0.45 }, "fine": { "medium": 0.6 }, "moyenne": { "medium": 0.9 }, "grosse": { "medium": 1.6 }, "affiche": { "medium": 2.3 }
+      } },
+      "sizeField": { "$axis": "ton", "map": {
+        "degrade": { "type": "linear", "angle": { "min": 0, "max": 360 }, "min": 0.05, "max": 1 },
+        "halo": { "type": "radial", "center": { "x": { "min": 0.25, "max": 0.75 }, "y": { "min": 0.25, "max": 0.75 } }, "min": 0.05, "max": 1 },
+        "vignette": { "type": "radial", "invert": true, "min": 0.05, "max": 1 },
+        "nuage": { "type": "noise", "scale": 3, "min": 0.03, "max": 1 },
+        "nuage-fin": { "type": "noise", "scale": 7, "min": 0.03, "max": 1 }
+      } },
+      "rotationMode": "fixed",
+      "rotationAngles": [0],
+      "layoutModes": { "orthogonal-grid": 100 },
+      "layoutTransform": {
+        "rotation": { "$axis": "angle" },
+        "scale": { "$axis": "angle", "map": { "0": 1, "15": 1.3, "30": 1.5, "45": 1.65, "60": 1.5, "75": 1.3 } }
+      },
+      "shapes": { "discs": { "usage": 1, "sizeSmall": 0, "sizeMedium": 100, "sizeLarge": 0, "jitter": 0.1, "accentUsage": 100, "foregroundUsage": 0 } },
+      "styles": { "fill": true, "outline": false, "shadow": false, "opacity": false },
+      "bgTexture": { "type": "paper", "variant": 1, "opacity": 0.3, "blend": "multiply" }
+    },
+    {
+      "id": "reperage",
+      "seedFrom": "trame",
+      "presence": { "$axis": "reperage", "map": { "aucun": 0 }, "default": 100 },
+      "accentColor": { "$axis": "encre", "from": "encres", "field": "ink2" },
+      "compositeOperation": { "$axis": "encre", "from": "encres", "field": "blend" },
+      "density": { "$axis": "trame", "map": { "tres-fine": 72, "fine": 39.6, "moyenne": 19.2, "grosse": 5.6, "affiche": 3 } },
+      "gridCols": { "$axis": "trame", "map": { "tres-fine": 24, "fine": 18, "moyenne": 12, "grosse": 7, "affiche": 5 } },
+      "gridRows": { "$axis": "trame", "map": { "tres-fine": 15, "fine": 11, "moyenne": 8, "grosse": 4, "affiche": 3 } },
+      "sizeMultipliers": { "$axis": "trame", "map": {
+        "tres-fine": { "medium": 0.45 }, "fine": { "medium": 0.6 }, "moyenne": { "medium": 0.9 }, "grosse": { "medium": 1.6 }, "affiche": { "medium": 2.3 }
+      } },
+      "sizeField": { "$axis": "ton", "map": {
+        "degrade": { "type": "linear", "angle": { "min": 0, "max": 360 }, "min": 0.05, "max": 1 },
+        "halo": { "type": "radial", "center": { "x": { "min": 0.25, "max": 0.75 }, "y": { "min": 0.25, "max": 0.75 } }, "min": 0.05, "max": 1 },
+        "vignette": { "type": "radial", "invert": true, "min": 0.05, "max": 1 },
+        "nuage": { "type": "noise", "scale": 3, "min": 0.03, "max": 1 },
+        "nuage-fin": { "type": "noise", "scale": 7, "min": 0.03, "max": 1 }
+      } },
+      "rotationMode": "fixed",
+      "rotationAngles": [0],
+      "layoutModes": { "orthogonal-grid": 100 },
+      "layoutTransform": {
+        "origin": { "$axis": "reperage", "map": {
+          "aucun": { "x": 0.5, "y": 0.5 },
+          "leger": { "x": 0.506, "y": 0.504 },
+          "moyen": { "x": 0.511, "y": 0.507 },
+          "fort": { "x": 0.518, "y": 0.512 },
+          "derive": { "x": 0.5, "y": 0.522 }
+        } },
+        "rotation": { "$axis": "angle" },
+        "scale": { "$axis": "angle", "map": { "0": 1, "15": 1.3, "30": 1.5, "45": 1.65, "60": 1.5, "75": 1.3 } }
+      },
+      "shapes": { "discs": { "usage": 1, "sizeSmall": 0, "sizeMedium": 100, "sizeLarge": 0, "jitter": 0.1, "accentUsage": 100, "foregroundUsage": 0 } },
+      "styles": { "fill": true, "outline": false, "shadow": false, "opacity": false },
+      "layerOpacity": 0.75
+    },
+    {
+      "id": "titres",
+      "presence": { "$axis": "titres", "map": { "sans": 0 }, "default": 100 },
+      "accentColor": { "$axis": "encre", "from": "encres", "field": "title" },
+      "compositeOperation": { "$axis": "encre", "from": "encres", "field": "blend" },
+      "density": { "$axis": "titres", "map": { "blocs": 0.4, "colonnes": 0.8 }, "default": 0.6 },
+      "rotationMode": "fixed",
+      "rotationAngles": { "$axis": "titres", "map": { "colonnes": [90] }, "default": [0] },
+      "layoutModes": { "loose-grid": 100 },
+      "gridCols": { "$axis": "titres", "map": { "colonnes": 4 }, "default": 1 },
+      "gridRows": { "$axis": "titres", "map": { "colonnes": 1 }, "default": 4 },
+      "shapes": { "$axis": "titres", "map": {
+        "sans": { "lines": { "usage": 1 } },
+        "bandeaux": { "lines": { "usage": 1, "sizeSmall": 0, "sizeMedium": 0, "sizeLarge": 100, "accentUsage": 100 } },
+        "blocs": { "rectangles": { "usage": 1, "sizeSmall": 0, "sizeMedium": 0, "sizeLarge": 100, "accentUsage": 100 } },
+        "colonnes": { "lines": { "usage": 1, "sizeSmall": 0, "sizeMedium": 0, "sizeLarge": 100, "accentUsage": 100 } }
+      } },
+      "lineWidth": { "$axis": "titres", "map": { "colonnes": 10 }, "default": 16 },
+      "sizeMultipliers": { "$axis": "titres", "map": {
+        "bandeaux": { "large": 2.6 },
+        "blocs": { "large": 2.2 },
+        "colonnes": { "large": 1.6 }
+      }, "default": { "large": 1 } },
+      "styles": { "fill": true, "outline": false, "shadow": false, "opacity": false },
+      "layerOpacity": 0.9
+    }
+  ],
+  "showcase": [
+    { "seed": "edition-du-soir", "axes": { "encre": "noir", "trame": "moyenne", "ton": "degrade", "angle": 45, "reperage": "leger", "titres": "bandeaux" }, "caption": "Journal du soir : encre noire, trame à 45°, léger repérage.", "i18n": { "en": { "caption": "Evening paper: black ink, 45° screen, slight misregistration." } } },
+    { "seed": "affiche-cmj", "axes": { "encre": "cmj", "trame": "grosse", "ton": "halo", "reperage": "fort" }, "caption": "Grosse trame, cyan et magenta mal superposés.", "i18n": { "en": { "caption": "Coarse screen, cyan and magenta out of register." } } },
+    { "seed": "gazette", "axes": { "encre": "bichromie", "trame": "fine", "angle": 15, "ton": "nuage", "titres": "blocs" }, "caption": "Bichromie noir et rouge, trame fine.", "i18n": { "en": { "caption": "Black and red duotone, fine screen." } } },
+    { "seed": "riso", "axes": { "encre": "risographie", "trame": "affiche", "ton": "vignette", "reperage": "moyen" }, "caption": "Risographie bleu et rose, points d'affiche.", "i18n": { "en": { "caption": "Blue and pink risograph, poster dots." } } },
+    { "seed": "plan-bleu", "axes": { "encre": "cyanotype", "trame": "tres-fine", "ton": "nuage-fin", "angle": 30 }, "caption": "Cyanotype : encre claire sur papier bleu.", "i18n": { "en": { "caption": "Cyanotype: light ink on blue paper." } } }
+  ]
+}

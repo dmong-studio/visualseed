@@ -1,0 +1,321 @@
+{
+  "id": "galaxie",
+  "title": "Galaxie",
+  "description": "Bras spiraux d'étoiles, nébuleuse et noyau lumineux.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Galaxy",
+      "description": "Spiral arms of stars, a nebula and a bright core."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "minuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#070b1a"
+      },
+      "aurore-boreale": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#06141b"
+      },
+      "cerise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#2a0a12"
+      },
+      "desert-nocturne": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1d1a2f"
+      },
+      "cyberpunk": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0b0014"
+      },
+      "braise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1a0b06"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "nuit": 10,
+        "minuit": 10,
+        "aurore-boreale": 10,
+        "cerise": 10,
+        "desert-nocturne": 10,
+        "cyberpunk": 10,
+        "braise": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 20,
+        "max": 60,
+        "step": 5
+      },
+      "samples": 5
+    },
+    "etendue": {
+      "label": "Étendue",
+      "values": {
+        "compacte": 10,
+        "ample": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Extent",
+          "values": {
+            "compacte": "compact",
+            "ample": "wide"
+          }
+        }
+      }
+    },
+    "orientation": {
+      "label": "Orientation",
+      "i18n": {
+        "en": {
+          "label": "Orientation"
+        }
+      },
+      "values": {
+        "0": 10,
+        "60": 10,
+        "120": 10
+      }
+    },
+    "nebuleuse": {
+      "label": "Nébuleuse",
+      "values": {
+        "aucune": 35,
+        "presente": 65
+      },
+      "i18n": {
+        "en": {
+          "label": "Nebula",
+          "values": {
+            "aucune": "none",
+            "presente": "present"
+          }
+        }
+      }
+    },
+    "noyau": {
+      "label": "Noyau",
+      "values": {
+        "eteint": 30,
+        "brillant": 70
+      },
+      "i18n": {
+        "en": {
+          "label": "Core",
+          "values": {
+            "eteint": "dim",
+            "brillant": "bright"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "etoiles",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "spiral-layout": 100
+      },
+      "layoutTransform": {
+        "rotation": {
+          "$axis": "orientation"
+        },
+        "scale": {
+          "$axis": "etendue",
+          "map": {
+            "compacte": 0.45,
+            "ample": 0.8
+          }
+        }
+      },
+      "shapes": {
+        "discs": {
+          "usage": 70,
+          "sizeSmall": 70,
+          "sizeMedium": 30,
+          "sizeLarge": 0,
+          "jitter": 0.7,
+          "accentUsage": 40,
+          "foregroundUsage": 50
+        },
+        "rhythmicDots": {
+          "usage": 30,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "accentUsage": 30,
+          "foregroundUsage": 60
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.25,
+        "medium": 0.5
+      },
+      "sizeField": {
+        "type": "radial",
+        "min": 0.4,
+        "max": 1.6
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "nebuleuse",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "nebuleuse",
+        "map": {
+          "aucune": 0
+        },
+        "default": 100
+      },
+      "density": 1,
+      "layoutModes": {
+        "swarm-small": 100
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 40,
+          "sizeLarge": 60,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.4,
+        "large": 2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "screen",
+      "layerOpacity": 0.35
+    },
+    {
+      "id": "noyau",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "noyau",
+        "map": {
+          "eteint": 0
+        },
+        "default": 100
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "phyllotaxy": 100
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 2.2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": "screen",
+      "layerOpacity": 0.55
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "galaxie-1",
+      "axes": {
+        "palette": "nuit"
+      },
+      "caption": "Palette Nuit.",
+      "i18n": {
+        "en": {
+          "caption": "Night palette."
+        }
+      }
+    },
+    {
+      "seed": "galaxie-2",
+      "axes": {
+        "palette": "cerise"
+      },
+      "caption": "Palette Cerise.",
+      "i18n": {
+        "en": {
+          "caption": "Cherry palette."
+        }
+      }
+    },
+    {
+      "seed": "galaxie-3",
+      "axes": {
+        "palette": "braise"
+      },
+      "caption": "Palette Braise.",
+      "i18n": {
+        "en": {
+          "caption": "Embers palette."
+        }
+      }
+    }
+  ]
+}

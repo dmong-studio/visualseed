@@ -1,0 +1,360 @@
+{
+  "id": "rayons",
+  "title": "Rayons",
+  "description": "Faisceaux qui jaillissent d'un point, en éventail, en étoile ou en tous sens, autour d'un soleil.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Rays",
+      "description": "Beams bursting from a point, in a fan, a star or in all directions, around a sun."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "braise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1a0b06"
+      },
+      "agrume": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff8e7"
+      },
+      "pop": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#ffde00"
+      },
+      "sable": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f4ead5"
+      },
+      "cuivre": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1b1512"
+      },
+      "minuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#070b1a"
+      },
+      "mediterranee": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f6f1e7"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "braise": 10,
+        "agrume": 10,
+        "pop": 10,
+        "sable": 10,
+        "cuivre": 10,
+        "minuit": 10,
+        "mediterranee": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 10,
+        "max": 40,
+        "step": 5
+      },
+      "samples": 5
+    },
+    "origine": {
+      "label": "Origine",
+      "values": {
+        "centre": 10,
+        "nombre-d-or": 10,
+        "marge": 10,
+        "coin": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Origin",
+          "values": {
+            "centre": "center",
+            "nombre-d-or": "golden ratio",
+            "marge": "edge",
+            "coin": "corner"
+          }
+        }
+      }
+    },
+    "eventail": {
+      "label": "Éventail",
+      "values": {
+        "plein": 10,
+        "demi": 10,
+        "etoile": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Fan",
+          "values": {
+            "plein": "full",
+            "demi": "half",
+            "etoile": "star"
+          }
+        }
+      }
+    },
+    "trait": {
+      "label": "Trait",
+      "values": {
+        "fins": 10,
+        "moyens": 10,
+        "larges": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Stroke",
+          "values": {
+            "fins": "thin",
+            "moyens": "medium",
+            "larges": "wide"
+          }
+        }
+      }
+    },
+    "lumiere": {
+      "label": "Lumière",
+      "values": {
+        "franche": 10,
+        "diffuse": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Light",
+          "values": {
+            "franche": "hard",
+            "diffuse": "diffuse"
+          }
+        }
+      }
+    },
+    "soleil": {
+      "label": "Soleil",
+      "values": {
+        "absent": 35,
+        "present": 65
+      },
+      "i18n": {
+        "en": {
+          "label": "Sun",
+          "values": {
+            "absent": "absent",
+            "present": "present"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "rayons",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "origine",
+          "map": {
+            "centre": "center",
+            "nombre-d-or": "golden",
+            "marge": "edge",
+            "coin": "corner"
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": {
+        "$axis": "eventail",
+        "map": {
+          "plein": "random"
+        },
+        "default": "fixed"
+      },
+      "rotationAngles": {
+        "$axis": "eventail",
+        "map": {
+          "demi": [
+            180,
+            200,
+            220,
+            240,
+            260,
+            280,
+            300,
+            320,
+            340
+          ],
+          "etoile": [
+            0,
+            45,
+            90,
+            135,
+            180,
+            225,
+            270,
+            315
+          ]
+        },
+        "default": [
+          0
+        ]
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 30,
+          "sizeLarge": 70,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 5,
+        "large": 8
+      },
+      "lineWidth": {
+        "$axis": "trait",
+        "map": {
+          "fins": 1,
+          "moyens": 3,
+          "larges": 8
+        }
+      },
+      "styles": {
+        "$axis": "lumiere",
+        "map": {
+          "diffuse": {
+            "fill": true,
+            "outline": true,
+            "shadow": false,
+            "opacity": true
+          }
+        },
+        "default": {
+          "fill": true,
+          "outline": true,
+          "shadow": false,
+          "opacity": false
+        }
+      }
+    },
+    {
+      "id": "soleil",
+      "seedFrom": "rayons",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "soleil",
+        "map": {
+          "absent": 0
+        },
+        "default": 100
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "origine",
+          "map": {
+            "centre": "center",
+            "nombre-d-or": "golden",
+            "marge": "edge",
+            "coin": "corner"
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 1.6
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "rayons-1",
+      "axes": {
+        "palette": "braise"
+      },
+      "caption": "Palette Braise.",
+      "i18n": {
+        "en": {
+          "caption": "Embers palette."
+        }
+      }
+    },
+    {
+      "seed": "rayons-2",
+      "axes": {
+        "palette": "sable"
+      },
+      "caption": "Palette Sable.",
+      "i18n": {
+        "en": {
+          "caption": "Sand palette."
+        }
+      }
+    },
+    {
+      "seed": "rayons-3",
+      "axes": {
+        "palette": "mediterranee"
+      },
+      "caption": "Palette Méditerranée.",
+      "i18n": {
+        "en": {
+          "caption": "Mediterranean palette."
+        }
+      }
+    }
+  ]
+}

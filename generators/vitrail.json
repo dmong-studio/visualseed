@@ -1,0 +1,377 @@
+{
+  "id": "vitrail",
+  "title": "Vitrail",
+  "description": "Pièces de verre colorées serties de plomb noir, traversées de lumière.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Stained Glass",
+      "description": "Pieces of colored glass set in black lead, with light shining through."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "cerise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#2a0a12"
+      },
+      "mediterranee": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f6f1e7"
+      },
+      "jade": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d1f1a"
+      },
+      "braise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1a0b06"
+      },
+      "aurore-boreale": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#06141b"
+      },
+      "cyberpunk": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0b0014"
+      },
+      "pop": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#ffde00"
+      },
+      "bauhaus": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f2f0e6"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "cerise": 10,
+        "mediterranee": 10,
+        "jade": 10,
+        "braise": 10,
+        "aurore-boreale": 10,
+        "cyberpunk": 10,
+        "pop": 10,
+        "bauhaus": 10
+      }
+    },
+    "cellules": {
+      "label": "Cellules",
+      "values": {
+        "grandes": 10,
+        "moyennes": 10,
+        "petites": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Pieces",
+          "values": {
+            "grandes": "large",
+            "moyennes": "medium",
+            "petites": "small"
+          }
+        }
+      }
+    },
+    "dessin": {
+      "label": "Dessin",
+      "values": {
+        "droit": 10,
+        "libre": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Design",
+          "values": {
+            "droit": "straight",
+            "libre": "free"
+          }
+        }
+      }
+    },
+    "plomb": {
+      "label": "Plomb",
+      "values": {
+        "fin": 10,
+        "epais": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Leading",
+          "values": {
+            "fin": "thin",
+            "epais": "thick"
+          }
+        }
+      }
+    },
+    "lumiere": {
+      "label": "Lumière",
+      "values": {
+        "sombre": 35,
+        "traversante": 65
+      },
+      "i18n": {
+        "en": {
+          "label": "Light",
+          "values": {
+            "sombre": "dark",
+            "traversante": "backlit"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "verre",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": {
+        "$axis": "cellules",
+        "map": {
+          "grandes": 6,
+          "moyennes": 9,
+          "petites": 14
+        }
+      },
+      "gridRows": {
+        "$axis": "cellules",
+        "map": {
+          "grandes": 4,
+          "moyennes": 6,
+          "petites": 9
+        }
+      },
+      "density": {
+        "$axis": "cellules",
+        "map": {
+          "grandes": 4.8,
+          "moyennes": 10.8,
+          "petites": 25.2
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "cellules",
+          "map": {
+            "grandes": 1.5,
+            "moyennes": 1,
+            "petites": 0.65
+          }
+        }
+      },
+      "rotationMode": {
+        "$axis": "dessin",
+        "map": {
+          "droit": "straight"
+        },
+        "default": "random"
+      },
+      "shapes": {
+        "polygons": {
+          "usage": 55,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0.3
+        },
+        "rectangles": {
+          "usage": 45,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0.3
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "plomb",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": {
+        "$axis": "cellules",
+        "map": {
+          "grandes": 6,
+          "moyennes": 9,
+          "petites": 14
+        }
+      },
+      "gridRows": {
+        "$axis": "cellules",
+        "map": {
+          "grandes": 4,
+          "moyennes": 6,
+          "petites": 9
+        }
+      },
+      "density": {
+        "$axis": "cellules",
+        "map": {
+          "grandes": 4.8,
+          "moyennes": 10.8,
+          "petites": 25.2
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "cellules",
+          "map": {
+            "grandes": 1.5,
+            "moyennes": 1,
+            "petites": 0.65
+          }
+        }
+      },
+      "rotationMode": {
+        "$axis": "dessin",
+        "map": {
+          "droit": "straight"
+        },
+        "default": "random"
+      },
+      "shapes": {
+        "polygons": {
+          "usage": 55,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0.3
+        },
+        "rectangles": {
+          "usage": 45,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0.3
+        }
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "seedFrom": "verre",
+      "lineWidth": {
+        "$axis": "plomb",
+        "map": {
+          "fin": 3,
+          "epais": 6
+        }
+      },
+      "accentColor": "#111111",
+      "foregroundColor": "#111111",
+      "baseColor": "#111111"
+    },
+    {
+      "id": "lumiere",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "lumiere",
+        "map": {
+          "sombre": 0
+        },
+        "default": 100
+      },
+      "density": 1,
+      "layoutModes": {
+        "swarm-small": 100
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 40,
+          "sizeLarge": 60,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.5,
+        "large": 2.2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "screen",
+      "layerOpacity": 0.35
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "vitrail-1",
+      "axes": {
+        "palette": "cerise"
+      },
+      "caption": "Palette Cerise.",
+      "i18n": {
+        "en": {
+          "caption": "Cherry palette."
+        }
+      }
+    },
+    {
+      "seed": "vitrail-2",
+      "axes": {
+        "palette": "braise"
+      },
+      "caption": "Palette Braise.",
+      "i18n": {
+        "en": {
+          "caption": "Embers palette."
+        }
+      }
+    },
+    {
+      "seed": "vitrail-3",
+      "axes": {
+        "palette": "pop"
+      },
+      "caption": "Palette Pop.",
+      "i18n": {
+        "en": {
+          "caption": "Pop palette."
+        }
+      }
+    }
+  ]
+}

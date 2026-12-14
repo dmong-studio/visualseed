@@ -1,0 +1,446 @@
+{
+  "id": "synthwave",
+  "title": "Synthwave",
+  "description": "Un sol quadrillé qui fuit vers l'horizon, sous un grand soleil strié et un ciel étoilé.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Synthwave",
+      "description": "A gridded floor receding toward the horizon, under a large striped sun and a starry sky."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "neon": {
+        "blend": "screen",
+        "bg": "#0d0221"
+      },
+      "cyberpunk": {
+        "blend": "screen",
+        "bg": "#0b0014"
+      },
+      "volcan": {
+        "blend": "screen",
+        "bg": "#160b0b"
+      },
+      "cerise": {
+        "blend": "screen",
+        "bg": "#2a0a12"
+      },
+      "minuit": {
+        "blend": "screen",
+        "bg": "#070b1a"
+      },
+      "retro": {
+        "blend": "multiply",
+        "bg": "#f2e8cf"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "synthwave": 10,
+        "neon": 10,
+        "cyberpunk": 10,
+        "volcan": 10,
+        "cerise": 10,
+        "minuit": 10,
+        "retro": 10
+      }
+    },
+    "soleil": {
+      "label": "Soleil",
+      "values": {
+        "ciel-centre": 10,
+        "ciel-gauche": 10,
+        "ciel-droite": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Sun",
+          "values": {
+            "ciel-centre": "center",
+            "ciel-gauche": "left",
+            "ciel-droite": "right"
+          }
+        }
+      }
+    },
+    "stries": {
+      "label": "Stries",
+      "values": {
+        "sans": 20,
+        "fines": 40,
+        "larges": 40
+      },
+      "i18n": {
+        "en": {
+          "label": "Stripes",
+          "values": {
+            "sans": "none",
+            "fines": "thin",
+            "larges": "wide"
+          }
+        }
+      }
+    },
+    "sol": {
+      "label": "Sol",
+      "values": {
+        "grille": 70,
+        "rayons": 30
+      },
+      "i18n": {
+        "en": {
+          "label": "Floor",
+          "values": {
+            "grille": "grid",
+            "rayons": "rays"
+          }
+        }
+      }
+    },
+    "etoiles": {
+      "label": "Étoiles",
+      "values": {
+        "sans": 40,
+        "quelques": 60
+      },
+      "i18n": {
+        "en": {
+          "label": "Stars",
+          "values": {
+            "sans": "none",
+            "quelques": "a few"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "ciel",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "etoiles",
+        "map": {
+          "sans": 0.2
+        },
+        "default": 6
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "jitter": 0.7,
+          "accentUsage": 20,
+          "foregroundUsage": 70
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.13
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "soleil",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "ciel-centre": {
+              "x": 0.5,
+              "y": 0.36
+            },
+            "ciel-gauche": {
+              "x": 0.32,
+              "y": 0.34
+            },
+            "ciel-droite": {
+              "x": 0.68,
+              "y": 0.34
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "jitter": 0,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 3.4
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "stries",
+      "accentColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "foregroundColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "baseColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "presence": {
+        "$axis": "stries",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": 7,
+      "density": 1.4,
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0
+      ],
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.42
+        },
+        "scale": 0.2
+      },
+      "sizeMultipliers": {
+        "large": 9
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 100
+        }
+      },
+      "lineWidth": {
+        "$axis": "stries",
+        "map": {
+          "fines": 2,
+          "larges": 5
+        },
+        "default": 2
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "fuyantes",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0.58
+        },
+        "scale": 0
+      },
+      "rotationMode": "fixed",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 6,
+        "large": 8
+      },
+      "lineWidth": 1.5,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "density": 3,
+      "rotationAngles": [
+        10,
+        25,
+        40,
+        55,
+        70,
+        90,
+        110,
+        125,
+        140,
+        155,
+        170
+      ],
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      }
+    },
+    {
+      "id": "horizontales",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "sol",
+        "map": {
+          "rayons": 0
+        },
+        "default": 100
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": 9,
+      "density": 1.8,
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0
+      ],
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.8
+        },
+        "scale": 0.42
+      },
+      "sizeMultipliers": {
+        "large": 9
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "lineWidth": 1.5,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "synthwave-1",
+      "axes": {
+        "palette": "synthwave",
+        "soleil": "ciel-centre",
+        "stries": "fines",
+        "sol": "grille",
+        "etoiles": "quelques"
+      },
+      "caption": "Le grand classique : soleil strié, sol quadrillé.",
+      "i18n": {
+        "en": {
+          "caption": "The great classic: striped sun, gridded floor."
+        }
+      }
+    },
+    {
+      "seed": "synthwave-2",
+      "axes": {
+        "palette": "volcan",
+        "soleil": "ciel-gauche",
+        "stries": "larges"
+      },
+      "caption": "Soleil à gauche, stries larges.",
+      "i18n": {
+        "en": {
+          "caption": "Sun on the left, wide stripes."
+        }
+      }
+    },
+    {
+      "seed": "synthwave-3",
+      "axes": {
+        "palette": "retro",
+        "soleil": "ciel-droite",
+        "stries": "sans",
+        "sol": "rayons"
+      },
+      "caption": "Sol de rayons sous un soleil plein.",
+      "i18n": {
+        "en": {
+          "caption": "Floor of rays under a solid sun."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Tests SVG : fidélité au canvas</title>
+<style>
+    body { font: 14px system-ui, sans-serif; margin: 16px; }
+    table { border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-align: top; }
+    canvas { width: 240px; height: auto; display: block; }
+</style>
+<body>
+<pre id="out">en cours</pre>
+<h1>Images les plus éloignées</h1>
+<p>Pour chaque galerie, deux images (vitrine et exploration) à 600×375 : le canvas, puis le SVG
+converti en pixels dans un canvas du même type. Les textures sont chargées : le SVG les contient
+en motifs PNG. En rouge sur la différence : écart de plus de 8 sur un canal.</p>
+<table id="worst"><thead><tr><th>Image</th><th>Canvas</th><th>SVG</th><th>Différence</th></tr></thead><tbody></tbody></table>
+<script type="module">
+// Fidélité du rendu SVG : pour chaque galerie, l'image du canvas et le SVG converti en pixels.
+// Deux mesures : écart moyen par canal (0-255) et part des pixels qui restent différents
+// (plus de 24 sur un canal) après un flou 3×3 des deux images. Le flou efface les écarts de
+// lissage des bords (un cercle tracé sous rotate, un rectangle tourné de 90° : mêmes formes,
+// bords lissés autrement), pas une forme absente ou fausse.
+// Seuils fixés sur les mesures du 22 octobre 2026 (pire image : Système solaire, 1,03 et 0,69 %).
+// Textures, ombres et modes « Masque d'écrêtage » et « Derrière » compris depuis la session 2.
+import { VisualSeed } from '../../js/VisualSeed.js';
+import { env } from '../../js/engine/env.js';
+import { resolveGenerator, usesTextures } from '../../js/generator.js';
+import { renderLayersSVG } from '../../js/engine/svg.js';
+
+const MAX_MEAN = 1.5;
+const MAX_BLURRED = 1; // %
+const [W, H] = [600, 375];
+
+const out = [];
+const errors = [];
+const ok = (name, cond, extra = '') => {
+    const detail = String(extra).replace(/\s+/g, ' ').trim();
+    out.push(`${cond ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`);
+};
+window.addEventListener('error', e => errors.push(e.message));
+window.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+
+const canvasOf = () => Object.assign(document.createElement('canvas'), { width: W, height: H });
+const pixels = c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+
+/** SVG converti en pixels, dans un <canvas> comme le rendu de référence. */
+async function rasterize(svg) {
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const c = canvasOf();
+        c.getContext('2d').drawImage(img, 0, 0, W, H);
+        return c;
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+/** Moyenne 3×3 de chaque canal. */
+function blur(d) {
+    const res = new Float32Array(d.length);
+    for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++)
+            for (let k = 0; k < 4; k++) {
+                let s = 0;
+                let n = 0;
+                for (let dy = -1; dy <= 1; dy++)
+                    for (let dx = -1; dx <= 1; dx++) {
+                        const X = x + dx;
+                        const Y = y + dy;
+                        if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+                        s += d[(Y * W + X) * 4 + k];
+                        n++;
+                    }
+                res[(y * W + x) * 4 + k] = s / n;
+            }
+    return res;
+}
+
+/** { mean, blurred (%) } entre deux canvas. */
+function distance(ref, got) {
+    const a = pixels(ref);
+    const b = pixels(got);
+    let sum = 0;
+    for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+    const ba = blur(a);
+    const bb = blur(b);
+    let bad = 0;
+    for (let i = 0; i < ba.length; i += 4) {
+        let d = 0;
+        for (let k = 0; k < 4; k++) d = Math.max(d, Math.abs(ba[i + k] - bb[i + k]));
+        if (d > 24) bad++;
+    }
+    return { mean: sum / a.length, blurred: (100 * bad) / (W * H) };
+}
+
+const within = d => d.mean <= MAX_MEAN && d.blurred <= MAX_BLURRED;
+const show = d => `${d.mean.toFixed(2)} / ${d.blurred.toFixed(2)} %`;
+
+/** Différence visible : image grisée, écarts de plus de 8 en rouge. */
+function diffCanvas(ref, got) {
+    const a = pixels(ref);
+    const b = pixels(got);
+    const c = canvasOf();
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(W, H);
+    for (let i = 0; i < a.length; i += 4) {
+        let m = 0;
+        for (let k = 0; k < 4; k++) m = Math.max(m, Math.abs(a[i + k] - b[i + k]));
+        const g = (a[i] + a[i + 1] + a[i + 2]) / 12;
+        img.data.set(m > 8 ? [255, 0, 0, 255] : [g, g, g, 255], i);
+    }
+    ctx.putImageData(img, 0, 0);
+    return c;
+}
+
+try {
+    await VisualSeed.initTextures();
+    const engine = VisualSeed.engineFor(2);
+    const ids = await (await fetch('../../generators/index.json')).json();
+    const rows = [];
+    const original = env.createCanvas;
+    let canvasCalls = 0;
+    env.createCanvas = (w, h) => {
+        canvasCalls++;
+        return original(w, h);
+    };
+    let svgCanvasCalls = 0;
+    for (const id of ids) {
+        const gen = await (await fetch(`../../generators/${id}.json`)).json();
+        const cases = [
+            [gen.showcase[0].seed, gen.showcase[0].axes ?? {}],
+            [`${id}-0`, {}],
+        ];
+        for (const [seed, axes] of cases) {
+            const { doc } = resolveGenerator(gen, seed, axes);
+            const ref = canvasOf();
+            VisualSeed.render(ref, seed, doc);
+            const before = canvasCalls;
+            const layers = Array.isArray(doc.layers) ? doc.layers : [doc];
+            const { svg, missing } = renderLayersSVG(engine, seed, layers, {}, { width: W, height: H });
+            svgCanvasCalls += canvasCalls - before;
+            const got = await rasterize(svg);
+            const textured = svg.includes('<pattern');
+            rows.push({ id, seed, missing, textured, ref, got, ...distance(ref, got) });
+        }
+    }
+    env.createCanvas = original;
+    ok('le rendu SVG ne crée aucun canvas du navigateur', svgCanvasCalls === 0, svgCanvasCalls);
+
+    const partial = rows.filter(r => r.missing.length);
+    ok(
+        'rien ne manque au SVG (textures, ombres, modes de composition)',
+        partial.length === 0,
+        partial.map(r => `${r.id} (${r.seed}) : ${r.missing.join(', ')}`).join(' ; ')
+    );
+    const failing = rows.filter(r => !within(r));
+    const galleries = new Set(rows.map(r => r.id));
+    ok(
+        `fidélité : ${rows.length} images de ${galleries.size} galeries sous les seuils (écart moyen ≤ ${MAX_MEAN}, pixels différents après flou ≤ ${MAX_BLURRED} %)`,
+        galleries.size === ids.length && failing.length === 0,
+        failing.map(r => `${r.id} (${r.seed}) : ${show(r)}`).join(' ; ')
+    );
+    // Les galeries à texture écrivent leurs motifs (une image d'Archipel peut ne pas en avoir)
+    const textured = ids.filter(id => rows.some(r => r.id === id && r.textured));
+    const expected = [];
+    for (const id of ids)
+        if (usesTextures(await (await fetch(`../../generators/${id}.json`)).json())) expected.push(id);
+    ok(
+        `motifs PNG écrits pour les ${expected.length} galeries à texture`,
+        expected.length === 14 && expected.every(id => textured.includes(id)) && textured.length === 14,
+        `attendues ${expected.join(', ')} ; écrites ${textured.join(', ')}`
+    );
+    const sorted = [...rows].sort((p, q) => q.blurred - p.blurred || q.mean - p.mean);
+    ok(
+        'les plus éloignées (écart moyen / pixels différents après flou)',
+        true,
+        sorted
+            .slice(0, 6)
+            .map(r => `${r.id} (${r.seed}) ${show(r)}`)
+            .join(' ; ')
+    );
+
+    // La mesure voit une erreur : Skyline sans son astre, ou avec un autre mode de fusion
+    const sky = await (await fetch('../../generators/skyline.json')).json();
+    const s = sky.showcase[0];
+    const { doc } = resolveGenerator(sky, s.seed, s.axes);
+    const ref = canvasOf();
+    VisualSeed.render(ref, s.seed, doc);
+    const { svg } = renderLayersSVG(engine, s.seed, doc.layers, {}, { width: W, height: H });
+    const noSun = distance(ref, await rasterize(svg.replace(/<circle [^>]*\/>/, '')));
+    const blend = svg.replace(/mix-blend-mode:[a-z-]+/g, 'mix-blend-mode:difference');
+    const wrongBlend = distance(ref, await rasterize(blend));
+    ok(
+        'la mesure voit un astre absent ou un mode de fusion faux',
+        svg.includes('mix-blend-mode') && !within(noSun) && !within(wrongBlend),
+        `${show(noSun)} ; ${show(wrongBlend)}`
+    );
+
+    // Tableau des plus éloignées (canvas, pas d'images : la page reste légère)
+    const body = document.querySelector('#worst tbody');
+    for (const r of sorted.slice(0, 8)) {
+        const tr = document.createElement('tr');
+        const label = document.createElement('td');
+        label.textContent = `${r.id} — ${r.seed} — écart moyen ${r.mean.toFixed(3)}, après flou ${r.blurred.toFixed(3)} %${r.missing.length ? ` — non reproduit : ${r.missing.join(', ')}` : ''}${r.textured ? ' — textures' : ''}`;
+        tr.append(label);
+        for (const c of [r.ref, r.got, diffCanvas(r.ref, r.got)]) {
+            const td = document.createElement('td');
+            td.append(c);
+            tr.append(td);
+        }
+        body.append(tr);
+    }
+} catch (e) {
+    errors.push(`scénario : ${e.stack}`);
+}
+ok('aucune erreur JS', errors.length === 0, errors.join(' | '));
+document.getElementById('out').textContent = out.join('\n');
+</script>
+</body>
+</html>

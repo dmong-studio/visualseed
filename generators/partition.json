@@ -1,0 +1,1257 @@
+{
+  "id": "partition",
+  "title": "Partition",
+  "description": "Une page de musique : portées de cinq lignes découpées en mesures, notes noires ou rondes posées sur les lignes et les interlignes, avec leurs hampes.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Sheet Music",
+      "description": "A page of music: five-line staves divided into bars, quarter notes or whole notes placed on the lines and spaces, with their stems."
+    }
+  },
+  "engineVersion": 2,
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "encre": 10,
+        "kraft": 10,
+        "sable": 10,
+        "monochrome": 10,
+        "glacier": 10,
+        "lavande": 10,
+        "sakura": 10
+      }
+    },
+    "portees": {
+      "label": "Portées",
+      "values": {
+        "trois": 10,
+        "quatre": 10,
+        "cinq": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Staves",
+          "values": {
+            "trois": "three",
+            "quatre": "four",
+            "cinq": "five"
+          }
+        }
+      }
+    },
+    "rythme": {
+      "label": "Rythme",
+      "description": "Part des emplacements occupés par une note.",
+      "values": {
+        "lent": 30,
+        "modere": 40,
+        "vif": 30
+      },
+      "i18n": {
+        "en": {
+          "label": "Rhythm",
+          "description": "Share of slots taken by a note.",
+          "values": {
+            "lent": "slow",
+            "modere": "moderate",
+            "vif": "lively"
+          }
+        }
+      }
+    },
+    "notes": {
+      "label": "Notes",
+      "values": {
+        "noires": 40,
+        "rondes": 20,
+        "mixtes": 40
+      },
+      "i18n": {
+        "en": {
+          "label": "Notes",
+          "values": {
+            "noires": "quarter notes",
+            "rondes": "whole notes",
+            "mixtes": "mixed"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "ligne-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.448,
+              "quatre": 0.456,
+              "cinq": 0.464
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 0.6,
+          "quatre": 0.8,
+          "cinq": 1
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "bgTexture": {
+        "type": "paper",
+        "variant": 1,
+        "opacity": 0.2,
+        "blend": "multiply"
+      }
+    },
+    {
+      "id": "ligne-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.474,
+              "quatre": 0.478,
+              "cinq": 0.482
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 0.6,
+          "quatre": 0.8,
+          "cinq": 1
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "ligne-3",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.5,
+              "quatre": 0.5,
+              "cinq": 0.5
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 0.6,
+          "quatre": 0.8,
+          "cinq": 1
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "ligne-4",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.526,
+              "quatre": 0.522,
+              "cinq": 0.518
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 0.6,
+          "quatre": 0.8,
+          "cinq": 1
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "ligne-5",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.552,
+              "quatre": 0.544,
+              "cinq": 0.536
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 0.6,
+          "quatre": 0.8,
+          "cinq": 1
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "barres",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 4,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.625,
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.448,
+              "quatre": 0.456,
+              "cinq": 0.464
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 2.4,
+          "quatre": 3.2,
+          "cinq": 4
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        90
+      ],
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "portees",
+          "map": {
+            "trois": 0.39,
+            "quatre": 0.33,
+            "cinq": 0.27
+          }
+        }
+      },
+      "lineWidth": 1.1,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "barre-finale",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.994,
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.448,
+              "quatre": 0.456,
+              "cinq": 0.464
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 0.6,
+          "quatre": 0.8,
+          "cinq": 1
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        90
+      ],
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "portees",
+          "map": {
+            "trois": 0.39,
+            "quatre": 0.33,
+            "cinq": 0.27
+          }
+        }
+      },
+      "lineWidth": 3,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "notes-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 12,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.5,
+              "quatre": 0.5,
+              "cinq": 0.5
+            }
+          },
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.461,
+              "quatre": 0.467,
+              "cinq": 0.473
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 7.2,
+          "quatre": 9.6,
+          "cinq": 12
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "circles": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 0,
+              "rondes": 30,
+              "mixtes": 10
+            }
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        },
+        "discs": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 30,
+              "rondes": 0,
+              "mixtes": 20
+            }
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        },
+        "rhythmicDots": {
+          "usage": {
+            "$axis": "rythme",
+            "map": {
+              "lent": 140,
+              "modere": 70,
+              "vif": 30
+            }
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": {
+          "$axis": "portees",
+          "map": {
+            "trois": 0.2418,
+            "quatre": 0.2046,
+            "cinq": 0.1674
+          }
+        }
+      },
+      "lineWidth": 1.4,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "hampes-1",
+      "seedFrom": "notes-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 12,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.5101,
+              "quatre": 0.5085,
+              "cinq": 0.507
+            }
+          },
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.461,
+              "quatre": 0.467,
+              "cinq": 0.473
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 7.2,
+          "quatre": 9.6,
+          "cinq": 12
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        270
+      ],
+      "shapes": {
+        "circles": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 0,
+              "rondes": 30,
+              "mixtes": 10
+            }
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        },
+        "lines": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 30,
+              "rondes": 0,
+              "mixtes": 20
+            }
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        },
+        "rhythmicDots": {
+          "usage": {
+            "$axis": "rythme",
+            "map": {
+              "lent": 140,
+              "modere": 70,
+              "vif": 30
+            }
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": {
+          "$axis": "portees",
+          "map": {
+            "trois": 0.3315,
+            "quatre": 0.2805,
+            "cinq": 0.2295
+          }
+        }
+      },
+      "lineWidth": 1.2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "notes-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 16,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.5,
+              "quatre": 0.5,
+              "cinq": 0.5
+            }
+          },
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.513,
+              "quatre": 0.511,
+              "cinq": 0.509
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 9.6,
+          "quatre": 12.8,
+          "cinq": 16
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "circles": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 0,
+              "rondes": 30,
+              "mixtes": 10
+            }
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        },
+        "discs": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 30,
+              "rondes": 0,
+              "mixtes": 20
+            }
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        },
+        "rhythmicDots": {
+          "usage": {
+            "$axis": "rythme",
+            "map": {
+              "lent": 140,
+              "modere": 70,
+              "vif": 30
+            }
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": {
+          "$axis": "portees",
+          "map": {
+            "trois": 0.2418,
+            "quatre": 0.2046,
+            "cinq": 0.1674
+          }
+        }
+      },
+      "lineWidth": 1.4,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "hampes-2",
+      "seedFrom": "notes-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 16,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.5101,
+              "quatre": 0.5085,
+              "cinq": 0.507
+            }
+          },
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.513,
+              "quatre": 0.511,
+              "cinq": 0.509
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 9.6,
+          "quatre": 12.8,
+          "cinq": 16
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        270
+      ],
+      "shapes": {
+        "circles": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 0,
+              "rondes": 30,
+              "mixtes": 10
+            }
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        },
+        "lines": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 30,
+              "rondes": 0,
+              "mixtes": 20
+            }
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        },
+        "rhythmicDots": {
+          "usage": {
+            "$axis": "rythme",
+            "map": {
+              "lent": 140,
+              "modere": 70,
+              "vif": 30
+            }
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": {
+          "$axis": "portees",
+          "map": {
+            "trois": 0.3315,
+            "quatre": 0.2805,
+            "cinq": 0.2295
+          }
+        }
+      },
+      "lineWidth": 1.2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "notes-3",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 20,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.5,
+              "quatre": 0.5,
+              "cinq": 0.5
+            }
+          },
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.526,
+              "quatre": 0.522,
+              "cinq": 0.518
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 12,
+          "quatre": 16,
+          "cinq": 20
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "circles": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 0,
+              "rondes": 30,
+              "mixtes": 10
+            }
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        },
+        "discs": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 30,
+              "rondes": 0,
+              "mixtes": 20
+            }
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        },
+        "rhythmicDots": {
+          "usage": {
+            "$axis": "rythme",
+            "map": {
+              "lent": 140,
+              "modere": 70,
+              "vif": 30
+            }
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": {
+          "$axis": "portees",
+          "map": {
+            "trois": 0.2418,
+            "quatre": 0.2046,
+            "cinq": 0.1674
+          }
+        }
+      },
+      "lineWidth": 1.4,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "hampes-3",
+      "seedFrom": "notes-3",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 20,
+      "gridRows": {
+        "$axis": "portees",
+        "map": {
+          "trois": 3,
+          "quatre": 4,
+          "cinq": 5
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.5101,
+              "quatre": 0.5085,
+              "cinq": 0.507
+            }
+          },
+          "y": {
+            "$axis": "portees",
+            "map": {
+              "trois": 0.526,
+              "quatre": 0.522,
+              "cinq": 0.518
+            }
+          }
+        }
+      },
+      "density": {
+        "$axis": "portees",
+        "map": {
+          "trois": 12,
+          "quatre": 16,
+          "cinq": 20
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        270
+      ],
+      "shapes": {
+        "circles": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 0,
+              "rondes": 30,
+              "mixtes": 10
+            }
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        },
+        "lines": {
+          "usage": {
+            "$axis": "notes",
+            "map": {
+              "noires": 30,
+              "rondes": 0,
+              "mixtes": 20
+            }
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        },
+        "rhythmicDots": {
+          "usage": {
+            "$axis": "rythme",
+            "map": {
+              "lent": 140,
+              "modere": 70,
+              "vif": 30
+            }
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": {
+          "$axis": "portees",
+          "map": {
+            "trois": 0.3315,
+            "quatre": 0.2805,
+            "cinq": 0.2295
+          }
+        }
+      },
+      "lineWidth": 1.2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "partition-1",
+      "axes": {
+        "palette": "encre",
+        "portees": "trois",
+        "notes": "noires",
+        "rythme": "modere"
+      },
+      "caption": "Trois portées de noires.",
+      "i18n": {
+        "en": {
+          "caption": "Three staves of quarter notes."
+        }
+      }
+    },
+    {
+      "seed": "partition-2",
+      "axes": {
+        "palette": "kraft",
+        "portees": "quatre",
+        "notes": "mixtes",
+        "rythme": "vif"
+      },
+      "caption": "Rythme vif sur papier kraft.",
+      "i18n": {
+        "en": {
+          "caption": "Lively rhythm on kraft paper."
+        }
+      }
+    },
+    {
+      "seed": "partition-3",
+      "axes": {
+        "palette": "sakura",
+        "portees": "cinq",
+        "notes": "rondes",
+        "rythme": "lent"
+      },
+      "caption": "Rondes lentes sur cinq portées.",
+      "i18n": {
+        "en": {
+          "caption": "Slow whole notes on five staves."
+        }
+      }
+    }
+  ]
+}

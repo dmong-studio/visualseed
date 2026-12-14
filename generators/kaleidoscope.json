@@ -1,0 +1,778 @@
+{
+  "id": "kaleidoscope",
+  "title": "Kaléidoscope",
+  "description": "Une composition aléatoire répétée 2, 3, 4 ou 6 fois par rotation autour du centre.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Kaleidoscope",
+      "description": "A random composition repeated 2, 3, 4 or 6 times by rotation around the center."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "emeraude": {
+        "blend": "screen",
+        "bg": "#04150f"
+      },
+      "lavande": {
+        "blend": "multiply",
+        "bg": "#f3effa"
+      },
+      "peche": {
+        "blend": "multiply",
+        "bg": "#fff0e5"
+      },
+      "volcan": {
+        "blend": "screen",
+        "bg": "#160b0b"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "pop": {
+        "blend": "multiply",
+        "bg": "#ffde00"
+      },
+      "lagon": {
+        "blend": "multiply",
+        "bg": "#e6fbf7"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "synthwave": 10,
+        "emeraude": 10,
+        "lavande": 10,
+        "peche": 10,
+        "volcan": 10,
+        "abysse": 10,
+        "pop": 10,
+        "lagon": 10
+      }
+    },
+    "ordre": {
+      "label": "Ordre",
+      "i18n": {
+        "en": {
+          "label": "Order"
+        }
+      },
+      "values": {
+        "2": 10,
+        "3": 10,
+        "4": 10,
+        "6": 10
+      }
+    },
+    "motif": {
+      "label": "Motif",
+      "values": {
+        "polygones": 10,
+        "blobs": 10,
+        "mixte": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Pattern",
+          "values": {
+            "polygones": "polygons",
+            "blobs": "blobs",
+            "mixte": "mixed"
+          }
+        }
+      }
+    },
+    "echelle": {
+      "label": "Échelle",
+      "values": {
+        "resserre": 10,
+        "ample": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Scale",
+          "values": {
+            "resserre": "tight",
+            "ample": "wide"
+          }
+        }
+      }
+    },
+    "densite": {
+      "label": "Formes",
+      "i18n": {
+        "en": {
+          "label": "Shapes"
+        }
+      },
+      "range": {
+        "min": 3,
+        "max": 8,
+        "step": 1
+      },
+      "samples": 6
+    }
+  },
+  "layers": [
+    {
+      "id": "secteur",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": {
+          "$axis": "echelle",
+          "map": {
+            "resserre": 0.55,
+            "ample": 0.8
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 40,
+              "sizeMedium": 40,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "mixte": {
+            "polygons": {
+              "usage": 2,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "circles": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "curves": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 50,
+              "sizeLarge": 50,
+              "accentUsage": 50,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.6,
+        "medium": 1,
+        "large": 1.5
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "copie-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": {
+          "$axis": "echelle",
+          "map": {
+            "resserre": 0.55,
+            "ample": 0.8
+          }
+        },
+        "rotation": {
+          "$axis": "ordre",
+          "map": {
+            "2": 180,
+            "3": 120,
+            "4": 90,
+            "6": 60
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 40,
+              "sizeMedium": 40,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "mixte": {
+            "polygons": {
+              "usage": 2,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "circles": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "curves": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 50,
+              "sizeLarge": 50,
+              "accentUsage": 50,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.6,
+        "medium": 1,
+        "large": 1.5
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "seedFrom": "secteur",
+      "presence": {
+        "$axis": "ordre",
+        "map": {
+          "2": 100,
+          "3": 100,
+          "4": 100,
+          "6": 100
+        }
+      }
+    },
+    {
+      "id": "copie-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": {
+          "$axis": "echelle",
+          "map": {
+            "resserre": 0.55,
+            "ample": 0.8
+          }
+        },
+        "rotation": {
+          "$axis": "ordre",
+          "map": {
+            "2": 360,
+            "3": 240,
+            "4": 180,
+            "6": 120
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 40,
+              "sizeMedium": 40,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "mixte": {
+            "polygons": {
+              "usage": 2,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "circles": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "curves": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 50,
+              "sizeLarge": 50,
+              "accentUsage": 50,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.6,
+        "medium": 1,
+        "large": 1.5
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "seedFrom": "secteur",
+      "presence": {
+        "$axis": "ordre",
+        "map": {
+          "2": 0,
+          "3": 100,
+          "4": 100,
+          "6": 100
+        }
+      }
+    },
+    {
+      "id": "copie-3",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": {
+          "$axis": "echelle",
+          "map": {
+            "resserre": 0.55,
+            "ample": 0.8
+          }
+        },
+        "rotation": {
+          "$axis": "ordre",
+          "map": {
+            "2": 540,
+            "3": 360,
+            "4": 270,
+            "6": 180
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 40,
+              "sizeMedium": 40,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "mixte": {
+            "polygons": {
+              "usage": 2,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "circles": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "curves": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 50,
+              "sizeLarge": 50,
+              "accentUsage": 50,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.6,
+        "medium": 1,
+        "large": 1.5
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "seedFrom": "secteur",
+      "presence": {
+        "$axis": "ordre",
+        "map": {
+          "2": 0,
+          "3": 0,
+          "4": 100,
+          "6": 100
+        }
+      }
+    },
+    {
+      "id": "copie-4",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": {
+          "$axis": "echelle",
+          "map": {
+            "resserre": 0.55,
+            "ample": 0.8
+          }
+        },
+        "rotation": {
+          "$axis": "ordre",
+          "map": {
+            "2": 720,
+            "3": 480,
+            "4": 360,
+            "6": 240
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 40,
+              "sizeMedium": 40,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "mixte": {
+            "polygons": {
+              "usage": 2,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "circles": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "curves": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 50,
+              "sizeLarge": 50,
+              "accentUsage": 50,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.6,
+        "medium": 1,
+        "large": 1.5
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "seedFrom": "secteur",
+      "presence": {
+        "$axis": "ordre",
+        "map": {
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "6": 100
+        }
+      }
+    },
+    {
+      "id": "copie-5",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": {
+          "$axis": "echelle",
+          "map": {
+            "resserre": 0.55,
+            "ample": 0.8
+          }
+        },
+        "rotation": {
+          "$axis": "ordre",
+          "map": {
+            "2": 900,
+            "3": 600,
+            "4": 450,
+            "6": 300
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 40,
+              "sizeMedium": 40,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "mixte": {
+            "polygons": {
+              "usage": 2,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "circles": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            },
+            "curves": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 50,
+              "sizeLarge": 50,
+              "accentUsage": 50,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.6,
+        "medium": 1,
+        "large": 1.5
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "seedFrom": "secteur",
+      "presence": {
+        "$axis": "ordre",
+        "map": {
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "6": 100
+        }
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "kaleidoscope-1",
+      "axes": {
+        "palette": "synthwave",
+        "ordre": 6,
+        "motif": "mixte",
+        "echelle": "ample"
+      },
+      "caption": "Ordre 6, motif mixte.",
+      "i18n": {
+        "en": {
+          "caption": "Order 6, mixed pattern."
+        }
+      }
+    },
+    {
+      "seed": "kaleidoscope-2",
+      "axes": {
+        "palette": "peche",
+        "ordre": 4,
+        "motif": "polygones"
+      },
+      "caption": "Ordre 4, polygones.",
+      "i18n": {
+        "en": {
+          "caption": "Order 4, polygons."
+        }
+      }
+    },
+    {
+      "seed": "kaleidoscope-3",
+      "axes": {
+        "palette": "pop",
+        "ordre": 3,
+        "motif": "blobs",
+        "echelle": "resserre"
+      },
+      "caption": "Ordre 3, blobs resserrés.",
+      "i18n": {
+        "en": {
+          "caption": "Order 3, tight blobs."
+        }
+      }
+    }
+  ]
+}

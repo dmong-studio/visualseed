@@ -1,0 +1,2482 @@
+{
+  "id": "sonar",
+  "title": "Sonar",
+  "description": "Un rayon de soleil dans l'objectif : le soleil, son halo et ses rayons, et une chaîne de disques et d'anneaux lumineux alignés sur la droite qui traverse l'image depuis le soleil.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Sonar",
+      "description": "A ray of sunlight in the lens: the sun, its halo and its rays, and a chain of glowing discs and rings lined up along the line that runs across the image from the sun."
+    }
+  },
+  "engineVersion": 2,
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "abysse": 10,
+        "ocean": 10,
+        "nuit": 10,
+        "minuit": 10,
+        "polaire": 10,
+        "desert-nocturne": 10,
+        "synthwave": 10,
+        "braise": 10
+      }
+    },
+    "soleil": {
+      "label": "Soleil",
+      "values": {
+        "haut-gauche": 30,
+        "haut": 25,
+        "gauche": 25,
+        "hors-champ": 20
+      },
+      "i18n": {
+        "en": {
+          "label": "Sun",
+          "values": {
+            "haut-gauche": "top left",
+            "haut": "top",
+            "gauche": "left",
+            "hors-champ": "off-frame"
+          }
+        }
+      }
+    },
+    "reflets": {
+      "label": "Reflets",
+      "description": "Disques et anneaux lumineux sur la droite qui part du soleil.",
+      "values": {
+        "discrets": 30,
+        "varies": 40,
+        "nombreux": 30
+      },
+      "i18n": {
+        "en": {
+          "label": "Flares",
+          "description": "Glowing discs and rings on the line that starts from the sun.",
+          "values": {
+            "discrets": "subtle",
+            "varies": "varied",
+            "nombreux": "many"
+          }
+        }
+      }
+    },
+    "teintes": {
+      "label": "Teintes des reflets",
+      "values": {
+        "irisees": 45,
+        "dorees": 30,
+        "bleutees": 25
+      },
+      "i18n": {
+        "en": {
+          "label": "Flare tints",
+          "values": {
+            "irisees": "iridescent",
+            "dorees": "golden",
+            "bleutees": "bluish"
+          }
+        }
+      }
+    },
+    "rayons": {
+      "label": "Rayons",
+      "values": {
+        "fins": 40,
+        "eclat": 40,
+        "aucun": 20
+      },
+      "i18n": {
+        "en": {
+          "label": "Rays",
+          "values": {
+            "fins": "thin",
+            "eclat": "burst",
+            "aucun": "none"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "ciel",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0,
+      "shapes": {
+        "discs": {
+          "usage": 1
+        }
+      }
+    },
+    {
+      "id": "halo",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.14,
+              "y": 0.16
+            },
+            "haut": {
+              "x": 0.64,
+              "y": 0.1
+            },
+            "gauche": {
+              "x": 0.07,
+              "y": 0.48
+            },
+            "hors-champ": {
+              "x": -0.04,
+              "y": -0.1
+            }
+          }
+        },
+        "scale": 0
+      },
+      "density": 4,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 34,
+          "sizeMedium": 33,
+          "sizeLarge": 33,
+          "jitter": 1,
+          "accentUsage": 60,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.2,
+        "medium": 2.6,
+        "large": 4.5
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "screen",
+      "layerOpacity": 0.12
+    },
+    {
+      "id": "rayons",
+      "presence": {
+        "$axis": "rayons",
+        "map": {
+          "aucun": 0
+        },
+        "default": 100
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.14,
+              "y": 0.16
+            },
+            "haut": {
+              "x": 0.64,
+              "y": 0.1
+            },
+            "gauche": {
+              "x": 0.07,
+              "y": 0.48
+            },
+            "hors-champ": {
+              "x": -0.04,
+              "y": -0.1
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": "random",
+      "density": {
+        "$axis": "rayons",
+        "map": {
+          "eclat": 14
+        },
+        "default": 8
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 40,
+          "sizeMedium": 35,
+          "sizeLarge": 25,
+          "accentUsage": 40,
+          "foregroundUsage": 60
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.5,
+        "medium": 3.5,
+        "large": 7
+      },
+      "lineWidth": {
+        "$axis": "rayons",
+        "map": {
+          "eclat": 1.6
+        },
+        "default": 0.8
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "screen"
+    },
+    {
+      "id": "trainee",
+      "presence": {
+        "$axis": "rayons",
+        "map": {
+          "eclat": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.14,
+              "y": 0.16
+            },
+            "haut": {
+              "x": 0.64,
+              "y": 0.1
+            },
+            "gauche": {
+              "x": 0.07,
+              "y": 0.48
+            },
+            "hors-champ": {
+              "x": -0.04,
+              "y": -0.1
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0,
+        180
+      ],
+      "density": 0.6,
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 30,
+          "foregroundUsage": 70
+        }
+      },
+      "sizeMultipliers": {
+        "large": 9
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "lighter"
+    },
+    {
+      "id": "reflet-1",
+      "presence": {
+        "$axis": "reflets",
+        "map": {
+          "discrets": 100,
+          "nombreux": 100
+        },
+        "default": 100
+      },
+      "palette": {
+        "$axis": "teintes",
+        "map": {
+          "irisees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff5a5a",
+                "foreground": "#ff5a5a",
+                "base": "#ff5a5a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff07a",
+                "foreground": "#fff07a",
+                "base": "#fff07a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7dff9a",
+                "foreground": "#7dff9a",
+                "base": "#7dff9a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5ad7ff",
+                "foreground": "#5ad7ff",
+                "base": "#5ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7a8cff",
+                "foreground": "#7a8cff",
+                "base": "#7a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#d07aff",
+                "foreground": "#d07aff",
+                "base": "#d07aff"
+              }
+            }
+          ],
+          "dorees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffd27a",
+                "foreground": "#ffd27a",
+                "base": "#ffd27a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8f4d",
+                "foreground": "#ff8f4d",
+                "base": "#ff8f4d"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff0b8",
+                "foreground": "#fff0b8",
+                "base": "#fff0b8"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffc16b",
+                "foreground": "#ffc16b",
+                "base": "#ffc16b"
+              }
+            }
+          ],
+          "bleutees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7ad7ff",
+                "foreground": "#7ad7ff",
+                "base": "#7ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5a9cff",
+                "foreground": "#5a9cff",
+                "base": "#5a9cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#9a8cff",
+                "foreground": "#9a8cff",
+                "base": "#9a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b8f0ff",
+                "foreground": "#b8f0ff",
+                "base": "#b8f0ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#6bffe0",
+                "foreground": "#6bffe0",
+                "base": "#6bffe0"
+              }
+            }
+          ]
+        }
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.302,
+              "y": 0.313
+            },
+            "haut": {
+              "x": 0.577,
+              "y": 0.28
+            },
+            "gauche": {
+              "x": 0.2635,
+              "y": 0.489
+            },
+            "hors-champ": {
+              "x": 0.203,
+              "y": 0.17
+            }
+          }
+        },
+        "scale": 0
+      },
+      "density": 0.6,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 34,
+          "sizeMedium": 33,
+          "sizeLarge": 33,
+          "jitter": 1,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.21,
+        "medium": 0.35,
+        "large": 0.4375
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "lighter",
+      "layerOpacity": 0.8
+    },
+    {
+      "id": "reflet-2",
+      "presence": {
+        "$axis": "reflets",
+        "map": {
+          "discrets": 0,
+          "nombreux": 85
+        },
+        "default": 70
+      },
+      "palette": {
+        "$axis": "teintes",
+        "map": {
+          "irisees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff5a5a",
+                "foreground": "#ff5a5a",
+                "base": "#ff5a5a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff07a",
+                "foreground": "#fff07a",
+                "base": "#fff07a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7dff9a",
+                "foreground": "#7dff9a",
+                "base": "#7dff9a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5ad7ff",
+                "foreground": "#5ad7ff",
+                "base": "#5ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7a8cff",
+                "foreground": "#7a8cff",
+                "base": "#7a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#d07aff",
+                "foreground": "#d07aff",
+                "base": "#d07aff"
+              }
+            }
+          ],
+          "dorees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffd27a",
+                "foreground": "#ffd27a",
+                "base": "#ffd27a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8f4d",
+                "foreground": "#ff8f4d",
+                "base": "#ff8f4d"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff0b8",
+                "foreground": "#fff0b8",
+                "base": "#fff0b8"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffc16b",
+                "foreground": "#ffc16b",
+                "base": "#ffc16b"
+              }
+            }
+          ],
+          "bleutees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7ad7ff",
+                "foreground": "#7ad7ff",
+                "base": "#7ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5a9cff",
+                "foreground": "#5a9cff",
+                "base": "#5a9cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#9a8cff",
+                "foreground": "#9a8cff",
+                "base": "#9a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b8f0ff",
+                "foreground": "#b8f0ff",
+                "base": "#b8f0ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#6bffe0",
+                "foreground": "#6bffe0",
+                "base": "#6bffe0"
+              }
+            }
+          ]
+        }
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.392,
+              "y": 0.398
+            },
+            "haut": {
+              "x": 0.542,
+              "y": 0.38
+            },
+            "gauche": {
+              "x": 0.371,
+              "y": 0.494
+            },
+            "hors-champ": {
+              "x": 0.338,
+              "y": 0.32
+            }
+          }
+        },
+        "scale": 0
+      },
+      "density": 0.4,
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 34,
+          "sizeMedium": 33,
+          "sizeLarge": 33,
+          "jitter": 0.15,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.66,
+        "medium": 1.1,
+        "large": 1.375
+      },
+      "lineWidth": 2.5,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": "lighter",
+      "layerOpacity": 0.72
+    },
+    {
+      "id": "reflet-3",
+      "presence": {
+        "$axis": "reflets",
+        "map": {
+          "discrets": 0,
+          "nombreux": 85
+        },
+        "default": 80
+      },
+      "palette": {
+        "$axis": "teintes",
+        "map": {
+          "irisees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff5a5a",
+                "foreground": "#ff5a5a",
+                "base": "#ff5a5a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff07a",
+                "foreground": "#fff07a",
+                "base": "#fff07a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7dff9a",
+                "foreground": "#7dff9a",
+                "base": "#7dff9a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5ad7ff",
+                "foreground": "#5ad7ff",
+                "base": "#5ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7a8cff",
+                "foreground": "#7a8cff",
+                "base": "#7a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#d07aff",
+                "foreground": "#d07aff",
+                "base": "#d07aff"
+              }
+            }
+          ],
+          "dorees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffd27a",
+                "foreground": "#ffd27a",
+                "base": "#ffd27a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8f4d",
+                "foreground": "#ff8f4d",
+                "base": "#ff8f4d"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff0b8",
+                "foreground": "#fff0b8",
+                "base": "#fff0b8"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffc16b",
+                "foreground": "#ffc16b",
+                "base": "#ffc16b"
+              }
+            }
+          ],
+          "bleutees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7ad7ff",
+                "foreground": "#7ad7ff",
+                "base": "#7ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5a9cff",
+                "foreground": "#5a9cff",
+                "base": "#5a9cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#9a8cff",
+                "foreground": "#9a8cff",
+                "base": "#9a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b8f0ff",
+                "foreground": "#b8f0ff",
+                "base": "#b8f0ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#6bffe0",
+                "foreground": "#6bffe0",
+                "base": "#6bffe0"
+              }
+            }
+          ]
+        }
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.4568,
+              "y": 0.4592
+            },
+            "haut": {
+              "x": 0.5168,
+              "y": 0.452
+            },
+            "gauche": {
+              "x": 0.4484,
+              "y": 0.4976
+            },
+            "hors-champ": {
+              "x": 0.4352,
+              "y": 0.428
+            }
+          }
+        },
+        "scale": 0
+      },
+      "density": 0.6,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 34,
+          "sizeMedium": 33,
+          "sizeLarge": 33,
+          "jitter": 1,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.36,
+        "medium": 0.6,
+        "large": 0.75
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "lighter",
+      "layerOpacity": 0.48
+    },
+    {
+      "id": "reflet-4",
+      "presence": {
+        "$axis": "reflets",
+        "map": {
+          "discrets": 100,
+          "nombreux": 100
+        },
+        "default": 100
+      },
+      "palette": {
+        "$axis": "teintes",
+        "map": {
+          "irisees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff5a5a",
+                "foreground": "#ff5a5a",
+                "base": "#ff5a5a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff07a",
+                "foreground": "#fff07a",
+                "base": "#fff07a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7dff9a",
+                "foreground": "#7dff9a",
+                "base": "#7dff9a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5ad7ff",
+                "foreground": "#5ad7ff",
+                "base": "#5ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7a8cff",
+                "foreground": "#7a8cff",
+                "base": "#7a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#d07aff",
+                "foreground": "#d07aff",
+                "base": "#d07aff"
+              }
+            }
+          ],
+          "dorees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffd27a",
+                "foreground": "#ffd27a",
+                "base": "#ffd27a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8f4d",
+                "foreground": "#ff8f4d",
+                "base": "#ff8f4d"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff0b8",
+                "foreground": "#fff0b8",
+                "base": "#fff0b8"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffc16b",
+                "foreground": "#ffc16b",
+                "base": "#ffc16b"
+              }
+            }
+          ],
+          "bleutees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7ad7ff",
+                "foreground": "#7ad7ff",
+                "base": "#7ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5a9cff",
+                "foreground": "#5a9cff",
+                "base": "#5a9cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#9a8cff",
+                "foreground": "#9a8cff",
+                "base": "#9a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b8f0ff",
+                "foreground": "#b8f0ff",
+                "base": "#b8f0ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#6bffe0",
+                "foreground": "#6bffe0",
+                "base": "#6bffe0"
+              }
+            }
+          ]
+        }
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.5648,
+              "y": 0.5612
+            },
+            "haut": {
+              "x": 0.4748,
+              "y": 0.572
+            },
+            "gauche": {
+              "x": 0.5774,
+              "y": 0.5036
+            },
+            "hors-champ": {
+              "x": 0.5972,
+              "y": 0.608
+            }
+          }
+        },
+        "scale": 0
+      },
+      "density": 0.6,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 34,
+          "sizeMedium": 33,
+          "sizeLarge": 33,
+          "jitter": 1,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.96,
+        "medium": 1.6,
+        "large": 2
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "lighter",
+      "layerOpacity": 0.256
+    },
+    {
+      "id": "reflet-5",
+      "presence": {
+        "$axis": "reflets",
+        "map": {
+          "discrets": 0,
+          "nombreux": 85
+        },
+        "default": 75
+      },
+      "palette": {
+        "$axis": "teintes",
+        "map": {
+          "irisees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff5a5a",
+                "foreground": "#ff5a5a",
+                "base": "#ff5a5a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff07a",
+                "foreground": "#fff07a",
+                "base": "#fff07a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7dff9a",
+                "foreground": "#7dff9a",
+                "base": "#7dff9a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5ad7ff",
+                "foreground": "#5ad7ff",
+                "base": "#5ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7a8cff",
+                "foreground": "#7a8cff",
+                "base": "#7a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#d07aff",
+                "foreground": "#d07aff",
+                "base": "#d07aff"
+              }
+            }
+          ],
+          "dorees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffd27a",
+                "foreground": "#ffd27a",
+                "base": "#ffd27a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8f4d",
+                "foreground": "#ff8f4d",
+                "base": "#ff8f4d"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff0b8",
+                "foreground": "#fff0b8",
+                "base": "#fff0b8"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffc16b",
+                "foreground": "#ffc16b",
+                "base": "#ffc16b"
+              }
+            }
+          ],
+          "bleutees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7ad7ff",
+                "foreground": "#7ad7ff",
+                "base": "#7ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5a9cff",
+                "foreground": "#5a9cff",
+                "base": "#5a9cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#9a8cff",
+                "foreground": "#9a8cff",
+                "base": "#9a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b8f0ff",
+                "foreground": "#b8f0ff",
+                "base": "#b8f0ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#6bffe0",
+                "foreground": "#6bffe0",
+                "base": "#6bffe0"
+              }
+            }
+          ]
+        }
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.6152,
+              "y": 0.6088
+            },
+            "haut": {
+              "x": 0.4552,
+              "y": 0.628
+            },
+            "gauche": {
+              "x": 0.6376,
+              "y": 0.5064
+            },
+            "hors-champ": {
+              "x": 0.6728,
+              "y": 0.692
+            }
+          }
+        },
+        "scale": 0
+      },
+      "density": 0.4,
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 34,
+          "sizeMedium": 33,
+          "sizeLarge": 33,
+          "jitter": 0.15,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.3,
+        "medium": 0.5,
+        "large": 0.625
+      },
+      "lineWidth": 2.5,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": "lighter",
+      "layerOpacity": 0.88
+    },
+    {
+      "id": "reflet-6",
+      "presence": {
+        "$axis": "reflets",
+        "map": {
+          "discrets": 0,
+          "nombreux": 90
+        },
+        "default": 90
+      },
+      "palette": {
+        "$axis": "teintes",
+        "map": {
+          "irisees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff5a5a",
+                "foreground": "#ff5a5a",
+                "base": "#ff5a5a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff07a",
+                "foreground": "#fff07a",
+                "base": "#fff07a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7dff9a",
+                "foreground": "#7dff9a",
+                "base": "#7dff9a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5ad7ff",
+                "foreground": "#5ad7ff",
+                "base": "#5ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7a8cff",
+                "foreground": "#7a8cff",
+                "base": "#7a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#d07aff",
+                "foreground": "#d07aff",
+                "base": "#d07aff"
+              }
+            }
+          ],
+          "dorees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffd27a",
+                "foreground": "#ffd27a",
+                "base": "#ffd27a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8f4d",
+                "foreground": "#ff8f4d",
+                "base": "#ff8f4d"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff0b8",
+                "foreground": "#fff0b8",
+                "base": "#fff0b8"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffc16b",
+                "foreground": "#ffc16b",
+                "base": "#ffc16b"
+              }
+            }
+          ],
+          "bleutees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7ad7ff",
+                "foreground": "#7ad7ff",
+                "base": "#7ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5a9cff",
+                "foreground": "#5a9cff",
+                "base": "#5a9cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#9a8cff",
+                "foreground": "#9a8cff",
+                "base": "#9a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b8f0ff",
+                "foreground": "#b8f0ff",
+                "base": "#b8f0ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#6bffe0",
+                "foreground": "#6bffe0",
+                "base": "#6bffe0"
+              }
+            }
+          ]
+        }
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.698,
+              "y": 0.687
+            },
+            "haut": {
+              "x": 0.423,
+              "y": 0.72
+            },
+            "gauche": {
+              "x": 0.7365,
+              "y": 0.511
+            },
+            "hors-champ": {
+              "x": 0.797,
+              "y": 0.83
+            }
+          }
+        },
+        "scale": 0
+      },
+      "density": 0.6,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 34,
+          "sizeMedium": 33,
+          "sizeLarge": 33,
+          "jitter": 1,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.15,
+        "medium": 0.25,
+        "large": 0.3125
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "lighter",
+      "layerOpacity": 0.9
+    },
+    {
+      "id": "reflet-7",
+      "presence": {
+        "$axis": "reflets",
+        "map": {
+          "discrets": 0,
+          "nombreux": 85
+        },
+        "default": 70
+      },
+      "palette": {
+        "$axis": "teintes",
+        "map": {
+          "irisees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff5a5a",
+                "foreground": "#ff5a5a",
+                "base": "#ff5a5a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff07a",
+                "foreground": "#fff07a",
+                "base": "#fff07a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7dff9a",
+                "foreground": "#7dff9a",
+                "base": "#7dff9a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5ad7ff",
+                "foreground": "#5ad7ff",
+                "base": "#5ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7a8cff",
+                "foreground": "#7a8cff",
+                "base": "#7a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#d07aff",
+                "foreground": "#d07aff",
+                "base": "#d07aff"
+              }
+            }
+          ],
+          "dorees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffd27a",
+                "foreground": "#ffd27a",
+                "base": "#ffd27a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8f4d",
+                "foreground": "#ff8f4d",
+                "base": "#ff8f4d"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff0b8",
+                "foreground": "#fff0b8",
+                "base": "#fff0b8"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffc16b",
+                "foreground": "#ffc16b",
+                "base": "#ffc16b"
+              }
+            }
+          ],
+          "bleutees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7ad7ff",
+                "foreground": "#7ad7ff",
+                "base": "#7ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5a9cff",
+                "foreground": "#5a9cff",
+                "base": "#5a9cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#9a8cff",
+                "foreground": "#9a8cff",
+                "base": "#9a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b8f0ff",
+                "foreground": "#b8f0ff",
+                "base": "#b8f0ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#6bffe0",
+                "foreground": "#6bffe0",
+                "base": "#6bffe0"
+              }
+            }
+          ]
+        }
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.7592,
+              "y": 0.7448
+            },
+            "haut": {
+              "x": 0.3992,
+              "y": 0.788
+            },
+            "gauche": {
+              "x": 0.8096,
+              "y": 0.5144
+            },
+            "hors-champ": {
+              "x": 0.8888,
+              "y": 0.932
+            }
+          }
+        },
+        "scale": 0
+      },
+      "density": 0.4,
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 34,
+          "sizeMedium": 33,
+          "sizeLarge": 33,
+          "jitter": 0.15,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.32,
+        "medium": 2.2,
+        "large": 2.75
+      },
+      "lineWidth": 2.5,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": "lighter",
+      "layerOpacity": 0.56
+    },
+    {
+      "id": "reflet-8",
+      "presence": {
+        "$axis": "reflets",
+        "map": {
+          "discrets": 100,
+          "nombreux": 100
+        },
+        "default": 100
+      },
+      "palette": {
+        "$axis": "teintes",
+        "map": {
+          "irisees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff5a5a",
+                "foreground": "#ff5a5a",
+                "base": "#ff5a5a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff07a",
+                "foreground": "#fff07a",
+                "base": "#fff07a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7dff9a",
+                "foreground": "#7dff9a",
+                "base": "#7dff9a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5ad7ff",
+                "foreground": "#5ad7ff",
+                "base": "#5ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7a8cff",
+                "foreground": "#7a8cff",
+                "base": "#7a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#d07aff",
+                "foreground": "#d07aff",
+                "base": "#d07aff"
+              }
+            }
+          ],
+          "dorees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffd27a",
+                "foreground": "#ffd27a",
+                "base": "#ffd27a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8f4d",
+                "foreground": "#ff8f4d",
+                "base": "#ff8f4d"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff0b8",
+                "foreground": "#fff0b8",
+                "base": "#fff0b8"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffc16b",
+                "foreground": "#ffc16b",
+                "base": "#ffc16b"
+              }
+            }
+          ],
+          "bleutees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7ad7ff",
+                "foreground": "#7ad7ff",
+                "base": "#7ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5a9cff",
+                "foreground": "#5a9cff",
+                "base": "#5a9cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#9a8cff",
+                "foreground": "#9a8cff",
+                "base": "#9a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b8f0ff",
+                "foreground": "#b8f0ff",
+                "base": "#b8f0ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#6bffe0",
+                "foreground": "#6bffe0",
+                "base": "#6bffe0"
+              }
+            }
+          ]
+        }
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.842,
+              "y": 0.823
+            },
+            "haut": {
+              "x": 0.367,
+              "y": 0.88
+            },
+            "gauche": {
+              "x": 0.9085,
+              "y": 0.519
+            },
+            "hors-champ": {
+              "x": 1.013,
+              "y": 1.07
+            }
+          }
+        },
+        "scale": 0
+      },
+      "density": 0.6,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 34,
+          "sizeMedium": 33,
+          "sizeLarge": 33,
+          "jitter": 1,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.54,
+        "medium": 0.9,
+        "large": 1.125
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "lighter",
+      "layerOpacity": 0.4
+    },
+    {
+      "id": "reflet-9",
+      "presence": {
+        "$axis": "reflets",
+        "map": {
+          "discrets": 0,
+          "nombreux": 85
+        },
+        "default": 60
+      },
+      "palette": {
+        "$axis": "teintes",
+        "map": {
+          "irisees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff5a5a",
+                "foreground": "#ff5a5a",
+                "base": "#ff5a5a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff07a",
+                "foreground": "#fff07a",
+                "base": "#fff07a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7dff9a",
+                "foreground": "#7dff9a",
+                "base": "#7dff9a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5ad7ff",
+                "foreground": "#5ad7ff",
+                "base": "#5ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7a8cff",
+                "foreground": "#7a8cff",
+                "base": "#7a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#d07aff",
+                "foreground": "#d07aff",
+                "base": "#d07aff"
+              }
+            }
+          ],
+          "dorees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffd27a",
+                "foreground": "#ffd27a",
+                "base": "#ffd27a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffb347",
+                "foreground": "#ffb347",
+                "base": "#ffb347"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8f4d",
+                "foreground": "#ff8f4d",
+                "base": "#ff8f4d"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#fff0b8",
+                "foreground": "#fff0b8",
+                "base": "#fff0b8"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffc16b",
+                "foreground": "#ffc16b",
+                "base": "#ffc16b"
+              }
+            }
+          ],
+          "bleutees": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#7ad7ff",
+                "foreground": "#7ad7ff",
+                "base": "#7ad7ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#5a9cff",
+                "foreground": "#5a9cff",
+                "base": "#5a9cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#9a8cff",
+                "foreground": "#9a8cff",
+                "base": "#9a8cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b8f0ff",
+                "foreground": "#b8f0ff",
+                "base": "#b8f0ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#6bffe0",
+                "foreground": "#6bffe0",
+                "base": "#6bffe0"
+              }
+            }
+          ]
+        }
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.932,
+              "y": 0.908
+            },
+            "haut": {
+              "x": 0.332,
+              "y": 0.98
+            },
+            "gauche": {
+              "x": 1.016,
+              "y": 0.524
+            },
+            "hors-champ": {
+              "x": 1.148,
+              "y": 1.22
+            }
+          }
+        },
+        "scale": 0
+      },
+      "density": 0.6,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 34,
+          "sizeMedium": 33,
+          "sizeLarge": 33,
+          "jitter": 1,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.56,
+        "medium": 2.6,
+        "large": 3.25
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "lighter",
+      "layerOpacity": 0.192
+    },
+    {
+      "id": "soleil",
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "haut-gauche": {
+              "x": 0.14,
+              "y": 0.16
+            },
+            "haut": {
+              "x": 0.64,
+              "y": 0.1
+            },
+            "gauche": {
+              "x": 0.07,
+              "y": 0.48
+            },
+            "hors-champ": {
+              "x": -0.04,
+              "y": -0.1
+            }
+          }
+        },
+        "scale": 0
+      },
+      "accentColor": "#fffbe8",
+      "foregroundColor": "#ffe9a8",
+      "density": 0.4,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 50,
+          "sizeMedium": 50,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.45,
+        "medium": 0.8
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": "screen"
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "sonar-1",
+      "axes": {
+        "palette": "abysse",
+        "soleil": "haut-gauche",
+        "reflets": "nombreux",
+        "teintes": "irisees",
+        "rayons": "fins"
+      },
+      "caption": "Soleil en haut à gauche, reflets irisés.",
+      "i18n": {
+        "en": {
+          "caption": "Sun at top left, iridescent flares."
+        }
+      }
+    },
+    {
+      "seed": "sonar-2",
+      "axes": {
+        "palette": "desert-nocturne",
+        "soleil": "haut",
+        "reflets": "varies",
+        "teintes": "dorees",
+        "rayons": "eclat"
+      },
+      "caption": "Éclat du soleil au crépuscule.",
+      "i18n": {
+        "en": {
+          "caption": "Sunburst at dusk."
+        }
+      }
+    },
+    {
+      "seed": "sonar-3",
+      "axes": {
+        "palette": "abysse",
+        "soleil": "gauche",
+        "reflets": "nombreux",
+        "teintes": "bleutees",
+        "rayons": "fins"
+      },
+      "caption": "Soleil sur le bord gauche, reflets bleutés.",
+      "i18n": {
+        "en": {
+          "caption": "Sun on the left edge, bluish flares."
+        }
+      }
+    }
+  ]
+}

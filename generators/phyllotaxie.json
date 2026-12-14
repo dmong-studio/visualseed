@@ -1,0 +1,286 @@
+{
+  "id": "phyllotaxie",
+  "title": "Phyllotaxie",
+  "description": "La spirale des tournesols : graines, pétales ou anneaux qui grandissent ou rapetissent depuis le cœur.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Phyllotaxis",
+      "description": "The sunflower spiral: seeds, petals or rings that grow or shrink from the heart."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "jade": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d1f1a"
+      },
+      "cuivre": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1b1512"
+      },
+      "sakura": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff5f7"
+      },
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      },
+      "sable": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f4ead5"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "foret": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0c120c"
+      },
+      "lavande": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3effa"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "jade": 10,
+        "cuivre": 10,
+        "sakura": 10,
+        "glacier": 10,
+        "sable": 10,
+        "nuit": 10,
+        "foret": 10,
+        "lavande": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 10,
+        "max": 40,
+        "step": 2
+      },
+      "samples": 5
+    },
+    "motif": {
+      "label": "Motif",
+      "values": {
+        "graines": 10,
+        "petales": 10,
+        "anneaux": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Pattern",
+          "values": {
+            "graines": "seeds",
+            "petales": "petals",
+            "anneaux": "rings"
+          }
+        }
+      }
+    },
+    "croissance": {
+      "label": "Croissance",
+      "values": {
+        "centrifuge": 10,
+        "centripete": 10,
+        "uniforme": 10
+      },
+      "description": "Les formes grandissent vers l'extérieur, vers le cœur, ou restent égales.",
+      "i18n": {
+        "en": {
+          "label": "Growth",
+          "description": "Shapes grow outward, toward the heart, or stay the same size.",
+          "values": {
+            "centrifuge": "centrifugal",
+            "centripete": "centripetal",
+            "uniforme": "uniform"
+          }
+        }
+      }
+    },
+    "echelle": {
+      "label": "Échelle",
+      "values": {
+        "compacte": 30,
+        "pleine": 45,
+        "debordante": 25
+      },
+      "i18n": {
+        "en": {
+          "label": "Scale",
+          "values": {
+            "compacte": "compact",
+            "pleine": "full",
+            "debordante": "overflowing"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "fleur",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "phyllotaxy": 100
+      },
+      "layoutTransform": {
+        "scale": {
+          "$axis": "echelle",
+          "map": {
+            "compacte": 0.7,
+            "pleine": 1,
+            "debordante": 1.6
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "graines": {
+            "discs": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "jitter": 0.2,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "petales": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "jitter": 0.2,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "anneaux": {
+            "circles": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "jitter": 0.2,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "rotationMode": "random",
+      "sizeMultipliers": {
+        "medium": 0.7
+      },
+      "lineWidth": 2,
+      "sizeField": {
+        "$axis": "croissance",
+        "map": {
+          "centrifuge": {
+            "type": "radial",
+            "invert": true,
+            "min": 0.2,
+            "max": 1.3
+          },
+          "centripete": {
+            "type": "radial",
+            "min": 0.2,
+            "max": 1.3
+          }
+        },
+        "default": null
+      },
+      "styles": {
+        "$axis": "motif",
+        "map": {
+          "anneaux": {
+            "fill": false,
+            "outline": true,
+            "shadow": false,
+            "opacity": false
+          }
+        },
+        "default": {
+          "fill": true,
+          "outline": false,
+          "shadow": false,
+          "opacity": false
+        }
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "phyllotaxie-1",
+      "axes": {
+        "palette": "jade"
+      },
+      "caption": "Palette Jade.",
+      "i18n": {
+        "en": {
+          "caption": "Jade palette."
+        }
+      }
+    },
+    {
+      "seed": "phyllotaxie-2",
+      "axes": {
+        "palette": "glacier"
+      },
+      "caption": "Palette Glacier.",
+      "i18n": {
+        "en": {
+          "caption": "Glacier palette."
+        }
+      }
+    },
+    {
+      "seed": "phyllotaxie-3",
+      "axes": {
+        "palette": "foret"
+      },
+      "caption": "Palette Forêt.",
+      "i18n": {
+        "en": {
+          "caption": "Forest palette."
+        }
+      }
+    }
+  ]
+}

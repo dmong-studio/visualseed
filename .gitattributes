@@ -1,0 +1,8 @@
+# Fins de ligne LF dans le dépôt et dans les fichiers extraits, quel que soit
+# core.autocrlf : cohérent avec Prettier (endOfLine: "lf").
+* text=auto eol=lf
+
+# Fichiers binaires (polices, captures du README) : jamais de conversion
+*.woff2 binary
+*.webp binary
+*.png binary

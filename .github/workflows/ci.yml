@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# The workflow only reads the repository: its token gets no other right.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and formatting (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      # The dependencies are development tools (Prettier, axe-core); the site itself has none.
+      - name: Install
+        run: npm ci
+
+      - name: Node tests
+        run: npm test
+
+      - name: Formatting
+        run: npm run format:check
+
+      # Chrome is preinstalled on GitHub's Ubuntu runners. The browser tests draw a control
+      # sheet for every gallery and check that no image is blank.
+      - name: Browser tests
+        run: npm run test:browser
+        env:
+          CHROME_PATH: /usr/bin/google-chrome

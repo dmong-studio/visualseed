@@ -1,0 +1,307 @@
+{
+  "id": "neon",
+  "title": "Néon",
+  "description": "Tubes lumineux : traits, cercles et polygones au trait, nimbés d'un halo.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Neon",
+      "description": "Glowing tubes: lines, circles and outlined polygons, wrapped in a halo."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "neon": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d0221"
+      },
+      "cyberpunk": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0b0014"
+      },
+      "vinyle": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#121212"
+      },
+      "minuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#070b1a"
+      },
+      "cerise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#2a0a12"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "neon": 10,
+        "cyberpunk": 10,
+        "vinyle": 10,
+        "minuit": 10,
+        "cerise": 10,
+        "nuit": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 5,
+        "max": 14,
+        "step": 1
+      },
+      "samples": 5
+    },
+    "ville": {
+      "label": "Ville",
+      "values": {
+        "grille": 10,
+        "libre": 10,
+        "spirale": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "City",
+          "values": {
+            "grille": "grid",
+            "libre": "free",
+            "spirale": "spiral"
+          }
+        }
+      }
+    },
+    "halo": {
+      "label": "Halo",
+      "values": {
+        "eteint": 20,
+        "doux": 45,
+        "intense": 35
+      },
+      "i18n": {
+        "en": {
+          "label": "Halo",
+          "values": {
+            "eteint": "off",
+            "doux": "soft",
+            "intense": "intense"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "traits",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "ville",
+        "map": {
+          "grille": {
+            "orthogonal-grid": 100
+          },
+          "libre": {
+            "random": 100
+          },
+          "spirale": {
+            "spiral-layout": 100
+          }
+        }
+      },
+      "rotationMode": {
+        "$axis": "ville",
+        "map": {
+          "grille": "straight"
+        },
+        "default": "random"
+      },
+      "gridCols": 8,
+      "gridRows": 5,
+      "shapes": {
+        "lines": {
+          "usage": 50,
+          "sizeSmall": 30,
+          "sizeMedium": 50,
+          "sizeLarge": 20,
+          "accentUsage": 50,
+          "foregroundUsage": 40
+        },
+        "circles": {
+          "usage": 25,
+          "sizeSmall": 40,
+          "sizeMedium": 40,
+          "sizeLarge": 20,
+          "accentUsage": 50,
+          "foregroundUsage": 40
+        },
+        "polygons": {
+          "usage": 25,
+          "sizeSmall": 40,
+          "sizeMedium": 40,
+          "sizeLarge": 20,
+          "accentUsage": 50,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.2
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "halo",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "ville",
+        "map": {
+          "grille": {
+            "orthogonal-grid": 100
+          },
+          "libre": {
+            "random": 100
+          },
+          "spirale": {
+            "spiral-layout": 100
+          }
+        }
+      },
+      "rotationMode": {
+        "$axis": "ville",
+        "map": {
+          "grille": "straight"
+        },
+        "default": "random"
+      },
+      "gridCols": 8,
+      "gridRows": 5,
+      "shapes": {
+        "lines": {
+          "usage": 50,
+          "sizeSmall": 30,
+          "sizeMedium": 50,
+          "sizeLarge": 20,
+          "accentUsage": 50,
+          "foregroundUsage": 40
+        },
+        "circles": {
+          "usage": 25,
+          "sizeSmall": 40,
+          "sizeMedium": 40,
+          "sizeLarge": 20,
+          "accentUsage": 50,
+          "foregroundUsage": 40
+        },
+        "polygons": {
+          "usage": 25,
+          "sizeSmall": 40,
+          "sizeMedium": 40,
+          "sizeLarge": 20,
+          "accentUsage": 50,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.2
+      },
+      "lineWidth": 9,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "seedFrom": "traits",
+      "presence": {
+        "$axis": "halo",
+        "map": {
+          "eteint": 0
+        },
+        "default": 100
+      },
+      "layerOpacity": {
+        "$axis": "halo",
+        "map": {
+          "intense": 0.5
+        },
+        "default": 0.25
+      },
+      "compositeOperation": "screen"
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "neon-1",
+      "axes": {
+        "palette": "neon"
+      },
+      "caption": "Palette Néon.",
+      "i18n": {
+        "en": {
+          "caption": "Neon palette."
+        }
+      }
+    },
+    {
+      "seed": "neon-2",
+      "axes": {
+        "palette": "minuit"
+      },
+      "caption": "Palette Minuit.",
+      "i18n": {
+        "en": {
+          "caption": "Midnight palette."
+        }
+      }
+    },
+    {
+      "seed": "neon-3",
+      "axes": {
+        "palette": "neon"
+      },
+      "caption": "Palette Néon.",
+      "i18n": {
+        "en": {
+          "caption": "Neon palette."
+        }
+      }
+    }
+  ]
+}

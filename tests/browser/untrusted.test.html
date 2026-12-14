@@ -1,0 +1,214 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests données non fiables</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+// Axe A3 (20 novembre 2026) : brouillon du Labo, image envoyée au Labo et JSON collé sont des
+// données non fiables. Trop gros (plus de 2 Mo), illisibles, mal formés ou au-delà des
+// plafonds de coût : refusés avec un message (sous le champ, dans une fenêtre ou à la place de
+// la galerie), sans rien effacer du stockage.
+localStorage.setItem('visualseed:locale', 'fr');
+const DRAFT = 'visualseed:draft-generator';
+const IMPORT = 'visualseed:lab-import';
+const OPENED = 'visualseed:draft-opened';
+const saved = Object.fromEntries([DRAFT, IMPORT, OPENED].map(k => [k, localStorage.getItem(k)]));
+
+const out = [];
+const ok = (name, cond, extra = '') => {
+    const detail = String(extra).replace(/\s+/g, ' ').trim().slice(0, 300);
+    out.push(`${cond ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`);
+};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const until = async (cond, tries = 100, ms = 100) => {
+    for (let t = 0; t < tries && !cond(); t++) await wait(ms);
+    return cond();
+};
+async function visit(src, scenario) {
+    const frame = document.createElement('iframe');
+    frame.width = 1400;
+    frame.height = 900;
+    const errors = [];
+    const loaded = new Promise(r => frame.addEventListener('load', r, { once: true }));
+    frame.src = src;
+    document.body.append(frame);
+    await loaded;
+    const w = frame.contentWindow;
+    w.addEventListener('error', e => errors.push(e.message));
+    w.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+    try {
+        await scenario({ w, d: frame.contentDocument });
+    } catch (e) {
+        errors.push(`scénario : ${e.stack}`);
+    }
+    ok(`${src} : aucune erreur JS`, errors.length === 0, errors.join(' | '));
+    frame.remove();
+}
+
+const huge = JSON.stringify({ id: 'gros', title: '€'.repeat(700000), layers: [{ id: 'f' }] }); // 2,1 Mo
+const drafts = [
+    ['trop gros', huge, 'Brouillon du Labo refusé : fichier trop gros (2051 Ko, au plus 2048 Ko).'],
+    ['illisible', '{"id": "x", "layers": [', 'Brouillon du Labo refusé : JSON illisible ('],
+    ['calque null', '{"id": "x", "layers": [null]}', 'Brouillon du Labo refusé : layers[0] : objet attendu.'],
+    ['un tableau', '[1, 2]', 'Brouillon du Labo refusé : le JSON doit être un objet'],
+];
+
+// Galerie ?draft : le message remplace la galerie ; le brouillon reste
+for (const [what, text, expected] of drafts) {
+    localStorage.setItem(DRAFT, text);
+    await visit('../../index.html?draft', async ({ d }) => {
+        await until(() => d.body.dataset.ready === 'true');
+        const message = d.querySelector('#app .message')?.textContent ?? '';
+        ok(`galerie ?draft, brouillon ${what} : refusé avec sa raison`, message.startsWith(expected), message);
+        ok(`galerie ?draft, brouillon ${what} : rien dessiné, brouillon gardé`, !d.querySelector('canvas:not(#zoom-canvas)') && localStorage.getItem(DRAFT) === text);
+    });
+}
+
+// Planche de contrôle : le brouillon refusé est annoncé à la place des messages du validateur
+localStorage.setItem(DRAFT, drafts[1][1]);
+await visit('../../tools/planche.html?draft', async ({ d }) => {
+    await until(() => d.body.dataset.ready === 'true');
+    const panel = d.querySelector('#issues .issues.bad');
+    ok('planche ?draft : brouillon refusé, annoncé (role="alert")', panel?.getAttribute('role') === 'alert' && panel.textContent.startsWith('Brouillon du Labo refusé : JSON illisible'), panel?.textContent);
+    ok('planche ?draft : planche vide', !d.querySelector('#showcase canvas, #anatomy canvas, #explore canvas'));
+});
+
+// Labo ?draft=1 : fenêtre « Brouillon refusé » ; « Démarrer » demande ensuite confirmation
+const overCaps = JSON.stringify({
+    id: 'plafond', title: 'Plafond', lang: 'fr', engineVersion: 2, layers: [{ id: 'fond' }],
+    axes: { d: { label: 'D', range: { min: 1, max: 9 }, samples: 1e8, targets: [{ layer: 'fond', path: 'density' }] } },
+});
+localStorage.setItem(DRAFT, overCaps);
+localStorage.removeItem(OPENED);
+await visit('../../lab.html?draft=1', async ({ d }) => {
+    const dialog = d.getElementById('lab-dialog');
+    ok('Labo ?draft=1 : fenêtre « Brouillon refusé »', await until(() => dialog?.open), dialog?.textContent);
+    const title = d.getElementById('lab-dialog-title')?.textContent;
+    const body = d.getElementById('lab-dialog-body')?.textContent ?? '';
+    ok('fenêtre : titre, raison (plafond), brouillon gardé', title === 'Brouillon refusé'
+        && body.includes('Le brouillon de ce navigateur ne peut pas être ouvert : axe "d" : samples 100000000, au plus 50 (plafond de coût).')
+        && body.includes('Il reste dans le navigateur, inchangé.'), `${title} / ${body}`);
+    ok('fenêtre : focus sur « Fermer »', d.activeElement?.textContent === 'Fermer' && dialog.contains(d.activeElement), d.activeElement?.textContent);
+    ok('fenêtre annoncée (#lab-announce)', await until(() => d.getElementById('lab-announce').textContent.includes('Brouillon refusé'), 20, 50));
+    d.activeElement.click();
+    await wait(200);
+    ok('aucun générateur ouvert, brouillon inchangé', !d.querySelector('[data-field="weight"]') && localStorage.getItem(DRAFT) === overCaps);
+    // « Reprendre le brouillon » : même refus, le focus revient sur le bouton
+    const resume = d.querySelector('[data-action="open-draft"]');
+    resume?.click();
+    ok('« Reprendre le brouillon » : même refus', await until(() => dialog.open, 20, 50) && d.getElementById('lab-dialog-title').textContent === 'Brouillon refusé');
+    d.activeElement.click();
+    await wait(200);
+    ok('fenêtre fermée : focus rendu à « Reprendre le brouillon »', d.activeElement === resume, d.activeElement?.outerHTML.slice(0, 80));
+    // « Démarrer » remplacerait le brouillon refusé : il demande confirmation
+    d.querySelector('[data-action="start"]').click();
+    ok('« Démarrer » : fenêtre « Remplacer le brouillon ? »', await until(() => dialog.open, 20, 50) && d.getElementById('lab-dialog-title').textContent === 'Remplacer le brouillon ?', d.getElementById('lab-dialog-title').textContent);
+    d.querySelector('[data-dialog-value="keep"]').click();
+    await wait(200);
+    ok('« Garder le brouillon » : brouillon inchangé', localStorage.getItem(DRAFT) === overCaps);
+});
+
+// Labo ?import=1 : image envoyée au Labo au-delà des plafonds
+const sent = JSON.stringify({ seed: 'envoi', layers: [{ id: 'fond', density: 1e6 }] });
+localStorage.setItem(IMPORT, sent);
+await visit('../../lab.html?import=1', async ({ d }) => {
+    const dialog = d.getElementById('lab-dialog');
+    ok('Labo ?import=1 : fenêtre « Image refusée »', await until(() => dialog?.open) && d.getElementById('lab-dialog-title').textContent === 'Image refusée');
+    const body = d.getElementById('lab-dialog-body').textContent;
+    ok('fenêtre : raison (plafond de densité)', body === "L'image envoyée au Labo ne peut pas être ouverte : calque \"fond\" : density : 1000000 dépasse le plafond de coût (2000) ; le moteur dessine avec 2000.", body);
+    ok('image non chargée, graine inchangée', d.getElementById('p-seed').value !== 'envoi');
+    d.activeElement.click();
+});
+
+// Onglet JSON : refus sous le champ, relié ; clés interdites retirées d'un document accepté
+await visit('../../lab.html', async ({ w, d }) => {
+    const $ = id => d.getElementById(id);
+    await until(() => !!$('apply-json') && !!$('p-seed').value);
+    const input = $('json-import');
+    const error = $('json-import-error');
+    const paste = async text => {
+        input.value = text;
+        $('apply-json').click();
+        await wait(300);
+        return error.hidden ? '' : error.textContent;
+    };
+    const linked = () => input.getAttribute('aria-invalid') === 'true' && (input.getAttribute('aria-describedby') ?? '').split(' ').includes('json-import-error');
+    const seed = $('p-seed').value;
+    let message = await paste('[{"density": 4}]');
+    ok('JSON : un tableau est refusé, message relié au champ', message === 'Document refusé : le JSON doit être un objet, de la forme { … }' && linked(), message);
+    message = await paste(JSON.stringify({ seed: 'gros', layers: [{ id: 'f', note: '€'.repeat(700000) }] }));
+    ok('JSON : plus de 2 Mo refusé', message.startsWith('Document refusé : fichier trop gros (') && $('p-seed').value === seed, message);
+    message = await paste(JSON.stringify({ seed: 'n', layers: Array.from({ length: 60 }, (_, i) => ({ id: `c${i}` })) }));
+    ok('JSON : 60 calques refusés', message === 'Document refusé : 60 calques, au plus 50 (plafond de coût)', message);
+    message = await paste('{"seed": "x", "layers": [');
+    ok('JSON illisible : message inchangé', message.startsWith('JSON illisible : '), message);
+    message = await paste('{"seed": "propre", "layers": [{"id": "fond", "density": 4, "__proto__": {"pollueJson": 1}, "shapes": {"constructor": {"usage": 1}, "discs": {"usage": 1}}}]}');
+    await wait(400);
+    const live = $('json-live').textContent;
+    ok('JSON accepté : erreur effacée, clés interdites retirées', message === '' && input.getAttribute('aria-invalid') === null && $('p-seed').value === 'propre'
+        && !live.includes('__proto__') && !live.includes('constructor') && live.includes('"discs"'), live.slice(0, 200));
+    ok('JSON accepté : aucune pollution de prototype', !('pollueJson' in {}) && !('pollueJson' in w.Object.prototype));
+
+    // Plafond de formes : trois calques à densité 2000 (30 000 formes) acceptés, image plafonnée
+    // à 20 000 ; note sous l'image, reliée à l'image et annoncée ; elle disparaît sous le plafond
+    const note = $('shapes-capped');
+    const canvas = $('lab-canvas');
+    const n = v => v.toLocaleString('fr');
+    message = await paste(JSON.stringify({ seed: 'dense', layers: ['a', 'b', 'c'].map(id => ({ id, density: 2000 })) }));
+    ok('plafond de formes : document accepté', message === '' && $('p-seed').value === 'dense', message);
+    const expectedNote = `Image plafonnée : ${n(30000)} formes demandées, ${n(20000)} dessinées (plafond de coût). Baissez la densité ou retirez des calques.`;
+    ok('plafond de formes : note sous l\'image', await until(() => !note.hidden, 20, 50) && note.textContent === expectedNote, note.textContent);
+    ok('plafond de formes : note reliée à l\'image', canvas.getAttribute('aria-describedby') === 'shapes-capped', canvas.getAttribute('aria-describedby'));
+    ok('plafond de formes : note annoncée (#lab-announce)', await until(() => $('lab-announce').textContent.includes(expectedNote), 20, 50), $('lab-announce').textContent);
+    message = await paste(JSON.stringify({ seed: 'leger', layers: [{ id: 'fond', density: 4 }] }));
+    ok('sous le plafond : note masquée, image sans description', message === '' && note.hidden && !canvas.hasAttribute('aria-describedby'), `${note.hidden} ${canvas.getAttribute('aria-describedby')}`);
+
+    // Champ « Pointillés » : plus de 64 nombres refusés sous le champ (plafond de coût)
+    const dash = $('p-line-dash');
+    dash.value = `[${Array.from({ length: 70 }, () => 3).join(', ')}]`;
+    dash.dispatchEvent(new w.Event('change', { bubbles: true }));
+    await wait(400);
+    const dashError = $('p-line-dash-error');
+    ok('pointillés : 70 nombres refusés sous le champ, relié', !dashError.hidden && dashError.textContent === 'Pointillés trop longs : 64 nombres au plus (plafond de coût).'
+        && dash.getAttribute('aria-invalid') === 'true' && dash.getAttribute('aria-describedby').includes('p-line-dash-error'), dashError.textContent);
+    ok('pointillés refusés : le calque ne les prend pas', !$('json-live').textContent.includes('"lineDash"'));
+});
+
+// Panneau Générateur : noms hérités (R1) et noms interdits (F2) pour les axes et les valeurs
+localStorage.removeItem(DRAFT);
+localStorage.removeItem(OPENED);
+await visit('../../lab.html', async ({ w, d }) => {
+    const q = sel => d.getElementById('gen-body').querySelector(sel);
+    const type = (sel, value) => {
+        const el = q(sel);
+        el.value = value;
+        el.dispatchEvent(new w.Event('input', { bubbles: true }));
+    };
+    await until(() => !!q('[data-action="start"]'));
+    q('[data-action="start"]').click();
+    await wait(400);
+    type('[data-field="new-axis-label"]', 'Constructor');
+    q('[data-action="add-axis"]').click();
+    await wait(400);
+    const draft = () => JSON.parse(localStorage.getItem(DRAFT));
+    ok('axe « Constructor » : nommé constructor-2 (nom interdit évité)', Object.keys(draft().axes).join() === 'constructor-2', Object.keys(draft().axes).join());
+    const axis = 'constructor-2';
+    type(`[data-field="new-value"][data-axis="${axis}"]`, 'constructor');
+    q(`[data-action="add-value"][data-axis="${axis}"]`).click();
+    await wait(400);
+    const field = q(`[data-field="new-value"][data-axis="${axis}"]`);
+    const error = field && d.getElementById(field.getAttribute('aria-describedby'));
+    ok('valeur « constructor » : refusée sous le champ (nom réservé)', error?.textContent === 'Le nom « constructor » est réservé : choisissez-en un autre.' && field.getAttribute('aria-invalid') === 'true', error?.textContent);
+    type(`[data-field="new-value"][data-axis="${axis}"]`, 'toString');
+    q(`[data-action="add-value"][data-axis="${axis}"]`).click();
+    await wait(400);
+    ok('valeur « toString » : ajoutée (tostring), pas prise pour une valeur existante', Object.keys(draft().axes[axis].values).join() === 'tostring', JSON.stringify(draft().axes[axis].values));
+});
+
+for (const [key, value] of Object.entries(saved)) {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+}
+document.getElementById('out').textContent = out.join('\n');
+</script>
+</body>

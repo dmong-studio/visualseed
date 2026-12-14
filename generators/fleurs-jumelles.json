@@ -1,0 +1,389 @@
+{
+  "id": "fleurs-jumelles",
+  "title": "Fleurs jumelles",
+  "description": "Deux fleurs en phyllotaxie, chacune avec son motif, côte à côte ou l'une plus grande que l'autre.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Twin Flowers",
+      "description": "Two phyllotaxis flowers, each with its own pattern, side by side or one larger than the other."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "sakura": {
+        "blend": "multiply",
+        "bg": "#fff5f7"
+      },
+      "peche": {
+        "blend": "multiply",
+        "bg": "#fff0e5"
+      },
+      "lagon": {
+        "blend": "multiply",
+        "bg": "#e6fbf7"
+      },
+      "nordique": {
+        "blend": "multiply",
+        "bg": "#eceff4"
+      },
+      "emeraude": {
+        "blend": "screen",
+        "bg": "#04150f"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "sable": {
+        "blend": "multiply",
+        "bg": "#f4ead5"
+      },
+      "lavande": {
+        "blend": "multiply",
+        "bg": "#f3effa"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "sakura": 10,
+        "peche": 10,
+        "lagon": 10,
+        "nordique": 10,
+        "emeraude": 10,
+        "abysse": 10,
+        "sable": 10,
+        "lavande": 10
+      }
+    },
+    "couple": {
+      "label": "Couple",
+      "values": {
+        "cote-a-cote": 10,
+        "diagonale": 10,
+        "grande-petite": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Pair",
+          "values": {
+            "cote-a-cote": "side by side",
+            "diagonale": "diagonal",
+            "grande-petite": "large and small"
+          }
+        }
+      }
+    },
+    "motif-1": {
+      "label": "Première fleur",
+      "values": {
+        "graines": 10,
+        "petales": 10,
+        "anneaux": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "First flower",
+          "values": {
+            "graines": "seeds",
+            "petales": "petals",
+            "anneaux": "rings"
+          }
+        }
+      }
+    },
+    "motif-2": {
+      "label": "Seconde fleur",
+      "values": {
+        "graines": 10,
+        "petales": 10,
+        "anneaux": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Second flower",
+          "values": {
+            "graines": "seeds",
+            "petales": "petals",
+            "anneaux": "rings"
+          }
+        }
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 10,
+        "max": 30,
+        "step": 5
+      },
+      "samples": 5
+    }
+  },
+  "layers": [
+    {
+      "id": "fleur-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "phyllotaxy": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "couple",
+          "map": {
+            "cote-a-cote": {
+              "x": 0.3,
+              "y": 0.5
+            },
+            "diagonale": {
+              "x": 0.34,
+              "y": 0.36
+            },
+            "grande-petite": {
+              "x": 0.42,
+              "y": 0.55
+            }
+          }
+        },
+        "scale": {
+          "$axis": "couple",
+          "map": {
+            "cote-a-cote": 0.6,
+            "diagonale": 0.65,
+            "grande-petite": 1
+          }
+        }
+      },
+      "rotationMode": "random",
+      "sizeMultipliers": {
+        "medium": 0.55
+      },
+      "lineWidth": 2,
+      "shapes": {
+        "$axis": "motif-1",
+        "map": {
+          "graines": {
+            "discs": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "jitter": 0.2,
+              "accentUsage": 30,
+              "foregroundUsage": 50
+            }
+          },
+          "petales": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "jitter": 0.2,
+              "accentUsage": 30,
+              "foregroundUsage": 50
+            }
+          },
+          "anneaux": {
+            "circles": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "jitter": 0.2,
+              "accentUsage": 30,
+              "foregroundUsage": 50
+            }
+          }
+        }
+      },
+      "styles": {
+        "$axis": "motif-1",
+        "map": {
+          "anneaux": {
+            "fill": false,
+            "outline": true,
+            "shadow": false,
+            "opacity": false
+          }
+        },
+        "default": {
+          "fill": true,
+          "outline": false,
+          "shadow": false,
+          "opacity": true
+        }
+      }
+    },
+    {
+      "id": "fleur-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "phyllotaxy": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "couple",
+          "map": {
+            "cote-a-cote": {
+              "x": 0.7,
+              "y": 0.5
+            },
+            "diagonale": {
+              "x": 0.68,
+              "y": 0.66
+            },
+            "grande-petite": {
+              "x": 0.82,
+              "y": 0.24
+            }
+          }
+        },
+        "scale": {
+          "$axis": "couple",
+          "map": {
+            "cote-a-cote": 0.6,
+            "diagonale": 0.55,
+            "grande-petite": 0.35
+          }
+        }
+      },
+      "rotationMode": "random",
+      "sizeMultipliers": {
+        "medium": 0.55
+      },
+      "lineWidth": 2,
+      "shapes": {
+        "$axis": "motif-2",
+        "map": {
+          "graines": {
+            "discs": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "jitter": 0.2,
+              "accentUsage": 60,
+              "foregroundUsage": 20
+            }
+          },
+          "petales": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "jitter": 0.2,
+              "accentUsage": 60,
+              "foregroundUsage": 20
+            }
+          },
+          "anneaux": {
+            "circles": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "jitter": 0.2,
+              "accentUsage": 60,
+              "foregroundUsage": 20
+            }
+          }
+        }
+      },
+      "styles": {
+        "$axis": "motif-2",
+        "map": {
+          "anneaux": {
+            "fill": false,
+            "outline": true,
+            "shadow": false,
+            "opacity": false
+          }
+        },
+        "default": {
+          "fill": true,
+          "outline": false,
+          "shadow": false,
+          "opacity": true
+        }
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "fleurs-jumelles-1",
+      "axes": {
+        "palette": "sakura",
+        "couple": "cote-a-cote",
+        "motif-1": "graines",
+        "motif-2": "anneaux"
+      },
+      "caption": "Côte à côte : graines et anneaux.",
+      "i18n": {
+        "en": {
+          "caption": "Side by side: seeds and rings."
+        }
+      }
+    },
+    {
+      "seed": "fleurs-jumelles-2",
+      "axes": {
+        "palette": "nordique",
+        "couple": "diagonale",
+        "motif-1": "petales",
+        "motif-2": "petales"
+      },
+      "caption": "En diagonale : deux corolles de pétales.",
+      "i18n": {
+        "en": {
+          "caption": "On the diagonal: two corollas of petals."
+        }
+      }
+    },
+    {
+      "seed": "fleurs-jumelles-3",
+      "axes": {
+        "palette": "sable",
+        "couple": "grande-petite",
+        "motif-1": "graines",
+        "motif-2": "petales"
+      },
+      "caption": "Une grande fleur et sa cadette.",
+      "i18n": {
+        "en": {
+          "caption": "A large flower and its little sister."
+        }
+      }
+    }
+  ]
+}

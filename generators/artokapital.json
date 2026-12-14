@@ -1,0 +1,574 @@
+{
+  "id": "artokapital",
+  "title": "ArToKaPiTal",
+  "description": "Des ronds et des lignes droites",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "ArToKaPiTal",
+      "description": "Circles and straight lines"
+    }
+  },
+  "engineVersion": 2,
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "nuit": 10,
+        "aube": 10,
+        "encre": 10,
+        "bauhaus": 10,
+        "ocean": 10,
+        "neon": 10,
+        "foret": 10,
+        "minuit": 10,
+        "aurore-boreale": 10,
+        "ardoise": 10,
+        "braise": 10,
+        "cuivre": 10,
+        "cerise": 10,
+        "jade": 10,
+        "olive": 10,
+        "tempete": 10,
+        "vinyle": 10,
+        "cyberpunk": 10,
+        "desert-nocturne": 10,
+        "glacier": 10,
+        "lavande": 10,
+        "sable": 10,
+        "terracotta": 10,
+        "menthe": 10,
+        "corail": 10,
+        "kraft": 10,
+        "pastel": 10,
+        "pop": 10,
+        "mediterranee": 10,
+        "sakura": 10,
+        "agrume": 10,
+        "monochrome": 10,
+        "abysse": 10,
+        "volcan": 10,
+        "synthwave": 10,
+        "emeraude": 10,
+        "polaire": 10,
+        "papier-japon": 10,
+        "lagon": 10,
+        "peche": 10,
+        "nordique": 10,
+        "retro": 10
+      },
+      "default": "nuit",
+      "patches": {
+        "aube": {
+          "calque-1": {
+            "palette": "aube"
+          }
+        },
+        "encre": {
+          "calque-1": {
+            "palette": "encre"
+          }
+        },
+        "bauhaus": {
+          "calque-1": {
+            "palette": "bauhaus"
+          }
+        },
+        "ocean": {
+          "calque-1": {
+            "palette": "ocean"
+          }
+        },
+        "neon": {
+          "calque-1": {
+            "palette": "neon"
+          }
+        },
+        "foret": {
+          "calque-1": {
+            "palette": "foret"
+          }
+        },
+        "minuit": {
+          "calque-1": {
+            "palette": "minuit"
+          }
+        },
+        "aurore-boreale": {
+          "calque-1": {
+            "palette": "aurore-boreale"
+          }
+        },
+        "ardoise": {
+          "calque-1": {
+            "palette": "ardoise"
+          }
+        },
+        "braise": {
+          "calque-1": {
+            "palette": "braise"
+          }
+        },
+        "cuivre": {
+          "calque-1": {
+            "palette": "cuivre"
+          }
+        },
+        "cerise": {
+          "calque-1": {
+            "palette": "cerise"
+          }
+        },
+        "jade": {
+          "calque-1": {
+            "palette": "jade"
+          }
+        },
+        "olive": {
+          "calque-1": {
+            "palette": "olive"
+          }
+        },
+        "tempete": {
+          "calque-1": {
+            "palette": "tempete"
+          }
+        },
+        "vinyle": {
+          "calque-1": {
+            "palette": "vinyle"
+          }
+        },
+        "cyberpunk": {
+          "calque-1": {
+            "palette": "cyberpunk"
+          }
+        },
+        "desert-nocturne": {
+          "calque-1": {
+            "palette": "desert-nocturne"
+          }
+        },
+        "glacier": {
+          "calque-1": {
+            "palette": "glacier"
+          }
+        },
+        "lavande": {
+          "calque-1": {
+            "palette": "lavande"
+          }
+        },
+        "sable": {
+          "calque-1": {
+            "palette": "sable"
+          }
+        },
+        "terracotta": {
+          "calque-1": {
+            "palette": "terracotta"
+          }
+        },
+        "menthe": {
+          "calque-1": {
+            "palette": "menthe"
+          }
+        },
+        "corail": {
+          "calque-1": {
+            "palette": "corail"
+          }
+        },
+        "kraft": {
+          "calque-1": {
+            "palette": "kraft"
+          }
+        },
+        "pastel": {
+          "calque-1": {
+            "palette": "pastel"
+          }
+        },
+        "pop": {
+          "calque-1": {
+            "palette": "pop"
+          }
+        },
+        "mediterranee": {
+          "calque-1": {
+            "palette": "mediterranee"
+          }
+        },
+        "sakura": {
+          "calque-1": {
+            "palette": "sakura"
+          }
+        },
+        "agrume": {
+          "calque-1": {
+            "palette": "agrume"
+          }
+        },
+        "monochrome": {
+          "calque-1": {
+            "palette": "monochrome"
+          }
+        },
+        "abysse": {
+          "calque-1": {
+            "palette": "abysse"
+          }
+        },
+        "volcan": {
+          "calque-1": {
+            "palette": "volcan"
+          }
+        },
+        "synthwave": {
+          "calque-1": {
+            "palette": "synthwave"
+          }
+        },
+        "emeraude": {
+          "calque-1": {
+            "palette": "emeraude"
+          }
+        },
+        "polaire": {
+          "calque-1": {
+            "palette": "polaire"
+          }
+        },
+        "papier-japon": {
+          "calque-1": {
+            "palette": "papier-japon"
+          }
+        },
+        "lagon": {
+          "calque-1": {
+            "palette": "lagon"
+          }
+        },
+        "peche": {
+          "calque-1": {
+            "palette": "peche"
+          }
+        },
+        "nordique": {
+          "calque-1": {
+            "palette": "nordique"
+          }
+        },
+        "retro": {
+          "calque-1": {
+            "palette": "retro"
+          }
+        }
+      }
+    },
+    "respiration": {
+      "label": "Respiration",
+      "i18n": {
+        "en": {
+          "label": "Breathing",
+          "values": {
+            "uniforme": "uniform",
+            "halo": "halo",
+            "vague": "wave",
+            "nuage": "cloud"
+          }
+        }
+      },
+      "values": {
+        "uniforme": 10,
+        "halo": 10,
+        "vague": 10,
+        "nuage": 10
+      },
+      "default": "uniforme",
+      "patches": {
+        "halo": {
+          "calque-1": {
+            "sizeField": {
+              "type": "radial",
+              "center": {
+                "x": {
+                  "min": 0.3,
+                  "max": 0.7
+                },
+                "y": {
+                  "min": 0.3,
+                  "max": 0.7
+                }
+              },
+              "min": 0.1,
+              "max": 1.3
+            }
+          }
+        },
+        "vague": {
+          "calque-1": {
+            "sizeField": {
+              "type": "linear",
+              "angle": {
+                "min": 0,
+                "max": 360
+              },
+              "min": 0.1,
+              "max": 1.3
+            }
+          }
+        },
+        "nuage": {
+          "calque-1": {
+            "sizeField": {
+              "type": "noise",
+              "scale": 3,
+              "min": 0.08,
+              "max": 1.35
+            }
+          }
+        }
+      }
+    },
+    "disposition": {
+      "label": "Disposition",
+      "i18n": {
+        "en": {
+          "label": "Layout",
+          "values": {
+            "grille": "grid",
+            "souple": "loose grid",
+            "aleatoire": "random",
+            "essaim": "swarm",
+            "spirale": "spiral",
+            "phyllotaxie": "phyllotaxis"
+          }
+        }
+      },
+      "values": {
+        "grille": 10,
+        "souple": 10,
+        "aleatoire": 10,
+        "essaim": 10,
+        "spirale": 10,
+        "phyllotaxie": 10
+      },
+      "default": "grille",
+      "patches": {
+        "souple": {
+          "calque-1": {
+            "layoutModes": {
+              "orthogonal-grid": null,
+              "loose-grid": 100
+            }
+          }
+        },
+        "aleatoire": {
+          "calque-1": {
+            "layoutModes": {
+              "orthogonal-grid": null,
+              "random": 100
+            }
+          }
+        },
+        "essaim": {
+          "calque-1": {
+            "layoutModes": {
+              "orthogonal-grid": null,
+              "swarm-small": 100
+            }
+          }
+        },
+        "spirale": {
+          "calque-1": {
+            "layoutModes": {
+              "orthogonal-grid": null,
+              "spiral-layout": 100
+            }
+          }
+        },
+        "phyllotaxie": {
+          "calque-1": {
+            "layoutModes": {
+              "orthogonal-grid": null,
+              "phyllotaxy": 100
+            }
+          }
+        }
+      }
+    },
+    "origine": {
+      "label": "Origine",
+      "i18n": {
+        "en": {
+          "label": "Origin",
+          "values": {
+            "centre": "center",
+            "tiers": "thirds",
+            "nombre-d-or": "golden ratio",
+            "coin": "corner",
+            "bord": "edge"
+          }
+        }
+      },
+      "values": {
+        "centre": 10,
+        "tiers": 10,
+        "nombre-d-or": 10,
+        "coin": 10,
+        "bord": 10
+      },
+      "default": "centre",
+      "patches": {
+        "tiers": {
+          "calque-1": {
+            "layoutTransform": {
+              "origin": "thirds"
+            }
+          }
+        },
+        "nombre-d-or": {
+          "calque-1": {
+            "layoutTransform": {
+              "origin": "golden"
+            }
+          }
+        },
+        "coin": {
+          "calque-1": {
+            "layoutTransform": {
+              "origin": "corner"
+            }
+          }
+        },
+        "bord": {
+          "calque-1": {
+            "layoutTransform": {
+              "origin": "edge"
+            }
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "density": 50,
+      "baseHue": 238,
+      "rotationMode": "fixed",
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 10,
+      "gridRows": 10,
+      "shapes": {
+        "lines": {
+          "enabled": true,
+          "usage": 50,
+          "sizeSmall": 1
+        },
+        "circles": {
+          "enabled": true,
+          "usage": 30,
+          "sizeSmall": 1
+        },
+        "discs": {
+          "enabled": true,
+          "usage": 27,
+          "sizeSmall": 1
+        },
+        "blob": {
+          "enabled": true,
+          "usage": 1,
+          "sizeLarge": 1
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "sizeMultipliers": {
+        "small": 1,
+        "medium": 2.4,
+        "large": 7.9
+      },
+      "layerOpacity": 1,
+      "compositeOperation": "source-over",
+      "id": "calque-1",
+      "palette": "nuit",
+      "layoutTransform": {
+        "origin": "center"
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "u7og98qc",
+      "axes": {
+        "palette": "aube",
+        "respiration": "vague",
+        "disposition": "souple",
+        "origine": "coin"
+      },
+      "caption": "Palette Aube, grille souple, tailles en vague, origine au coin.",
+      "i18n": {
+        "en": {
+          "caption": "Dawn palette, loose grid, sizes in a wave, origin in the corner."
+        }
+      }
+    },
+    {
+      "seed": "u7og98qc",
+      "axes": {
+        "palette": "encre",
+        "respiration": "vague",
+        "disposition": "spirale",
+        "origine": "coin"
+      },
+      "caption": "Palette Encre, spirale, tailles en vague, origine au coin.",
+      "i18n": {
+        "en": {
+          "caption": "Ink palette, spiral, sizes in a wave, origin in the corner."
+        }
+      }
+    },
+    {
+      "seed": "vi7076ze",
+      "axes": {
+        "palette": "desert-nocturne",
+        "respiration": "uniforme",
+        "disposition": "grille",
+        "origine": "coin"
+      },
+      "caption": "Palette Désert nocturne, grille régulière, tailles uniformes, origine au coin.",
+      "i18n": {
+        "en": {
+          "caption": "Desert night palette, regular grid, uniform sizes, origin in the corner."
+        }
+      }
+    },
+    {
+      "seed": "vi7076ze",
+      "axes": {
+        "palette": "vinyle",
+        "respiration": "vague",
+        "disposition": "spirale",
+        "origine": "bord"
+      },
+      "caption": "Palette Vinyle, spirale, tailles en vague, origine au bord.",
+      "i18n": {
+        "en": {
+          "caption": "Vinyl palette, spiral, sizes in a wave, origin on the edge."
+        }
+      }
+    }
+  ]
+}

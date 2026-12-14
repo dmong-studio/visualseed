@@ -1,0 +1,360 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests langues</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+import { runInFrame } from './harness.js';
+import { translationProgress } from '../../js/generator.js';
+import en from '../../js/locales/en.js';
+import fr from '../../js/locales/fr.js';
+
+const LOCALE_KEY = 'visualseed:locale';
+const DRAFT_KEY = 'visualseed:draft-generator';
+const load = async id => (await fetch(`../../generators/${id}.json`)).json();
+const constellation = await load('constellation');
+// Galeries entièrement traduites en anglais, et une galerie qui ne l'est pas encore (s'il en reste)
+const gens = await Promise.all((await (await fetch('../../generators/index.json')).json()).map(load));
+const isComplete = gen => { const { done, total } = translationProgress(gen, 'en'); return done === total; };
+const complete = new Set(gens.filter(isComplete).map(gen => gen.id));
+const pending = gens.find(gen => !isComplete(gen));
+// Exemple de galerie non traduite, quel que soit l'avancement : Herbier sans ses traductions, en brouillon
+const untranslated = gen => {
+    const copy = structuredClone(gen);
+    delete copy.i18n;
+    for (const axis of Object.values(copy.axes ?? {})) delete axis.i18n;
+    for (const item of copy.showcase ?? []) delete item.i18n;
+    return copy;
+};
+const herbier = untranslated(await load('herbier'));
+const draftHerbier = () => localStorage.setItem(DRAFT_KEY, JSON.stringify(herbier));
+const ready = async (d, wait) => { for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200); };
+const text = el => el?.textContent.trim() ?? '';
+// Légendes de la première ligne de l'anatomie d'un axe (repéré par son nom affiché)
+const anatomyRow = (d, label) => {
+    const h = [...d.querySelectorAll('h3.axis-title')].find(x => text(x.querySelector('span')) === label);
+    const grid = h?.nextElementSibling;
+    return [...(grid?.querySelectorAll('figure') ?? [])].slice(0, Number(grid?.dataset.values ?? 0)).map(f => f.querySelector('figcaption b'));
+};
+
+const pages = [
+    ['en', '../../index.html', async ({ d, ok, wait }) => {
+        await ready(d, wait);
+        ok('liste en anglais : html lang="en"', d.documentElement.lang === 'en', d.documentElement.lang);
+        ok('liste en anglais : titre de la page', d.title === 'VisualSeed — Galleries', d.title);
+        ok('liste en anglais : textes d\'interface', text(d.querySelector('main h1')) === 'Galleries' && text(d.querySelector('.brand')) === 'VisualSeed' && text(d.querySelector('header nav a[href="lab.html"]')) === 'Lab',
+            `${text(d.querySelector('main h1'))} / ${text(d.querySelector('.brand'))}`);
+        ok('structure : header > nav, puis main', !!d.querySelector('body > header nav[aria-label="Main navigation"]') && !!d.querySelector('body > main'));
+        const group = d.querySelector('.locale-switch');
+        const [frBtn, enBtn] = ['fr', 'en'].map(l => group?.querySelector(`button[data-locale="${l}"]`));
+        ok('sélecteur : groupe nommé', group?.getAttribute('role') === 'group' && group.getAttribute('aria-label') === 'Interface language', group?.getAttribute('aria-label'));
+        ok('sélecteur : nom explicite, dans sa propre langue', text(frBtn) === 'FR – Français' && frBtn.lang === 'fr' && text(enBtn) === 'EN – English' && enBtn.lang === 'en', `${text(frBtn)} / ${text(enBtn)}`);
+        ok('sélecteur : langue active indiquée', enBtn.getAttribute('aria-pressed') === 'true' && frBtn.getAttribute('aria-pressed') === 'false');
+        const cards = d.querySelectorAll('.list figure').length;
+        const titles = [...d.querySelectorAll('.list h2 > span:first-child')];
+        // Cartes des galeries entièrement traduites en anglais (Constellation, puis les séries
+        // traduites) et des autres, d'après leur JSON
+        const links = [...d.querySelectorAll('.list a')];
+        const idOf = a => new URL(a.href).searchParams.get('gen');
+        const done = links.filter(a => complete.has(idOf(a)));
+        const others = links.filter(a => !complete.has(idOf(a)));
+        const parts = a => [a.querySelector('h2 > span:first-child'), a.querySelector('figcaption > span'), a.querySelector('.lang-badge')];
+        const translated = d.querySelector('.list a[href="index.html?gen=constellation"]');
+        const [cTitle, cDesc] = parts(translated);
+        ok('carte traduite (Constellation) : titre et description en anglais, sans lang', text(cTitle) === 'Constellation' && !cTitle.hasAttribute('lang')
+            && text(cDesc).startsWith('Orbit systems and stardust') && !cDesc.hasAttribute('lang'), text(cDesc));
+        ok('cartes traduites : titre et description sans lang, pas de mention « FR »', complete.has('constellation') && done.length === complete.size
+            && done.every(a => { const [t, s, b] = parts(a); return !t.hasAttribute('lang') && !s.hasAttribute('lang') && b.hidden && b.offsetWidth === 0; }), `${done.length} cartes traduites`);
+        ok('cartes non traduites : titres du générateur en lang="fr"', cards > 1 && titles.length === cards && done.length + others.length === cards
+            && others.every(a => { const [t, s] = parts(a); return t.lang === 'fr' && s.lang === 'fr'; }), `${others.length} cartes non traduites`);
+        const badges = [...d.querySelectorAll('.lang-badge')];
+        ok('cartes non traduites : mention « FR » visible', badges.length === cards && others.every(a => { const b = parts(a)[2]; return !b.hidden && b.offsetWidth > 0 && text(b.querySelector('[aria-hidden]')) === 'FR'; }), `${others.length} mentions`);
+        ok('cartes : mention « FR » lue « (in French) »', text(badges[0]?.querySelector('.sr-only')) === '(in French)', text(badges[0]?.querySelector('.sr-only')));
+        // Toutes les galeries du dépôt sont traduites : la mention est montrée ici pour vérifier son rendu
+        const shown = badges[0];
+        const wasHidden = shown.hidden;
+        shown.hidden = false;
+        ok('mention « FR » montrée : visible, texte « FR »', shown.offsetWidth > 0 && text(shown.querySelector('[aria-hidden]')) === 'FR', shown.offsetWidth);
+        shown.hidden = wasHidden;
+        ok('cartes : image décorative (le lien porte le titre)', [...d.querySelectorAll('.list canvas')].every(c => c.getAttribute('aria-hidden') === 'true'));
+        const first = d.querySelector('.list canvas');
+        frBtn.click(); await wait(200);
+        ok('passage en français : html lang="fr"', d.documentElement.lang === 'fr');
+        ok('passage en français : textes et titre traduits', text(d.querySelector('main h1')) === 'Galeries' && d.title === 'VisualSeed — Galeries', text(d.querySelector('main h1')));
+        ok('passage en français : mention « FR » masquée', badges.every(b => b.hidden && b.offsetWidth === 0));
+        ok('passage en français : plus de lang sur les titres', titles.every(s => !s.hasAttribute('lang')));
+        ok('passage en français : carte de Constellation en français', text(cDesc).startsWith('Systèmes d\'orbites') && !cDesc.hasAttribute('lang'), text(cDesc));
+        ok('passage en français : sélecteur à jour', frBtn.getAttribute('aria-pressed') === 'true' && enBtn.getAttribute('aria-pressed') === 'false');
+        ok('passage en français : préférence enregistrée', localStorage.getItem(LOCALE_KEY) === 'fr');
+        ok('passage en français : images non redessinées', d.querySelector('.list canvas') === first && d.querySelectorAll('.list figure').length === cards);
+    }],
+    ['en', '../../index.html?gen=constellation', async ({ d, ok, wait }) => {
+        await ready(d, wait);
+        ok('Constellation en anglais : html lang="en"', d.documentElement.lang === 'en');
+        // Galerie traduite par son auteur : ses textes s'affichent en anglais, sans lang="fr"
+        const h1 = d.querySelector('main h1 span');
+        const lead = d.querySelector('.hero p');
+        ok('Constellation traduite : titre et description en anglais, sans lang', text(h1) === 'Constellation' && !h1.hasAttribute('lang')
+            && text(lead) === constellation.i18n.en.description && !lead.hasAttribute('lang') && d.title === 'Constellation — VisualSeed', text(lead));
+        ok('Constellation : sections en anglais', [...d.querySelectorAll('section > h2')].map(text).join() === 'Showcase,Anatomy,Exploration', [...d.querySelectorAll('section > h2')].map(text).join());
+        ok('Constellation : boutons en anglais', text(d.querySelector('.hero a.btn')) === 'Edit in the Lab' && text(d.querySelector('.hero button.btn')) === 'Download the JSON');
+        const chips = [...d.querySelectorAll('.chip b')];
+        ok('Constellation : noms d\'axes traduits, sans lang', chips.map(text).join() === 'Palette,Density,Layout,Breathing,Dust' && chips.every(b => !b.hasAttribute('lang')), chips.map(text).join());
+        const layout = anatomyRow(d, 'Layout');
+        ok('Constellation : valeurs traduites dans l\'anatomie, sans lang', layout.map(text).join() === 'golden ratio,phyllotaxis,spiral' && layout.every(b => !b.hasAttribute('lang')), layout.map(text).join());
+        const breathing = [...d.querySelectorAll('h3.axis-title')].find(h => text(h.querySelector('span')) === 'Breathing');
+        ok('Constellation : description d\'axe traduite', text(breathing?.querySelector('small')).endsWith('· Shape size follows a halo, a wave or a cloud.'), text(breathing?.querySelector('small')));
+        const captions = [...d.querySelectorAll('.showcase figcaption b')];
+        ok('Constellation : légendes de la vitrine traduites, sans lang', captions.map(text).join('|') === constellation.showcase.map(s => s.i18n.en.caption).join('|') && captions.every(b => !b.hasAttribute('lang')), captions.map(text).join('|'));
+        ok('Constellation : alternative des images traduite', layout[2]?.closest('figure').querySelector('canvas').getAttribute('aria-label').includes('Layout: spiral'),
+            layout[2]?.closest('figure').querySelector('canvas').getAttribute('aria-label'));
+        const values = Object.keys(constellation.axes.palette.values);
+        const row = anatomyRow(d, 'Palette');
+        ok('Constellation : palettes traduites dans l\'anatomie', row.map(text).join() === values.map(v => en.palettes[v]).join(), row.map(text).join());
+        ok('Constellation : noms de palettes traduits sans lang', row.length > 0 && row.every(b => !b.hasAttribute('lang')));
+        const meta = [...d.querySelectorAll('h3.axis-title')].find(h => text(h.querySelector('span')) === 'Palette')?.querySelector('small');
+        ok('Constellation : nombre de valeurs en anglais', text(meta).startsWith(`${values.length} values`), text(meta));
+        const canvases = [...d.querySelectorAll('.showcase canvas, .anat canvas, .explore canvas')];
+        ok('images : role="img" et alternative', canvases.length > 30 && canvases.every(c => c.getAttribute('role') === 'img' && c.getAttribute('aria-label')?.startsWith('Constellation — seed ')), canvases.length);
+        const alt = row[0]?.closest('figure').querySelector('canvas').getAttribute('aria-label') ?? '';
+        ok('images : alternative avec la palette traduite', alt.includes(`Palette: ${en.palettes[values[0]]}`), alt);
+        // Valeurs d'axes sous les images de l'exploration : noms lisibles, traduits, sans identifiants
+        const lines = [...d.querySelectorAll('.explore figcaption .axes-line')];
+        const line = text(lines[0]);
+        ok('exploration : valeurs d\'axes lisibles en anglais, sans identifiants', lines.length === 32
+            && /^Palette: .+ · Density: .+ · Layout: .+ · Breathing: .+ · Dust: .+$/.test(line) && !lines.some(l => text(l).includes('=')), line);
+        ok('exploration : noms traduits sans lang', lines.every(l => [...l.querySelectorAll('span')].every(s => !s.hasAttribute('lang'))));
+        const tip = d.querySelector('.explore figure').title;
+        ok('exploration : info-bulle lisible en anglais', tip.startsWith('seed constellation-0 — Palette: ') && !tip.includes('='), tip);
+        row[0].closest('figure').click(); await wait(300);
+        const zoom = d.getElementById('zoom');
+        ok('agrandissement : fenêtre nommée, image décrite avec son format', zoom.open && zoom.getAttribute('aria-label') === 'Enlarged image' && d.getElementById('zoom-canvas').getAttribute('aria-label') === `${alt} — 1200 × 750 pixels`, d.getElementById('zoom-canvas').getAttribute('aria-label'));
+        const info = text(d.getElementById('zoom-info'));
+        ok('agrandissement : valeurs d\'axes lisibles en anglais', info.includes(` · Palette: ${en.palettes[values[0]]} · `) && info.includes('Layout: ') && !info.includes('=') && info.endsWith('1200 × 750 px'), info);
+        ok('agrandissement : textes en anglais', text(d.getElementById('zoom-info')).startsWith('seed ') && text(d.getElementById('zoom-close')) === 'Close'
+            && text(d.getElementById('zoom-download')) === 'Download PNG' && d.getElementById('zoom-seed').labels[0].textContent === 'Seed'
+            && d.getElementById('zoom-format').options[1].textContent === 'Social share — 1200 × 630', text(d.getElementById('zoom-download')));
+        zoom.close();
+        d.querySelector('.locale-switch button[data-locale="fr"]').click(); await wait(300);
+        ok('Constellation en français : sections et noms de palettes', [...d.querySelectorAll('section > h2')].map(text).join() === 'Vitrine,Anatomie,Exploration' && row.map(text).join() === values.map(v => fr.palettes[v]).join(), row.map(text).join());
+        ok('Constellation en français : titre sans lang', !h1.hasAttribute('lang') && d.documentElement.lang === 'fr');
+        ok('Constellation en français : textes d\'origine, sans lang', text(lead) === constellation.description && chips.map(text).join() === 'Palette,Densité,Disposition,Respiration,Poussière'
+            && layout.map(text).join() === 'nombre-d-or,phyllotaxie,spirale' && captions.map(text).join('|') === constellation.showcase.map(s => s.caption).join('|')
+            && [lead, ...chips, ...layout, ...captions].every(n => !n.hasAttribute('lang')), `${text(lead)} / ${layout.map(text).join()}`);
+        const frLine = text(d.querySelector('.explore figcaption .axes-line'));
+        ok('exploration en français : valeurs d\'axes lisibles, noms d\'origine', /^Palette : .+ · Densité : .+ · Disposition : .+ · Respiration : .+ · Poussière : .+$/.test(frLine), frLine);
+    }],
+    ['en', '../../index.html?draft=1', async ({ d, ok, wait }) => {
+        await ready(d, wait);
+        // Galerie non traduite (Herbier sans ses traductions, en brouillon) : ses textes restent
+        // en français, marqués lang="fr"
+        ok('Herbier non traduit : titre, description et noms d\'axes en lang="fr"', d.querySelector('main h1 span').lang === 'fr' && text(d.querySelector('main h1 span')) === 'Herbier'
+            && d.querySelector('.hero p').lang === 'fr' && text(d.querySelector('.hero p')) === herbier.description && [...d.querySelectorAll('.chip b')].every(b => b.lang === 'fr'));
+        ok('Herbier non traduit : légendes de la vitrine en lang="fr"', [...d.querySelectorAll('.showcase figcaption b')].every(b => b.lang === 'fr' && text(b) !== ''));
+        const vent = anatomyRow(d, herbier.axes.vent.label);
+        ok('Herbier : valeurs de « Vent » inchangées', vent.map(text).join() === 'calme,brise,tempete', vent.map(text).join());
+        ok('Herbier : valeurs de « Vent » en lang="fr"', vent.length === 3 && vent.every(b => b.lang === 'fr'));
+        const values = Object.keys(herbier.axes.palette.values);
+        ok('Herbier : son axe Palette est traduit', anatomyRow(d, herbier.axes.palette.label).map(text).join() === values.map(v => en.palettes[v]).join());
+        // Valeurs d'axes de l'exploration : noms de l'auteur en lang="fr", palette traduite sans lang
+        const spans = [...d.querySelectorAll('.explore figcaption .axes-line')[0].querySelectorAll('span')];
+        const paletteAt = Object.keys(herbier.axes).indexOf('palette') * 2 + 1;
+        ok('Herbier : valeurs d\'axes de l\'exploration en lang="fr", sauf la palette', spans.length === Object.keys(herbier.axes).length * 2
+            && spans.every((s, i) => (i === paletteAt ? !s.hasAttribute('lang') : s.lang === 'fr')), spans.map(s => `${text(s)}[${s.lang}]`).join());
+    }, draftHerbier],
+    ['en', '../../index.html?draft=1', async ({ d, ok, wait }) => {
+        await ready(d, wait);
+        const message = text(d.querySelector('.message'));
+        ok('brouillon sans lang : message du validateur en anglais', message.startsWith('1 issue to fix before publishing: missing lang'), message);
+    }, () => localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        id: 'sans-langue', title: 'Sans langue', engineVersion: 2,
+        layers: [{ id: 'fond', density: 4, shapes: { circles: { usage: 1 } } }], axes: {}, showcase: []
+    }))],
+    ['en', '../../tools/planche.html?draft=1&n=2&per=1', async ({ d, ok, wait }) => {
+        await ready(d, wait);
+        ok('planche en anglais : html lang et titre', d.documentElement.lang === 'en' && d.title === 'Control sheet', d.title);
+        ok('planche : étiquettes reliées à leur champ', ['gen', 'seed', 'per', 'count'].every(id => d.querySelector(`label[for="${id}"]`) && d.getElementById(id)) && text(d.querySelector('label[for="gen"]')) === 'Generator');
+        ok('planche : textes en anglais', text(d.querySelector('main h2')) === 'Showcase' && text(d.querySelector('.issues')) === 'Valid generator.', text(d.querySelector('.issues')));
+        ok('planche : titre du générateur non traduit en lang="fr"', d.querySelector('h1 span')?.lang === 'fr' && text(d.querySelector('h1')) === 'Herbier', text(d.querySelector('h1')));
+    }, draftHerbier],
+    ['en', '../../tools/planche.html?gen=skyline&n=2&per=1', async ({ d, ok, wait }) => {
+        await ready(d, wait);
+        ok('planche : titre du générateur traduit, sans lang', !d.querySelector('h1 [lang]') && text(d.querySelector('h1')) === 'Skyline', text(d.querySelector('h1')));
+        const caption = d.querySelector('#explore figcaption')?.textContent ?? '';
+        ok('planche : valeurs d\'axes en identifiants du JSON (outil d\'auteur)', /^palette=\S+ · /.test(caption) && !d.querySelector('#explore .axes-line'), caption);
+    }],
+    ['en', '../../tools/palettes.html', async ({ d, ok, wait }) => {
+        await ready(d, wait);
+        const names = [...d.querySelectorAll('figcaption b')].map(text);
+        ok('nuancier en anglais : 42 noms traduits', names.length === 42 && names.includes('Night') && names.includes('Northern lights'), names.slice(0, 4).join());
+        ok('nuancier : identifiant à côté du nom', text(d.querySelector('figcaption code')) === Object.keys(en.palettes)[0]);
+        ok('nuancier : html lang et titre', d.documentElement.lang === 'en' && d.title === 'Palette swatches');
+        const swatch = d.querySelector('.swatches span');
+        ok('nuancier : pastilles nommées', swatch?.getAttribute('role') === 'img' && /^Background #[0-9a-f]{6}$/.test(swatch.getAttribute('aria-label')), swatch?.getAttribute('aria-label'));
+        ok('nuancier : images décoratives', [...d.querySelectorAll('canvas')].every(c => c.getAttribute('aria-hidden') === 'true'));
+    }],
+    ['en', `../../tools/couvertures.html?only=${pending ? `${pending.id},` : ''}constellation`, async ({ d, ok, wait }) => {
+        await ready(d, wait);
+        ok('planche des vitrines en anglais', d.documentElement.lang === 'en' && text(d.querySelector('h1')) === 'Showcase sheet');
+        // Une galerie pas encore traduite (tant qu'il en reste), puis Constellation (traduite)
+        ok('planche des vitrines : titre non traduit en lang="fr", titre traduit sans lang', [...d.querySelectorAll('.meta b')].map(b => b.lang).join() === (pending ? 'fr,' : ''),
+            pending?.id ?? 'toutes les galeries sont traduites');
+        const rows = [...d.querySelectorAll('.row')];
+        ok('planche des vitrines : légendes traduites de Constellation', [...rows.at(-1).querySelectorAll('figcaption b')].map(text).join('|') === constellation.showcase.map(s => s.i18n.en.caption).join('|')
+            && (!pending || [...rows[0].querySelectorAll('figcaption b')].every(b => b.lang === 'fr')));
+    }],
+    ['en', '../../index.html', async ({ d, ok, wait }) => {
+        await ready(d, wait);
+        const { scrollWidth, clientWidth } = d.documentElement;
+        ok('mobile 390 px : liste en anglais sans défilement horizontal', scrollWidth <= clientWidth, `${scrollWidth} pour ${clientWidth}`);
+    }, null, { width: 390, height: 800 }],
+    ['en', '../../lab.html', async ({ d, ok, wait }) => {
+        await wait(1500);
+        const { scrollWidth, clientWidth } = d.documentElement;
+        ok('Labo à 390 px : en anglais, sans message de petit écran ni défilement horizontal', text(d.querySelector('header nav a')) === 'Galleries'
+            && !d.getElementById('small-screen-note') && scrollWidth <= clientWidth, `${scrollWidth} pour ${clientWidth}`);
+    }, null, { width: 390, height: 800 }],
+    ['en', '../../lab.html', async ({ w, d, ok, wait }) => {
+        await wait(1500);
+        const $ = id => d.getElementById(id);
+        const panel = $('gen-body');
+        const q = sel => panel.querySelector(sel);
+        const draft = () => JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null');
+        const option = (id, value) => text($(id).querySelector(`option[value="${value}"]`));
+        const valueButton = (axis, value) => q(`[data-action="edit-value"][data-axis="${axis}"][data-value="${value}"]`);
+        const recipe = async key => { q('[data-field="recipe"]').value = key; q('[data-action="add-recipe"]').click(); await wait(400); };
+
+        ok('Labo en anglais : html lang="en" et titre', d.documentElement.lang === 'en' && d.title === 'VisualSeed — Lab', d.title);
+        ok('Labo en anglais : en-tête', text(d.querySelector('header h1')).endsWith('VisualSeed · Lab') && text(d.querySelector('header nav a')) === 'Galleries'
+            && d.querySelector('header nav').getAttribute('aria-label') === 'Main navigation', text(d.querySelector('header h1')));
+        ok('Labo en anglais : sélecteur, EN actif', d.querySelector('header .locale-switch button[data-locale="en"]')?.getAttribute('aria-pressed') === 'true');
+        ok('Labo en anglais : textes', text(d.querySelector('label[for="p-bg"]')) === 'Background color' && text($('h-layers')) === 'Layers' && text($('h-generator')) === 'Generator'
+            && text(d.querySelector('label[for="sh-lines"]')) === 'Lines' && text(d.querySelector('label[for="sh-lines-sizeSmall"]')) === 'Small' && $('p-hue').placeholder === 'Auto'
+            && text(q('[data-action="start"]')) === 'Start from the current image', text(d.querySelector('label[for="p-bg"]')));
+        ok('Labo en anglais : noms des dispositions', option('p-layout', 'orthogonal-grid') === 'Orthogonal grid' && option('p-layout', 'curve-track') === 'Curved path', option('p-layout', 'orthogonal-grid'));
+        ok('Labo en anglais : noms des palettes', option('p-palette', 'nuit') === 'Night' && option('p-palette', 'aurore-boreale') === 'Northern lights' && option('p-palette', 'none') === 'None');
+        ok('Labo en anglais : modes, ancres, textures', option('p-layer-blend', 'multiply') === 'Multiply' && option('p-origin', 'thirds') === 'Thirds (random)'
+            && option('p-origin', 'center') === 'Center' && option('p-rotmode', 'straight') === '90° only' && option('p-textype', 'paper') === 'Paper');
+        ok('Labo en anglais : calque de base créé en anglais', text(d.querySelector('.layer-item strong')) === 'background' && text(d.querySelector('.layer-item small')) === 'Background allowed');
+        ok('Labo en anglais : section « Traits et contours »', text($('h-strokes')) === 'Strokes and outlines'
+            && [...d.querySelectorAll('#sec-strokes h4')].map(text).join('|') === 'Strokes|Outline|Shadow|Layer fill'
+            && text(d.querySelector('label[for="p-line-width"]')) === 'Width' && $('p-line-width-range').getAttribute('aria-label') === 'Width (slider)'
+            && option('p-line-cap', '') === 'Flat (default)' && option('p-outline-color', '') === 'Shape color (default)' && option('p-shadow-color', 'fill') === 'Shape color (glow)'
+            && option('p-layer-fill', '') === 'None (default)' && text($('p-shadow-offset-help')) === '0 = glow around the shape.'
+            && text(d.querySelector('label[for="p-outline-shadow"]')) === 'Outline without shadow (filled shapes)'
+            && text(d.querySelector('label[for="p-grid-jitter"]')) === 'Floating grid (0 to 1)' && text(d.querySelector('label[for="sh-lines-jitter"]')) === 'Variation (0 to 1)'
+            && $('p-line-width-variable').textContent === 'Variable value, kept as long as you leave this field unchanged.', text($('h-strokes')));
+        // Erreur de saisie en anglais (pointillés illisibles en quittant le champ)
+        $('p-line-dash').value = '[8,'; $('p-line-dash').dispatchEvent(new w.Event('change', { bubbles: true })); await wait(200);
+        ok('Labo en anglais : pointillés illisibles', text($('p-line-dash-error')) === 'Unreadable dashes: enter positive numbers in brackets, for example [8, 4].', text($('p-line-dash-error')));
+        $('p-line-dash').value = ''; $('p-line-dash').dispatchEvent(new w.Event('input', { bubbles: true })); await wait(200);
+
+        q('[data-action="start"]').click(); await wait(400);
+        ok('générateur créé en anglais : lang, titre, id', draft()?.lang === 'en' && draft().title === 'My generator' && draft().id === 'my-generator', JSON.stringify({ lang: draft()?.lang, title: draft()?.title, id: draft()?.id }));
+        await recipe('disposition');
+        const layout = draft().axes.layout;
+        ok('recette Disposition : axe et valeurs en anglais', layout?.label === 'Layout' && Object.keys(layout.values).join() === 'grid,loose,random,swarm,spiral,phyllotaxis', JSON.stringify(layout?.values));
+        await recipe('presence-calque'); // calque visé : le dernier, ici la base → refusé
+        ok('erreur sous le champ, en anglais', text($('gen-recipe-error')) === 'This recipe applies to an overlay layer: choose a layer other than the base.', text($('gen-recipe-error')));
+        // Fenêtre « Fermer le générateur » en anglais ; Échap la ferme sans rien fermer
+        q('[data-action="close"]').click(); await wait(200);
+        const dlg = $('lab-dialog');
+        ok('fenêtre en anglais : titre et boutons', dlg.open && text($('lab-dialog-title')) === 'Close the generator “My generator”?'
+            && [...dlg.querySelectorAll('button')].map(text).join('|') === 'Keep editing|Close the generator', `${text($('lab-dialog-title'))} / ${[...dlg.querySelectorAll('button')].map(text).join('|')}`);
+        dlg.dispatchEvent(new w.Event('cancel', { cancelable: true })); await wait(200);
+        ok('Échap : le générateur reste ouvert', !dlg.open && !!draft() && !!q('[data-action="close"]'));
+        await recipe('palette-claires');
+        const light = Object.entries(draft().axes).find(([, a]) => a.label === 'Palette');
+        ok('recette Palette : noms de palettes traduits dans le panneau', !!light && text(valueButton(light[0], 'aube')) === 'Dawn', light && text(valueButton(light[0], 'aube')));
+        ok('panneau en anglais : bandeau, statut, boutons', /Base \(all images\)/.test(text($('gen-mode-badge'))) && /Valid generator\./.test(text($('gen-status')))
+            && text(q('[data-action="edit-base"]')) === 'Edit the base' && q('button.gen-x').getAttribute('aria-label').startsWith('Delete the axis'), text($('gen-status')));
+        ok('aperçu de l\'axe en anglais', text($('tab-axis')) === 'Axis preview' && text(d.querySelector('#axis-preview label')) === 'Axis' && /values · click to edit/.test(text(d.querySelector('.axis-preview-hint'))));
+        ok('trois zones en anglais : colonnes, poignées, onglets', $('panel-left').getAttribute('aria-label') === 'Layers and generator' && $('panel-right').getAttribute('aria-label') === 'Active layer settings'
+            && $('split-left').getAttribute('aria-valuetext').endsWith(' pixels') && text($('tab-json')) === 'JSON' && text($('bottom-toggle')) === 'Hide'
+            && text(d.querySelector('#regenerate')).endsWith('New seed') && /in use$/.test(text($('shapes-count'))), text($('shapes-count')));
+        $('export-image').click(); await wait(300);
+        ok('export en anglais : bouton, fenêtre, formats, bouton de téléchargement', text($('export-image')).endsWith('Export') && text($('export-title')) === 'Export the image'
+            && $('export-format').options[0].textContent === `Lab size — ${$('p-canvas-width').value} × ${$('p-canvas-height').value}` && $('export-format').options[2].textContent === 'Social share — 1200 × 630'
+            && /^Download (PNG|SVG)$/.test(text($('export-download'))) && text($('export-help')).startsWith('The image shown, with the seed'), text($('export-help')));
+        $('export-close').click(); await wait(100);
+        ok('générateur en anglais : traductions vers le français', text(q('[data-action="translations"] [aria-hidden]')).startsWith('Translations FR · 0/'), text(q('[data-action="translations"]')));
+        // Annuler / Rétablir : noms, info-bulles et annonces en anglais
+        const undo = $('history-undo'), redo = $('history-redo');
+        ok('Annuler / Rétablir en anglais : noms et info-bulles', undo.getAttribute('aria-label') === 'Undo the last edit' && redo.getAttribute('aria-label') === 'Redo the undone edit'
+            && undo.title === 'Undo the last edit (Ctrl+Z)' && redo.title === 'Redo the undone edit (Ctrl+Y)', undo.title);
+        const shortcut = key => d.body.dispatchEvent(new w.KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true, cancelable: true }));
+        const axesBefore = JSON.stringify(draft().axes);
+        shortcut('z'); await wait(400);
+        ok('Ctrl+Z en anglais : « Edit undone », dernier axe retiré', text($('history-status')) === 'Edit undone' && Object.keys(draft().axes).length === Object.keys(JSON.parse(axesBefore)).length - 1, text($('history-status')));
+        shortcut('y'); await wait(400);
+        ok('Ctrl+Y en anglais : « Edit redone », axe revenu', text($('history-status')) === 'Edit redone' && JSON.stringify(draft().axes) === axesBefore, text($('history-status')));
+
+        // Une valeur ouverte et une saisie en cours, puis passage en français
+        valueButton('layout', 'spiral').click(); await wait(500);
+        ok('valeur « spiral » ouverte', $('p-layout').value === 'spiral-layout' && /Layout = spiral/.test(text($('gen-status'))));
+        q('[data-field="new-axis-label"]').value = 'Mood';
+        const before = localStorage.getItem(DRAFT_KEY);
+        d.querySelector('.locale-switch button[data-locale="fr"]').click(); await wait(500);
+        ok('passage en français : html lang et titre', d.documentElement.lang === 'fr' && d.title === 'VisualSeed — Labo', d.title);
+        ok('passage en français : textes et paramètres du Labo', text(d.querySelector('label[for="p-bg"]')) === 'Couleur de fond' && option('p-layout', 'orthogonal-grid') === 'Grille orthogonale'
+            && option('p-palette', 'nuit') === 'Nuit' && option('p-origin', 'thirds') === 'Tiers (au hasard)' && text(d.querySelector('.layer-item small')) === 'Fond autorisé');
+        ok('passage en français : panneau redessiné', text(q('[data-action="edit-base"]')) === 'Éditer la base' && /cette valeur seulement/.test(text($('gen-mode-badge')))
+            && /Layout = spiral/.test(text($('gen-status'))), text($('gen-status')));
+        ok('passage en français : brouillon intact, toujours en anglais', localStorage.getItem(DRAFT_KEY) === before && draft().lang === 'en');
+        ok('passage en français : la valeur reste ouverte', $('p-layout').value === 'spiral-layout' && valueButton('layout', 'spiral').closest('.gen-value').classList.contains('editing'));
+        ok('passage en français : saisie en cours conservée', q('[data-field="new-axis-label"]').value === 'Mood');
+        ok('passage en français : textes du générateur marqués lang="en"', q('[data-field="title"]').lang === 'en' && q('[data-field="axis-label"]').lang === 'en'
+            && valueButton('layout', 'spiral').querySelector('span')?.lang === 'en' && d.querySelector('#axis-preview option').lang === 'en');
+        ok('passage en français : noms de palettes en français', text(valueButton(light[0], 'aube')) === 'Aube');
+        ok('passage en français : préférence enregistrée', localStorage.getItem(LOCALE_KEY) === 'fr');
+        ok('passage en français : boutons Annuler / Rétablir renommés', $('history-undo').getAttribute('aria-label') === 'Annuler la dernière retouche'
+            && $('history-redo').title === 'Rétablir la retouche annulée (Ctrl+Y)', $('history-undo').getAttribute('aria-label'));
+    }, () => localStorage.removeItem(DRAFT_KEY)],
+    ['en', '../../lab.html?generator=constellation', async ({ d, ok, wait }) => {
+        await wait(2000);
+        const $ = id => d.getElementById(id);
+        const q = sel => $('gen-body').querySelector(sel);
+        const badge = $('gen-mode-badge');
+        // Générateur publié et traduit, ouvert dans le Labo : ce qui est affiché est traduit,
+        // les champs du panneau gardent les originaux
+        ok('Labo, Constellation traduite : bandeau en anglais, sans lang', text(badge) === 'Constellation · Base (all images)' && !badge.querySelector('[lang]'), text(badge));
+        const button = q('[data-action="translations"]');
+        ok('bouton « Translations EN · 22/22 », nom explicite', text(button?.querySelector('[aria-hidden]')) === 'Translations EN · 22/22'
+            && text(button.querySelector('.sr-only')) === 'Translations into English: 22 of 22 texts translated', text(button));
+        const densite = q('[data-field="axis-label"][data-axis="densite"]');
+        ok('champs du panneau : textes d\'origine en lang="fr"', q('[data-field="title"]').lang === 'fr' && densite.value === 'Densité' && densite.lang === 'fr');
+        q('[data-action="edit-value"][data-axis="disposition"][data-value="spirale"]').click(); await wait(600);
+        ok('valeur ouverte : bandeau et statut traduits', /Layout = spiral \(this value only\)/.test(text(badge)) && /Layout = spiral/.test(text($('gen-status')))
+            && !badge.querySelector('[lang]'), `${text(badge)} / ${text($('gen-status'))}`);
+        const preview = $('axis-preview');
+        const caps = [...preview.querySelectorAll('figcaption')].map(text);
+        ok('aperçu de l\'axe traduit, sans lang', text(preview.querySelector('option:checked')) === 'Layout' && caps.join() === 'base,golden ratio,phyllotaxis,spiral'
+            && !preview.querySelector('figcaption[lang], option[lang]'), caps.join());
+        ok('bouton de la valeur (panneau) : nom d\'origine en lang="fr"', q('[data-action="edit-value"][data-value="spirale"] span')?.lang === 'fr');
+        d.querySelector('.locale-switch button[data-locale="fr"]').click(); await wait(600);
+        ok('passage en français : bandeau dans la langue d\'origine', /Disposition = spirale \(cette valeur seulement\)/.test(text(badge)), text(badge));
+        ok('passage en français : « Traductions EN · 22/22 »', text($('gen-body').querySelector('[data-action="translations"] [aria-hidden]')) === 'Traductions EN · 22/22');
+    }, () => localStorage.removeItem(DRAFT_KEY)],
+];
+
+const results = [];
+for (const [locale, src, scenario, setup, frameSize] of pages) {
+    localStorage.setItem(LOCALE_KEY, locale);
+    setup?.();
+    await new Promise(resolve => {
+        runInFrame(src, scenario, frameSize);
+        const watch = setInterval(() => {
+            const out = document.getElementById('out').textContent;
+            if (out !== 'en cours') {
+                clearInterval(watch);
+                results.push(out);
+                document.getElementById('out').textContent = 'en cours';
+                document.querySelector('iframe').remove();
+                resolve();
+            }
+        }, 100);
+    });
+}
+document.getElementById('out').textContent = results.join('\n');
+</script>
+</body>

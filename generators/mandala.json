@@ -1,0 +1,419 @@
+{
+  "id": "mandala",
+  "title": "Mandala",
+  "description": "Anneaux, pétales et étoile organisés autour d'un même centre, selon une symétrie d'ordre 6, 8 ou 12.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Mandala",
+      "description": "Rings, petals and a star arranged around a single center, with 6-, 8- or 12-fold symmetry."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "lavande": {
+        "blend": "multiply",
+        "bg": "#f3effa"
+      },
+      "sakura": {
+        "blend": "multiply",
+        "bg": "#fff5f7"
+      },
+      "peche": {
+        "blend": "multiply",
+        "bg": "#fff0e5"
+      },
+      "emeraude": {
+        "blend": "screen",
+        "bg": "#04150f"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "papier-japon": {
+        "blend": "multiply",
+        "bg": "#f4efe6"
+      },
+      "volcan": {
+        "blend": "screen",
+        "bg": "#160b0b"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "lavande": 10,
+        "sakura": 10,
+        "peche": 10,
+        "emeraude": 10,
+        "abysse": 10,
+        "synthwave": 10,
+        "papier-japon": 10,
+        "volcan": 10
+      }
+    },
+    "centre": {
+      "label": "Centre",
+      "values": {
+        "centre": 70,
+        "or-gauche": 30
+      },
+      "i18n": {
+        "en": {
+          "label": "Center",
+          "values": {
+            "centre": "center",
+            "or-gauche": "golden ratio (left)"
+          }
+        }
+      }
+    },
+    "symetrie": {
+      "label": "Symétrie",
+      "i18n": {
+        "en": {
+          "label": "Symmetry"
+        }
+      },
+      "values": {
+        "6": 10,
+        "8": 10,
+        "12": 10
+      }
+    },
+    "densite": {
+      "label": "Anneaux",
+      "i18n": {
+        "en": {
+          "label": "Rings"
+        }
+      },
+      "range": {
+        "min": 6,
+        "max": 16,
+        "step": 2
+      },
+      "samples": 4
+    },
+    "petales": {
+      "label": "Pétales",
+      "values": {
+        "sans": 20,
+        "fins": 40,
+        "pleins": 40
+      },
+      "i18n": {
+        "en": {
+          "label": "Petals",
+          "values": {
+            "sans": "none",
+            "fins": "thin",
+            "pleins": "solid"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "anneaux",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "centre",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "or-gauche": {
+              "x": 0.382,
+              "y": 0.382
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 40,
+          "foregroundUsage": 45
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1,
+        "medium": 2.2,
+        "large": 3.4
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "density": {
+        "$axis": "densite"
+      }
+    },
+    {
+      "id": "petales",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "petales",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "density": {
+        "$axis": "petales",
+        "map": {
+          "fins": 6
+        },
+        "default": 12
+      },
+      "layoutModes": {
+        "phyllotaxy": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "centre",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "or-gauche": {
+              "x": 0.382,
+              "y": 0.382
+            }
+          }
+        },
+        "scale": 0.8
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "symetrie",
+        "map": {
+          "6": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "8": [
+            0,
+            45,
+            90,
+            135,
+            180,
+            225,
+            270,
+            315
+          ],
+          "12": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330
+          ]
+        }
+      },
+      "shapes": {
+        "polygons": {
+          "usage": 1,
+          "sizeSmall": 30,
+          "sizeMedium": 70,
+          "sizeLarge": 0,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "lineWidth": 1.5,
+      "styles": {
+        "$axis": "petales",
+        "map": {
+          "fins": {
+            "fill": false,
+            "outline": true,
+            "shadow": false,
+            "opacity": false
+          }
+        },
+        "default": {
+          "fill": true,
+          "outline": false,
+          "shadow": false,
+          "opacity": true
+        }
+      }
+    },
+    {
+      "id": "etoile",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "centre",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "or-gauche": {
+              "x": 0.382,
+              "y": 0.382
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": "fixed",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 50,
+          "sizeLarge": 50,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 3.5,
+        "large": 5
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "density": 3,
+      "rotationAngles": {
+        "$axis": "symetrie",
+        "map": {
+          "6": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "8": [
+            0,
+            45,
+            90,
+            135,
+            180,
+            225,
+            270,
+            315
+          ],
+          "12": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330
+          ]
+        }
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "mandala-1",
+      "axes": {
+        "palette": "lavande",
+        "symetrie": 8,
+        "petales": "pleins",
+        "centre": "centre"
+      },
+      "caption": "Ordre 8, pétales pleins.",
+      "i18n": {
+        "en": {
+          "caption": "Order 8, solid petals."
+        }
+      }
+    },
+    {
+      "seed": "mandala-2",
+      "axes": {
+        "palette": "emeraude",
+        "symetrie": 12,
+        "petales": "fins",
+        "centre": "centre"
+      },
+      "caption": "Ordre 12, pétales au trait.",
+      "i18n": {
+        "en": {
+          "caption": "Order 12, outlined petals."
+        }
+      }
+    },
+    {
+      "seed": "mandala-3",
+      "axes": {
+        "palette": "papier-japon",
+        "symetrie": 6,
+        "centre": "or-gauche",
+        "petales": "pleins"
+      },
+      "caption": "Ordre 6 décentré.",
+      "i18n": {
+        "en": {
+          "caption": "Order 6, off-center."
+        }
+      }
+    }
+  ]
+}

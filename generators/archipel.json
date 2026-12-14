@@ -1,0 +1,275 @@
+{
+  "id": "archipel",
+  "title": "Archipel",
+  "description": "Îles organiques posées sur une mer piquetée de houle, en groupe, en chapelet ou éparses.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Archipelago",
+      "description": "Organic islands set on a sea speckled with swell, in a cluster, a chain or scattered."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "mediterranee": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f6f1e7"
+      },
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      },
+      "sable": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f4ead5"
+      },
+      "menthe": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e8f6ef"
+      },
+      "terracotta": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e9d8c4"
+      },
+      "pastel": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fdf6f0"
+      },
+      "ocean": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#04161f"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "mediterranee": 10,
+        "glacier": 10,
+        "sable": 10,
+        "menthe": 10,
+        "terracotta": 10,
+        "pastel": 10,
+        "ocean": 10
+      }
+    },
+    "archipel": {
+      "label": "Archipel",
+      "values": {
+        "groupe": 10,
+        "chapelet": 10,
+        "epars": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Archipelago",
+          "values": {
+            "groupe": "cluster",
+            "chapelet": "chain",
+            "epars": "scattered"
+          }
+        }
+      }
+    },
+    "iles": {
+      "label": "Îles",
+      "values": {
+        "quelques": 10,
+        "nombreuses": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Islands",
+          "values": {
+            "quelques": "a few",
+            "nombreuses": "many"
+          }
+        }
+      }
+    },
+    "relief": {
+      "label": "Relief",
+      "values": {
+        "plat": 10,
+        "organique": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Relief",
+          "values": {
+            "plat": "flat",
+            "organique": "organic"
+          }
+        }
+      }
+    },
+    "houle": {
+      "label": "Houle",
+      "values": {
+        "calme": 10,
+        "agitee": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Swell",
+          "values": {
+            "calme": "calm",
+            "agitee": "rough"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "mer",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "houle",
+        "map": {
+          "calme": 2
+        },
+        "default": 8
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0
+      ],
+      "shapes": {
+        "rhythmicDots": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 0.6
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "iles",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "iles",
+        "map": {
+          "quelques": 1
+        },
+        "default": 3
+      },
+      "layoutModes": {
+        "$axis": "archipel",
+        "map": {
+          "groupe": {
+            "swarm-small": 100
+          },
+          "chapelet": {
+            "curve-track": 100
+          },
+          "epars": {
+            "random": 100
+          }
+        }
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 20,
+          "sizeMedium": 50,
+          "sizeLarge": 30,
+          "accentUsage": 50,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.4,
+        "large": 2.2
+      },
+      "texture": {
+        "$axis": "relief",
+        "map": {
+          "organique": {
+            "type": "organic",
+            "variant": 1,
+            "opacity": 0.35,
+            "blend": "multiply"
+          }
+        },
+        "default": null
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "archipel-1",
+      "axes": {
+        "palette": "mediterranee"
+      },
+      "caption": "Palette Méditerranée.",
+      "i18n": {
+        "en": {
+          "caption": "Mediterranean palette."
+        }
+      }
+    },
+    {
+      "seed": "archipel-2",
+      "axes": {
+        "palette": "menthe"
+      },
+      "caption": "Palette Menthe.",
+      "i18n": {
+        "en": {
+          "caption": "Mint palette."
+        }
+      }
+    },
+    {
+      "seed": "archipel-3",
+      "axes": {
+        "palette": "ocean"
+      },
+      "caption": "Palette Océan.",
+      "i18n": {
+        "en": {
+          "caption": "Ocean palette."
+        }
+      }
+    }
+  ]
+}

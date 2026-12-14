@@ -1,0 +1,290 @@
+{
+  "id": "ceramique",
+  "title": "Céramique",
+  "description": "Décors de faïence : pois, cercles ou motifs mêlés sur un émail mat, marbré ou craquelé.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Ceramics",
+      "description": "Faience decoration: dots, circles or mixed patterns on a matte, marbled or crackled glaze."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "terracotta": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e9d8c4"
+      },
+      "sable": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f4ead5"
+      },
+      "kraft": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#c9a97c"
+      },
+      "mediterranee": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f6f1e7"
+      },
+      "menthe": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e8f6ef"
+      },
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      },
+      "encre": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3f0e8"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "terracotta": 10,
+        "sable": 10,
+        "kraft": 10,
+        "mediterranee": 10,
+        "menthe": 10,
+        "glacier": 10,
+        "encre": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 4,
+        "max": 14,
+        "step": 2
+      },
+      "samples": 5
+    },
+    "decor": {
+      "label": "Décor",
+      "values": {
+        "pois": 10,
+        "cercles": 10,
+        "mixte": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Decoration",
+          "values": {
+            "pois": "dots",
+            "cercles": "circles",
+            "mixte": "mixed"
+          }
+        }
+      }
+    },
+    "emaillage": {
+      "label": "Émaillage",
+      "values": {
+        "mat": 10,
+        "marbre": 10,
+        "craquele": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Glaze",
+          "values": {
+            "mat": "matte",
+            "marbre": "marbled",
+            "craquele": "crackled"
+          }
+        }
+      }
+    },
+    "taille": {
+      "label": "Taille",
+      "values": {
+        "fins": 10,
+        "genereux": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Size",
+          "values": {
+            "fins": "fine",
+            "genereux": "generous"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "decor",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": 7,
+      "gridRows": 4,
+      "shapes": {
+        "$axis": "decor",
+        "map": {
+          "pois": {
+            "discs": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "jitter": 0.3,
+              "accentUsage": 45,
+              "foregroundUsage": 40
+            }
+          },
+          "cercles": {
+            "circles": {
+              "usage": 1,
+              "sizeSmall": 30,
+              "sizeMedium": 50,
+              "sizeLarge": 20,
+              "jitter": 0.3,
+              "accentUsage": 45,
+              "foregroundUsage": 40
+            }
+          }
+        },
+        "default": {
+          "discs": {
+            "usage": 2,
+            "sizeSmall": 30,
+            "sizeMedium": 50,
+            "sizeLarge": 20,
+            "jitter": 0.3,
+            "accentUsage": 45,
+            "foregroundUsage": 40
+          },
+          "circles": {
+            "usage": 1,
+            "sizeSmall": 0,
+            "sizeMedium": 40,
+            "sizeLarge": 60,
+            "accentUsage": 45,
+            "foregroundUsage": 40
+          },
+          "rhythmicDots": {
+            "usage": 1,
+            "sizeSmall": 0,
+            "sizeMedium": 100,
+            "sizeLarge": 0,
+            "accentUsage": 60
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "taille",
+          "map": {
+            "fins": 0.8
+          },
+          "default": 1.4
+        },
+        "large": {
+          "$axis": "taille",
+          "map": {
+            "fins": 1.1
+          },
+          "default": 2
+        }
+      },
+      "lineWidth": 2.5,
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "bgTexture": {
+        "$axis": "emaillage",
+        "map": {
+          "mat": {
+            "type": "paper",
+            "variant": 0,
+            "opacity": 0.2,
+            "blend": "multiply"
+          },
+          "marbre": {
+            "type": "marble",
+            "variant": 2,
+            "opacity": 0.3,
+            "blend": "multiply"
+          },
+          "craquele": {
+            "type": "organic",
+            "variant": 3,
+            "opacity": 0.25,
+            "blend": "multiply"
+          }
+        }
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "ceramique-1",
+      "axes": {
+        "palette": "terracotta"
+      },
+      "caption": "Palette Terracotta.",
+      "i18n": {
+        "en": {
+          "caption": "Terracotta palette."
+        }
+      }
+    },
+    {
+      "seed": "ceramique-2",
+      "axes": {
+        "palette": "mediterranee"
+      },
+      "caption": "Palette Méditerranée.",
+      "i18n": {
+        "en": {
+          "caption": "Mediterranean palette."
+        }
+      }
+    },
+    {
+      "seed": "ceramique-3",
+      "axes": {
+        "palette": "encre"
+      },
+      "caption": "Palette Encre.",
+      "i18n": {
+        "en": {
+          "caption": "Ink palette."
+        }
+      }
+    }
+  ]
+}

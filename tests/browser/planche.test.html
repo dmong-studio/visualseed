@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests planche</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+import { runInFrame } from './harness.js';
+
+// Interface en français, quelle que soit la langue du navigateur de test
+localStorage.setItem('visualseed:locale', 'fr');
+
+const ids = await (await fetch('../../generators/index.json')).json();
+const results = [];
+for (const id of ids) {
+    // Une iframe par générateur, l'une après l'autre
+    await new Promise(resolve => {
+        const holder = document.createElement('div');
+        document.body.append(holder);
+        runInFrame(`../../tools/planche.html?gen=${id}&n=2&per=1`, async ({ d, ok, wait }) => {
+            for (let t = 0; t < 50 && d.body.dataset.ready !== 'true'; t++) await wait(200);
+            ok(`${id} : planche rendue`, d.body.dataset.ready === 'true');
+            ok(`${id} : générateur valide`, !d.querySelector('.issues.bad'), d.querySelector('.issues')?.textContent);
+            const canvases = [...d.querySelectorAll('canvas')];
+            ok(`${id} : vitrine + anatomie + exploration`, canvases.length >= 10, canvases.length);
+            const blank = canvases.filter(c => {
+                const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+                const colors = new Set();
+                for (let i = 0; i < px.length; i += 4) colors.add(px[i] << 16 | px[i + 1] << 8 | px[i + 2]);
+                return colors.size < 3;
+            });
+            ok(`${id} : aucune image vide`, blank.length === 0, blank.length);
+        });
+        const watch = setInterval(() => {
+            const out = document.getElementById('out').textContent;
+            if (out !== 'en cours') {
+                clearInterval(watch);
+                results.push(out);
+                document.getElementById('out').textContent = 'en cours';
+                document.querySelector('iframe').remove();
+                resolve();
+            }
+        }, 100);
+    });
+}
+document.getElementById('out').textContent = results.join('\n');
+</script>
+</body>

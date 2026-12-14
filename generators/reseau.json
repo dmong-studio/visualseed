@@ -1,0 +1,1033 @@
+{
+  "id": "reseau",
+  "title": "Réseau",
+  "description": "Des nœuds sur une grille flottante, carrée ou hexagonale, reliés à leurs voisins par des liaisons en pointillés réguliers selon quelques inclinaisons précises, et des carrefours cerclés d'où partent des liaisons plus longues.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Network",
+      "description": "Nodes on a floating grid, square or hexagonal, linked to their neighbors by evenly dotted links along a few precise angles, and circled hubs from which longer links branch out."
+    }
+  },
+  "engineVersion": 2,
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "nordique": 10,
+        "mediterranee": 10,
+        "glacier": 10,
+        "sable": 10,
+        "menthe": 10,
+        "abysse": 10,
+        "nuit": 10,
+        "ardoise": 10
+      }
+    },
+    "inclinaisons": {
+      "label": "Inclinaisons",
+      "description": "Directions que peuvent prendre les liaisons.",
+      "values": {
+        "orthogonales": 30,
+        "diagonales": 20,
+        "melees": 30,
+        "hexagonales": 20
+      },
+      "i18n": {
+        "en": {
+          "label": "Angles",
+          "description": "Directions the links can take.",
+          "values": {
+            "orthogonales": "orthogonal",
+            "diagonales": "diagonal",
+            "melees": "mixed",
+            "hexagonales": "hexagonal"
+          }
+        }
+      }
+    },
+    "maille": {
+      "label": "Maille",
+      "values": {
+        "lache": 30,
+        "moyenne": 45,
+        "dense": 25
+      },
+      "i18n": {
+        "en": {
+          "label": "Mesh",
+          "values": {
+            "lache": "loose",
+            "moyenne": "medium",
+            "dense": "dense"
+          }
+        }
+      }
+    },
+    "liaisons": {
+      "label": "Liaisons",
+      "values": {
+        "denses": 50,
+        "clairsemees": 50
+      },
+      "i18n": {
+        "en": {
+          "label": "Links",
+          "values": {
+            "denses": "dense",
+            "clairsemees": "sparse"
+          }
+        }
+      }
+    },
+    "carrefours": {
+      "label": "Carrefours",
+      "values": {
+        "aucun": 20,
+        "quelques": 50,
+        "nombreux": 30
+      },
+      "i18n": {
+        "en": {
+          "label": "Hubs",
+          "values": {
+            "aucun": "none",
+            "quelques": "a few",
+            "nombreux": "many"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "fond",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0,
+      "shapes": {
+        "discs": {
+          "usage": 1
+        }
+      }
+    },
+    {
+      "id": "liaisons-1",
+      "seedFrom": "noeuds",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "$axis": "inclinaisons",
+        "map": {
+          "hexagonales": {
+            "hex-grid": 100
+          }
+        },
+        "default": {
+          "orthogonal-grid": 100
+        }
+      },
+      "gridCols": {
+        "$axis": "maille",
+        "map": {
+          "lache": 8,
+          "moyenne": 10,
+          "dense": 13
+        }
+      },
+      "gridRows": {
+        "$axis": "maille",
+        "map": {
+          "lache": 5,
+          "moyenne": 6,
+          "dense": 8
+        }
+      },
+      "gridJitter": {
+        "$axis": "inclinaisons",
+        "map": {
+          "hexagonales": 0.2
+        },
+        "default": 0.3
+      },
+      "density": {
+        "$axis": "maille",
+        "map": {
+          "lache": 8,
+          "moyenne": 12,
+          "dense": 20.8
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "inclinaisons",
+        "map": {
+          "orthogonales": [
+            0,
+            180
+          ],
+          "diagonales": [
+            45,
+            225
+          ],
+          "melees": [
+            0,
+            180
+          ],
+          "hexagonales": [
+            0,
+            180
+          ]
+        }
+      },
+      "shapes": {
+        "discs": {
+          "usage": {
+            "$axis": "liaisons",
+            "map": {
+              "clairsemees": 80
+            },
+            "default": 25
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        },
+        "lines": {
+          "usage": 100,
+          "sizeSmall": 0,
+          "sizeMedium": {
+            "$axis": "inclinaisons",
+            "map": {
+              "diagonales": 0
+            },
+            "default": 100
+          },
+          "sizeLarge": {
+            "$axis": "inclinaisons",
+            "map": {
+              "diagonales": 100
+            },
+            "default": 0
+          },
+          "jitter": 0,
+          "accentUsage": 35,
+          "foregroundUsage": 65
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": {
+          "$axis": "maille",
+          "map": {
+            "lache": 0.75,
+            "moyenne": 0.6,
+            "dense": 0.4615
+          }
+        },
+        "large": {
+          "$axis": "maille",
+          "map": {
+            "lache": 1.0607,
+            "moyenne": 0.8485,
+            "dense": 0.6527
+          }
+        }
+      },
+      "lineWidth": 2.2,
+      "lineDash": [
+        0,
+        6
+      ],
+      "lineCap": "round",
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "liaisons-2",
+      "seedFrom": "noeuds",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "$axis": "inclinaisons",
+        "map": {
+          "hexagonales": {
+            "hex-grid": 100
+          }
+        },
+        "default": {
+          "orthogonal-grid": 100
+        }
+      },
+      "gridCols": {
+        "$axis": "maille",
+        "map": {
+          "lache": 8,
+          "moyenne": 10,
+          "dense": 13
+        }
+      },
+      "gridRows": {
+        "$axis": "maille",
+        "map": {
+          "lache": 5,
+          "moyenne": 6,
+          "dense": 8
+        }
+      },
+      "gridJitter": {
+        "$axis": "inclinaisons",
+        "map": {
+          "hexagonales": 0.2
+        },
+        "default": 0.3
+      },
+      "density": {
+        "$axis": "maille",
+        "map": {
+          "lache": 8,
+          "moyenne": 12,
+          "dense": 20.8
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "inclinaisons",
+        "map": {
+          "orthogonales": [
+            90,
+            270
+          ],
+          "diagonales": [
+            135,
+            315
+          ],
+          "melees": [
+            45,
+            135,
+            225,
+            315
+          ],
+          "hexagonales": [
+            60,
+            240
+          ]
+        }
+      },
+      "shapes": {
+        "discs": {
+          "usage": {
+            "$axis": "liaisons",
+            "map": {
+              "clairsemees": 110
+            },
+            "default": 40
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        },
+        "lines": {
+          "usage": 100,
+          "sizeSmall": 0,
+          "sizeMedium": {
+            "$axis": "inclinaisons",
+            "map": {
+              "diagonales": 0,
+              "melees": 0
+            },
+            "default": 100
+          },
+          "sizeLarge": {
+            "$axis": "inclinaisons",
+            "map": {
+              "diagonales": 100,
+              "melees": 100
+            },
+            "default": 0
+          },
+          "jitter": 0,
+          "accentUsage": 35,
+          "foregroundUsage": 65
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": {
+          "$axis": "maille",
+          "map": {
+            "lache": 0.75,
+            "moyenne": 0.6,
+            "dense": 0.4615
+          }
+        },
+        "large": {
+          "$axis": "maille",
+          "map": {
+            "lache": 1.0607,
+            "moyenne": 0.8485,
+            "dense": 0.6527
+          }
+        }
+      },
+      "lineWidth": 2.2,
+      "lineDash": [
+        0,
+        6
+      ],
+      "lineCap": "round",
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "liaisons-3",
+      "seedFrom": "noeuds",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "$axis": "inclinaisons",
+        "map": {
+          "hexagonales": {
+            "hex-grid": 100
+          }
+        },
+        "default": {
+          "orthogonal-grid": 100
+        }
+      },
+      "gridCols": {
+        "$axis": "maille",
+        "map": {
+          "lache": 8,
+          "moyenne": 10,
+          "dense": 13
+        }
+      },
+      "gridRows": {
+        "$axis": "maille",
+        "map": {
+          "lache": 5,
+          "moyenne": 6,
+          "dense": 8
+        }
+      },
+      "gridJitter": {
+        "$axis": "inclinaisons",
+        "map": {
+          "hexagonales": 0.2
+        },
+        "default": 0.3
+      },
+      "density": {
+        "$axis": "maille",
+        "map": {
+          "lache": 8,
+          "moyenne": 12,
+          "dense": 20.8
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "inclinaisons",
+        "map": {
+          "orthogonales": [
+            0,
+            90,
+            180,
+            270
+          ],
+          "diagonales": [
+            45,
+            135,
+            225,
+            315
+          ],
+          "melees": [
+            90,
+            270
+          ],
+          "hexagonales": [
+            120,
+            300
+          ]
+        }
+      },
+      "shapes": {
+        "discs": {
+          "usage": {
+            "$axis": "liaisons",
+            "map": {
+              "clairsemees": 160
+            },
+            "default": 65
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        },
+        "lines": {
+          "usage": 100,
+          "sizeSmall": 0,
+          "sizeMedium": {
+            "$axis": "inclinaisons",
+            "map": {
+              "diagonales": 0
+            },
+            "default": 100
+          },
+          "sizeLarge": {
+            "$axis": "inclinaisons",
+            "map": {
+              "diagonales": 100
+            },
+            "default": 0
+          },
+          "jitter": 0,
+          "accentUsage": 35,
+          "foregroundUsage": 65
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": {
+          "$axis": "maille",
+          "map": {
+            "lache": 0.75,
+            "moyenne": 0.6,
+            "dense": 0.4615
+          }
+        },
+        "large": {
+          "$axis": "maille",
+          "map": {
+            "lache": 1.0607,
+            "moyenne": 0.8485,
+            "dense": 0.6527
+          }
+        }
+      },
+      "lineWidth": 2.2,
+      "lineDash": [
+        0,
+        6
+      ],
+      "lineCap": "round",
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "grandes-liaisons-1",
+      "seedFrom": "carrefours",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": 3,
+      "gridRows": 2,
+      "density": 1.2,
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "inclinaisons",
+        "map": {
+          "orthogonales": [
+            0,
+            180
+          ],
+          "diagonales": [
+            45,
+            225
+          ],
+          "melees": [
+            0,
+            180
+          ],
+          "hexagonales": [
+            0,
+            180
+          ]
+        }
+      },
+      "shapes": {
+        "discs": {
+          "usage": {
+            "$axis": "liaisons",
+            "map": {
+              "clairsemees": 50
+            },
+            "default": 10
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        },
+        "lines": {
+          "usage": 100,
+          "sizeSmall": 0,
+          "sizeMedium": 60,
+          "sizeLarge": 40,
+          "jitter": 0,
+          "accentUsage": 60,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": 1.3,
+        "large": 1.8
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "presence": {
+        "$axis": "carrefours",
+        "map": {
+          "aucun": 0
+        },
+        "default": 100
+      },
+      "lineWidth": 3.4,
+      "lineDash": [
+        0,
+        9
+      ],
+      "lineCap": "round"
+    },
+    {
+      "id": "grandes-liaisons-2",
+      "seedFrom": "carrefours",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": 3,
+      "gridRows": 2,
+      "density": 1.2,
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "inclinaisons",
+        "map": {
+          "orthogonales": [
+            90,
+            270
+          ],
+          "diagonales": [
+            135,
+            315
+          ],
+          "melees": [
+            45,
+            135,
+            225,
+            315
+          ],
+          "hexagonales": [
+            60,
+            240
+          ]
+        }
+      },
+      "shapes": {
+        "discs": {
+          "usage": {
+            "$axis": "liaisons",
+            "map": {
+              "clairsemees": 80
+            },
+            "default": 25
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        },
+        "lines": {
+          "usage": 100,
+          "sizeSmall": 0,
+          "sizeMedium": 60,
+          "sizeLarge": 40,
+          "jitter": 0,
+          "accentUsage": 60,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": 1.3,
+        "large": 1.8
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "presence": {
+        "$axis": "carrefours",
+        "map": {
+          "aucun": 0
+        },
+        "default": 100
+      },
+      "lineWidth": 3.4,
+      "lineDash": [
+        0,
+        9
+      ],
+      "lineCap": "round"
+    },
+    {
+      "id": "grandes-liaisons-3",
+      "seedFrom": "carrefours",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": 3,
+      "gridRows": 2,
+      "density": 1.2,
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "inclinaisons",
+        "map": {
+          "orthogonales": [
+            0,
+            90,
+            180,
+            270
+          ],
+          "diagonales": [
+            45,
+            135,
+            225,
+            315
+          ],
+          "melees": [
+            90,
+            270
+          ],
+          "hexagonales": [
+            120,
+            300
+          ]
+        }
+      },
+      "shapes": {
+        "discs": {
+          "usage": {
+            "$axis": "liaisons",
+            "map": {
+              "clairsemees": 120
+            },
+            "default": 45
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        },
+        "lines": {
+          "usage": 100,
+          "sizeSmall": 0,
+          "sizeMedium": 60,
+          "sizeLarge": 40,
+          "jitter": 0,
+          "accentUsage": 60,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": 1.3,
+        "large": 1.8
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "presence": {
+        "$axis": "carrefours",
+        "map": {
+          "aucun": 0
+        },
+        "default": 100
+      },
+      "lineWidth": 3.4,
+      "lineDash": [
+        0,
+        9
+      ],
+      "lineCap": "round"
+    },
+    {
+      "id": "noeuds",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "$axis": "inclinaisons",
+        "map": {
+          "hexagonales": {
+            "hex-grid": 100
+          }
+        },
+        "default": {
+          "orthogonal-grid": 100
+        }
+      },
+      "gridCols": {
+        "$axis": "maille",
+        "map": {
+          "lache": 8,
+          "moyenne": 10,
+          "dense": 13
+        }
+      },
+      "gridRows": {
+        "$axis": "maille",
+        "map": {
+          "lache": 5,
+          "moyenne": 6,
+          "dense": 8
+        }
+      },
+      "gridJitter": {
+        "$axis": "inclinaisons",
+        "map": {
+          "hexagonales": 0.2
+        },
+        "default": 0.3
+      },
+      "density": {
+        "$axis": "maille",
+        "map": {
+          "lache": 8,
+          "moyenne": 12,
+          "dense": 20.8
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 55,
+          "sizeMedium": 35,
+          "sizeLarge": 10,
+          "jitter": 0,
+          "accentUsage": 40,
+          "foregroundUsage": 60
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.11,
+        "medium": 0.16,
+        "large": 0.26
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "carrefours",
+      "presence": {
+        "$axis": "carrefours",
+        "map": {
+          "aucun": 0
+        },
+        "default": 100
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": 3,
+      "gridRows": 2,
+      "density": 1.2,
+      "rotationMode": "none",
+      "shapes": {
+        "discs": {
+          "usage": {
+            "$axis": "carrefours",
+            "map": {
+              "nombreux": 80
+            },
+            "default": 45
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 100,
+          "foregroundUsage": 0
+        },
+        "rhythmicDots": {
+          "usage": {
+            "$axis": "carrefours",
+            "map": {
+              "nombreux": 20
+            },
+            "default": 55
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": 0.36
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "anneaux",
+      "seedFrom": "carrefours",
+      "presence": {
+        "$axis": "carrefours",
+        "map": {
+          "aucun": 0
+        },
+        "default": 100
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": 3,
+      "gridRows": 2,
+      "density": 1.2,
+      "rotationMode": "none",
+      "shapes": {
+        "circles": {
+          "usage": {
+            "$axis": "carrefours",
+            "map": {
+              "nombreux": 80
+            },
+            "default": 45
+          },
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 100,
+          "foregroundUsage": 0
+        },
+        "rhythmicDots": {
+          "usage": {
+            "$axis": "carrefours",
+            "map": {
+              "nombreux": 20
+            },
+            "default": 55
+          },
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": 0.75
+      },
+      "lineWidth": 1.4,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "reseau-1",
+      "axes": {
+        "palette": "nordique",
+        "inclinaisons": "orthogonales",
+        "maille": "moyenne",
+        "liaisons": "denses",
+        "carrefours": "quelques"
+      },
+      "caption": "Liaisons orthogonales autour de quelques carrefours.",
+      "i18n": {
+        "en": {
+          "caption": "Orthogonal links around a few hubs."
+        }
+      }
+    },
+    {
+      "seed": "reseau-2",
+      "axes": {
+        "palette": "abysse",
+        "inclinaisons": "hexagonales",
+        "maille": "dense",
+        "liaisons": "clairsemees",
+        "carrefours": "nombreux"
+      },
+      "caption": "Réseau à 60°, carrefours nombreux.",
+      "i18n": {
+        "en": {
+          "caption": "60° network, many hubs."
+        }
+      }
+    },
+    {
+      "seed": "reseau-3",
+      "axes": {
+        "palette": "mediterranee",
+        "inclinaisons": "melees",
+        "maille": "lache",
+        "liaisons": "denses",
+        "carrefours": "aucun"
+      },
+      "caption": "Grille lâche, liaisons droites et diagonales.",
+      "i18n": {
+        "en": {
+          "caption": "Loose grid, straight and diagonal links."
+        }
+      }
+    }
+  ]
+}

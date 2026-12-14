@@ -1,0 +1,313 @@
+{
+  "id": "spirographe",
+  "title": "Spirographe",
+  "description": "Spirales tracées au trait, en rosace, en orbite ou en grille, avec une lueur facultative.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Spirograph",
+      "description": "Line-drawn spirals arranged in a rosette, an orbit or a grid, with an optional glow."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "neon": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d0221"
+      },
+      "cyberpunk": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0b0014"
+      },
+      "minuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#070b1a"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "aurore-boreale": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#06141b"
+      },
+      "braise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1a0b06"
+      },
+      "cerise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#2a0a12"
+      },
+      "vinyle": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#121212"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "neon": 10,
+        "cyberpunk": 10,
+        "minuit": 10,
+        "nuit": 10,
+        "aurore-boreale": 10,
+        "braise": 10,
+        "cerise": 10,
+        "vinyle": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 4,
+        "max": 14,
+        "step": 1
+      },
+      "samples": 5
+    },
+    "disposition": {
+      "label": "Disposition",
+      "values": {
+        "rosace": 10,
+        "orbite": 10,
+        "grille": 10,
+        "libre": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Layout",
+          "values": {
+            "rosace": "rosette",
+            "orbite": "orbit",
+            "grille": "grid",
+            "libre": "free"
+          }
+        }
+      }
+    },
+    "taille": {
+      "label": "Taille",
+      "values": {
+        "fines": 10,
+        "amples": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Size",
+          "values": {
+            "fines": "fine",
+            "amples": "broad"
+          }
+        }
+      }
+    },
+    "lueur": {
+      "label": "Lueur",
+      "values": {
+        "sans": 35,
+        "avec": 65
+      },
+      "i18n": {
+        "en": {
+          "label": "Glow",
+          "values": {
+            "sans": "without",
+            "avec": "with"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "spirales",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "disposition",
+        "map": {
+          "rosace": {
+            "phyllotaxy": 100
+          },
+          "orbite": {
+            "golden-ratio": 100
+          },
+          "grille": {
+            "orthogonal-grid": 100
+          },
+          "libre": {
+            "random": 100
+          }
+        }
+      },
+      "gridCols": 6,
+      "gridRows": 4,
+      "shapes": {
+        "spiralArc": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 45,
+          "foregroundUsage": 45
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "fines": {
+            "small": 0.6,
+            "medium": 1,
+            "large": 1.4
+          },
+          "amples": {
+            "small": 1.2,
+            "medium": 2,
+            "large": 3
+          }
+        }
+      },
+      "lineWidth": 1.2,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "lueur",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "disposition",
+        "map": {
+          "rosace": {
+            "phyllotaxy": 100
+          },
+          "orbite": {
+            "golden-ratio": 100
+          },
+          "grille": {
+            "orthogonal-grid": 100
+          },
+          "libre": {
+            "random": 100
+          }
+        }
+      },
+      "gridCols": 6,
+      "gridRows": 4,
+      "shapes": {
+        "spiralArc": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 45,
+          "foregroundUsage": 45
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "fines": {
+            "small": 0.6,
+            "medium": 1,
+            "large": 1.4
+          },
+          "amples": {
+            "small": 1.2,
+            "medium": 2,
+            "large": 3
+          }
+        }
+      },
+      "lineWidth": 5,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "seedFrom": "spirales",
+      "presence": {
+        "$axis": "lueur",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "layerOpacity": 0.3,
+      "compositeOperation": "screen"
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "spirographe-1",
+      "axes": {
+        "palette": "neon"
+      },
+      "caption": "Palette Néon.",
+      "i18n": {
+        "en": {
+          "caption": "Neon palette."
+        }
+      }
+    },
+    {
+      "seed": "spirographe-2",
+      "axes": {
+        "palette": "nuit"
+      },
+      "caption": "Palette Nuit.",
+      "i18n": {
+        "en": {
+          "caption": "Night palette."
+        }
+      }
+    },
+    {
+      "seed": "spirographe-3",
+      "axes": {
+        "palette": "cerise"
+      },
+      "caption": "Palette Cerise.",
+      "i18n": {
+        "en": {
+          "caption": "Cherry palette."
+        }
+      }
+    }
+  ]
+}

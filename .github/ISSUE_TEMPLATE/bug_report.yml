@@ -1,0 +1,37 @@
+name: 🐛 Bug report
+description: Something broke, looked wrong, or drew a different image for the same seed
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: image
+    attributes:
+      label: Gallery, seed and axes
+      description: >
+        VisualSeed is deterministic: with the gallery, the seed and the axis values we can
+        redraw your image exactly. Click the image in its gallery to enlarge it, click
+        "Copy code" and paste the code here. For a generator made in the Lab, attach its
+        JSON.
+      render: html
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open… 2. Click… 3. …"
+  - type: input
+    id: env
+    attributes:
+      label: Browser (or Node version) and OS
+      placeholder: "Chrome 142 / Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors or screenshots

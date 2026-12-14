@@ -1,0 +1,386 @@
+{
+  "id": "aube-cosmique",
+  "title": "Aube cosmique",
+  "description": "Un ciel étoilé que traversent les rayons d'un soleil levant, posé au bord de l'image.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Cosmic Dawn",
+      "description": "A starry sky crossed by the rays of a rising sun set at the edge of the image."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "minuit": {
+        "blend": "screen",
+        "bg": "#070b1a"
+      },
+      "desert-nocturne": {
+        "blend": "screen",
+        "bg": "#1d1a2f"
+      },
+      "volcan": {
+        "blend": "screen",
+        "bg": "#160b0b"
+      },
+      "aurore-boreale": {
+        "blend": "screen",
+        "bg": "#06141b"
+      },
+      "polaire": {
+        "blend": "screen",
+        "bg": "#0b1320"
+      },
+      "cerise": {
+        "blend": "screen",
+        "bg": "#2a0a12"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "synthwave": 10,
+        "minuit": 10,
+        "desert-nocturne": 10,
+        "volcan": 10,
+        "aurore-boreale": 10,
+        "polaire": 10,
+        "cerise": 10
+      }
+    },
+    "soleil": {
+      "label": "Lever",
+      "values": {
+        "aube-centre": 10,
+        "aube-gauche": 10,
+        "aube-droite": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Sunrise",
+          "values": {
+            "aube-centre": "center",
+            "aube-gauche": "left",
+            "aube-droite": "right"
+          }
+        }
+      }
+    },
+    "densite": {
+      "label": "Nombre de rayons",
+      "i18n": {
+        "en": {
+          "label": "Number of rays"
+        }
+      },
+      "range": {
+        "min": 6,
+        "max": 20,
+        "step": 2
+      },
+      "samples": 4
+    },
+    "trait": {
+      "label": "Épaisseur des rayons",
+      "values": {
+        "fins": 10,
+        "larges": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Ray width",
+          "values": {
+            "fins": "thin",
+            "larges": "wide"
+          }
+        }
+      }
+    },
+    "poussiere": {
+      "label": "Étoiles",
+      "values": {
+        "rares": 10,
+        "denses": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Stars",
+          "values": {
+            "rares": "sparse",
+            "denses": "dense"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "etoiles",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "poussiere",
+        "map": {
+          "rares": 6,
+          "denses": 20
+        }
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "jitter": 0.7,
+          "accentUsage": 20,
+          "foregroundUsage": 70
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.13
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "rayons",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "aube-centre": {
+              "x": 0.5,
+              "y": 0.94
+            },
+            "aube-gauche": {
+              "x": 0.14,
+              "y": 0.96
+            },
+            "aube-droite": {
+              "x": 0.86,
+              "y": 0.96
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": "fixed",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 30,
+          "sizeLarge": 70,
+          "accentUsage": 60,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 5,
+        "large": 8
+      },
+      "lineWidth": {
+        "$axis": "trait",
+        "map": {
+          "fins": 1.5,
+          "larges": 6
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "rotationAngles": [
+        190,
+        205,
+        220,
+        235,
+        250,
+        270,
+        290,
+        305,
+        320,
+        335,
+        350
+      ],
+      "compositeOperation": "screen",
+      "layerOpacity": 0.7
+    },
+    {
+      "id": "halo",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "aube-centre": {
+              "x": 0.5,
+              "y": 0.94
+            },
+            "aube-gauche": {
+              "x": 0.14,
+              "y": 0.96
+            },
+            "aube-droite": {
+              "x": 0.86,
+              "y": 0.96
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "jitter": 0,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 4
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": "screen",
+      "layerOpacity": 0.25
+    },
+    {
+      "id": "soleil",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "aube-centre": {
+              "x": 0.5,
+              "y": 0.94
+            },
+            "aube-gauche": {
+              "x": 0.14,
+              "y": 0.96
+            },
+            "aube-droite": {
+              "x": 0.86,
+              "y": 0.96
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "jitter": 0,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 2.2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": "screen"
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "aube-cosmique-1",
+      "axes": {
+        "palette": "synthwave",
+        "soleil": "aube-centre",
+        "trait": "larges"
+      },
+      "caption": "Lever centré, rayons larges.",
+      "i18n": {
+        "en": {
+          "caption": "Centered sunrise, wide rays."
+        }
+      }
+    },
+    {
+      "seed": "aube-cosmique-2",
+      "axes": {
+        "palette": "volcan",
+        "soleil": "aube-gauche",
+        "poussiere": "denses"
+      },
+      "caption": "Lever à gauche, ciel dense.",
+      "i18n": {
+        "en": {
+          "caption": "Sunrise on the left, dense sky."
+        }
+      }
+    },
+    {
+      "seed": "aube-cosmique-3",
+      "axes": {
+        "palette": "cerise",
+        "soleil": "aube-droite",
+        "trait": "fins"
+      },
+      "caption": "Lever à droite, rayons fins.",
+      "i18n": {
+        "en": {
+          "caption": "Sunrise on the right, thin rays."
+        }
+      }
+    }
+  ]
+}

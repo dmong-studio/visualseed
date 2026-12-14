@@ -1,0 +1,384 @@
+{
+  "id": "aurore-polaire",
+  "title": "Aurore polaire",
+  "description": "Des rideaux de lumière qui ondulent au-dessus de reliefs sombres, dans un ciel étoilé.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Aurora",
+      "description": "Curtains of light rippling above dark mountains, in a starry sky."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "aurore-boreale": {
+        "blend": "screen",
+        "bg": "#06141b"
+      },
+      "polaire": {
+        "blend": "screen",
+        "bg": "#0b1320"
+      },
+      "emeraude": {
+        "blend": "screen",
+        "bg": "#04150f"
+      },
+      "nuit": {
+        "blend": "screen",
+        "bg": "#07070d"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "minuit": {
+        "blend": "screen",
+        "bg": "#070b1a"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "aurore-boreale": 10,
+        "polaire": 10,
+        "emeraude": 10,
+        "nuit": 10,
+        "abysse": 10,
+        "synthwave": 10,
+        "minuit": 10
+      }
+    },
+    "rideau": {
+      "label": "Rideau",
+      "values": {
+        "haut": 10,
+        "bas": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Curtain",
+          "values": {
+            "haut": "high",
+            "bas": "low"
+          }
+        }
+      }
+    },
+    "hauteur": {
+      "label": "Hauteur",
+      "values": {
+        "courte": 10,
+        "longue": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Height",
+          "values": {
+            "courte": "short",
+            "longue": "tall"
+          }
+        }
+      }
+    },
+    "voiles": {
+      "label": "Voiles",
+      "values": {
+        "un": 40,
+        "deux": 60
+      },
+      "i18n": {
+        "en": {
+          "label": "Veils",
+          "values": {
+            "un": "one",
+            "deux": "two"
+          }
+        }
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 40,
+        "max": 100,
+        "step": 20
+      },
+      "samples": 4
+    },
+    "reliefs": {
+      "label": "Reliefs",
+      "values": {
+        "sans": 30,
+        "avec": 70
+      },
+      "i18n": {
+        "en": {
+          "label": "Relief",
+          "values": {
+            "sans": "without",
+            "avec": "with"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "ciel",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 8,
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "jitter": 0.7,
+          "accentUsage": 20,
+          "foregroundUsage": 70
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.13
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "rideau",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "curve-track": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": {
+            "$axis": "rideau",
+            "map": {
+              "haut": 0.45,
+              "bas": 0.62
+            }
+          }
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        270
+      ],
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "hauteur",
+          "map": {
+            "courte": 1.2,
+            "longue": 2.4
+          }
+        }
+      },
+      "lineWidth": 1.5,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "screen"
+    },
+    {
+      "id": "second-voile",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "curve-track": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": {
+            "$axis": "rideau",
+            "map": {
+              "haut": 0.3,
+              "bas": 0.48
+            }
+          }
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        270
+      ],
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "hauteur",
+          "map": {
+            "courte": 1.2,
+            "longue": 2.4
+          }
+        }
+      },
+      "lineWidth": 1.5,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "screen",
+      "presence": {
+        "$axis": "voiles",
+        "map": {
+          "un": 0
+        },
+        "default": 100
+      },
+      "layerOpacity": 0.55
+    },
+    {
+      "id": "reliefs",
+      "accentColor": "#03050a",
+      "foregroundColor": "#03050a",
+      "baseColor": "#03050a",
+      "presence": {
+        "$axis": "reliefs",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 7,
+      "gridRows": 1,
+      "density": 1.4,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 1.02
+        }
+      },
+      "rotationMode": "random",
+      "shapes": {
+        "polygons": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 50,
+          "sizeLarge": 50,
+          "jitter": 0.5,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 2.2,
+        "large": 3
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "aurore-polaire-1",
+      "axes": {
+        "palette": "aurore-boreale",
+        "voiles": "deux",
+        "reliefs": "avec",
+        "hauteur": "longue"
+      },
+      "caption": "Deux voiles au-dessus des montagnes.",
+      "i18n": {
+        "en": {
+          "caption": "Two veils above the mountains."
+        }
+      }
+    },
+    {
+      "seed": "aurore-polaire-2",
+      "axes": {
+        "palette": "nuit",
+        "voiles": "un",
+        "rideau": "bas",
+        "hauteur": "longue"
+      },
+      "caption": "Un rideau long et bas.",
+      "i18n": {
+        "en": {
+          "caption": "A long, low curtain."
+        }
+      }
+    },
+    {
+      "seed": "aurore-polaire-3",
+      "axes": {
+        "palette": "minuit",
+        "reliefs": "sans",
+        "rideau": "haut"
+      },
+      "caption": "Ciel ouvert, sans reliefs.",
+      "i18n": {
+        "en": {
+          "caption": "Open sky, no mountains."
+        }
+      }
+    }
+  ]
+}

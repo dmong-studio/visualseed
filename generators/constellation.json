@@ -1,0 +1,315 @@
+{
+  "id": "constellation",
+  "title": "Constellation",
+  "description": "Systèmes d'orbites et poussière d'étoiles disposés selon le nombre d'or, la phyllotaxie ou une spirale.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Constellation",
+      "description": "Orbit systems and stardust arranged along the golden ratio, a phyllotaxis or a spiral."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "minuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#070b1a"
+      },
+      "aurore-boreale": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#06141b"
+      },
+      "cyberpunk": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0b0014"
+      },
+      "desert-nocturne": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1d1a2f"
+      },
+      "tempete": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#22303c"
+      },
+      "ocean": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#04161f"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "nuit": 10,
+        "minuit": 10,
+        "aurore-boreale": 10,
+        "cyberpunk": 10,
+        "desert-nocturne": 10,
+        "tempete": 10,
+        "ocean": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 6,
+        "max": 16,
+        "step": 1
+      },
+      "samples": 5
+    },
+    "disposition": {
+      "label": "Disposition",
+      "values": {
+        "nombre-d-or": 10,
+        "phyllotaxie": 10,
+        "spirale": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Layout",
+          "values": {
+            "nombre-d-or": "golden ratio",
+            "phyllotaxie": "phyllotaxis",
+            "spirale": "spiral"
+          }
+        }
+      }
+    },
+    "respiration": {
+      "label": "Respiration",
+      "values": {
+        "uniforme": 20,
+        "halo": 30,
+        "vague": 25,
+        "nuage": 25
+      },
+      "description": "La taille des formes suit un halo, une vague ou un nuage.",
+      "i18n": {
+        "en": {
+          "label": "Breathing",
+          "description": "Shape size follows a halo, a wave or a cloud.",
+          "values": {
+            "uniforme": "uniform",
+            "halo": "halo",
+            "vague": "wave",
+            "nuage": "cloud"
+          }
+        }
+      }
+    },
+    "poussiere": {
+      "label": "Poussière",
+      "values": {
+        "aucune": 25,
+        "legere": 45,
+        "dense": 30
+      },
+      "description": "Fines étoiles semées sur tout le ciel.",
+      "i18n": {
+        "en": {
+          "label": "Dust",
+          "description": "Fine stars scattered across the whole sky.",
+          "values": {
+            "aucune": "none",
+            "legere": "light",
+            "dense": "dense"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "ciel",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "disposition",
+        "map": {
+          "nombre-d-or": {
+            "golden-ratio": 100
+          },
+          "phyllotaxie": {
+            "phyllotaxy": 100
+          },
+          "spirale": {
+            "spiral-layout": 100
+          }
+        }
+      },
+      "shapes": {
+        "orbitSystem": {
+          "usage": 30,
+          "sizeSmall": 40,
+          "sizeMedium": 60,
+          "sizeLarge": 0
+        },
+        "rhythmicDots": {
+          "usage": 15,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        },
+        "discs": {
+          "usage": 55,
+          "sizeSmall": 70,
+          "sizeMedium": 30,
+          "sizeLarge": 0,
+          "jitter": 0.6,
+          "accentUsage": 35,
+          "foregroundUsage": 45
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.4,
+        "medium": 0.8
+      },
+      "sizeField": {
+        "$axis": "respiration",
+        "map": {
+          "halo": {
+            "type": "radial",
+            "min": 0.3,
+            "max": 1.3
+          },
+          "vague": {
+            "type": "linear",
+            "angle": {
+              "min": 0,
+              "max": 360
+            },
+            "min": 0.3,
+            "max": 1.3
+          },
+          "nuage": {
+            "type": "noise",
+            "scale": 3,
+            "min": 0.3,
+            "max": 1.3
+          }
+        },
+        "default": null
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "poussiere",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "poussiere",
+        "map": {
+          "aucune": 0
+        },
+        "default": 100
+      },
+      "density": {
+        "$axis": "poussiere",
+        "map": {
+          "dense": 30
+        },
+        "default": 12
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "accentUsage": 20,
+          "foregroundUsage": 70
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.12
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "constellation-1",
+      "axes": {
+        "palette": "nuit"
+      },
+      "caption": "Ciel de minuit, constellations au nombre d'or.",
+      "i18n": {
+        "en": {
+          "caption": "Midnight sky, golden-ratio constellations."
+        }
+      }
+    },
+    {
+      "seed": "constellation-2",
+      "axes": {
+        "palette": "cyberpunk"
+      },
+      "caption": "Spirale d'orbites.",
+      "i18n": {
+        "en": {
+          "caption": "Spiral of orbits."
+        }
+      }
+    },
+    {
+      "seed": "constellation-3",
+      "axes": {
+        "palette": "ocean"
+      },
+      "caption": "Poussière dense autour d'une phyllotaxie.",
+      "i18n": {
+        "en": {
+          "caption": "Dense dust around a phyllotaxis."
+        }
+      }
+    }
+  ]
+}

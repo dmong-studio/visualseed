@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <title data-i18n="planche.pageTitle">Planche de contrôle</title>
+    <style>
+        :root {
+            --bg: #0e0e11;
+            --panel: #17171c;
+            --line: #2a2a31;
+            --text: #e6e6ea;
+            --dim: #8b8b96;
+            --ok: #3ddc97;
+            --err: #ff6b6b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.5 system-ui, sans-serif;
+            padding: 24px;
+        }
+
+        header { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+        h1 { font-size: 1.6rem; }
+        h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 28px 0 10px; }
+        h3.axis-title { font-size: .95rem; margin: 14px 0 6px; }
+        h3.axis-title small { color: var(--dim); font-weight: normal; }
+        p.desc { color: var(--dim); max-width: 80ch; }
+        select, input { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+        .field { display: inline-flex; gap: 6px; align-items: baseline; }
+
+        .issues { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: var(--panel); border-left: 4px solid var(--ok); }
+        .issues.bad { border-color: var(--err); }
+        .issues li { margin-left: 18px; }
+
+        .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+        .row.showcase { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+        figure { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+        figure canvas { display: block; width: 100%; height: auto; }
+        figcaption { padding: 6px 10px; font-size: .78rem; color: var(--dim); }
+        figcaption b { color: var(--text); font-weight: 600; }
+
+        /* Anatomie : une colonne par valeur, une ligne par graine */
+        .anat { display: grid; gap: 6px; list-style: none; }
+        .anat figcaption { padding: 3px 8px; font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .anat figure.group-start { box-shadow: -4px 0 0 var(--bg), -5px 0 0 var(--line); }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1 id="title" data-i18n="planche.pageTitle">Planche de contrôle</h1>
+        <span class="field"><label for="gen" data-i18n="planche.generator">Générateur</label> <select id="gen"></select></span>
+        <span class="field"><label for="seed" data-i18n="planche.anatomySeed">Graine d'anatomie</label> <input id="seed" value="anatomie"></span>
+        <span class="field"><label for="per" data-i18n="planche.perValue">Graines par valeur</label> <input id="per" type="number" value="3" min="1" max="8" style="width:4em"></span>
+        <span class="field"><label for="count" data-i18n="planche.exploration">Exploration</label> <input id="count" type="number" value="32" min="1" max="96" style="width:5em"></span>
+    </header>
+    <main>
+        <p class="desc" id="desc"></p>
+        <div id="issues"></div>
+
+        <h2 data-i18n="planche.showcase">Vitrine</h2>
+        <div class="row showcase" id="showcase"></div>
+
+        <h2><span data-i18n="planche.anatomy">Anatomie</span> <small data-i18n="planche.anatomyHint">(en ligne : un seul axe varie · en colonne : seule la graine change)</small></h2>
+        <div id="anatomy"></div>
+
+        <h2><span data-i18n="planche.exploration">Exploration</span> <small data-i18n="planche.explorationHint">(graines au hasard, axes tirés)</small></h2>
+        <div class="row" id="explore"></div>
+    </main>
+
+    <script type="module" src="../js/pages/planche.js"></script>
+</body>
+
+</html>

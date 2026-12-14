@@ -1,0 +1,303 @@
+{
+  "id": "prisme",
+  "title": "Prisme",
+  "description": "Des aplats de couleur en grille, traversés de larges faisceaux qui inversent les couleurs.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Prism",
+      "description": "Flat blocks of color on a grid, crossed by wide beams that invert the colors."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "pop": {
+        "blend": "multiply",
+        "bg": "#ffde00"
+      },
+      "bauhaus": {
+        "blend": "multiply",
+        "bg": "#f2f0e6"
+      },
+      "retro": {
+        "blend": "multiply",
+        "bg": "#f2e8cf"
+      },
+      "nordique": {
+        "blend": "multiply",
+        "bg": "#eceff4"
+      },
+      "monochrome": {
+        "blend": "multiply",
+        "bg": "#f5f5f5"
+      },
+      "agrume": {
+        "blend": "multiply",
+        "bg": "#fff8e7"
+      },
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "pop": 10,
+        "bauhaus": 10,
+        "retro": 10,
+        "nordique": 10,
+        "monochrome": 10,
+        "agrume": 10,
+        "synthwave": 10
+      }
+    },
+    "foyer": {
+      "label": "Foyer",
+      "values": {
+        "centre": 10,
+        "coin": 10,
+        "bord-gauche": 10,
+        "or-gauche": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Focal point",
+          "values": {
+            "centre": "center",
+            "coin": "corner",
+            "bord-gauche": "left edge",
+            "or-gauche": "golden ratio (left)"
+          }
+        }
+      }
+    },
+    "faisceaux": {
+      "label": "Faisceaux",
+      "i18n": {
+        "en": {
+          "label": "Beams"
+        }
+      },
+      "range": {
+        "min": 2,
+        "max": 8,
+        "step": 2
+      },
+      "samples": 4
+    },
+    "largeur": {
+      "label": "Largeur",
+      "values": {
+        "fins": 10,
+        "moyens": 10,
+        "larges": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Width",
+          "values": {
+            "fins": "thin",
+            "moyens": "medium",
+            "larges": "wide"
+          }
+        }
+      }
+    },
+    "blocs": {
+      "label": "Blocs",
+      "values": {
+        "larges": 10,
+        "fins": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Blocks",
+          "values": {
+            "larges": "coarse",
+            "fins": "fine"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "blocs",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "none",
+      "gridCols": {
+        "$axis": "blocs",
+        "map": {
+          "larges": 5,
+          "fins": 10
+        }
+      },
+      "gridRows": {
+        "$axis": "blocs",
+        "map": {
+          "larges": 3,
+          "fins": 6
+        }
+      },
+      "density": {
+        "$axis": "blocs",
+        "map": {
+          "larges": 3,
+          "fins": 12
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "blocs",
+          "map": {
+            "larges": 2.6,
+            "fins": 1.3
+          }
+        }
+      },
+      "shapes": {
+        "rectangles": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 35,
+          "foregroundUsage": 35
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "faisceaux",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "foyer",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "coin": {
+              "x": 0.04,
+              "y": 0.06
+            },
+            "bord-gauche": {
+              "x": 0,
+              "y": 0.5
+            },
+            "or-gauche": {
+              "x": 0.382,
+              "y": 0.382
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": "random",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 30,
+          "sizeLarge": 70,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 5,
+        "large": 8
+      },
+      "lineWidth": {
+        "$axis": "largeur",
+        "map": {
+          "fins": 6,
+          "moyens": 14,
+          "larges": 26
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "density": {
+        "$axis": "faisceaux"
+      },
+      "compositeOperation": "difference"
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "prisme-1",
+      "axes": {
+        "palette": "pop",
+        "foyer": "centre",
+        "largeur": "larges",
+        "blocs": "larges"
+      },
+      "caption": "Faisceaux larges depuis le centre.",
+      "i18n": {
+        "en": {
+          "caption": "Wide beams from the center."
+        }
+      }
+    },
+    {
+      "seed": "prisme-2",
+      "axes": {
+        "palette": "nordique",
+        "foyer": "bord-gauche",
+        "largeur": "fins"
+      },
+      "caption": "Faisceaux fins depuis le bord.",
+      "i18n": {
+        "en": {
+          "caption": "Thin beams from the edge."
+        }
+      }
+    },
+    {
+      "seed": "prisme-3",
+      "axes": {
+        "palette": "synthwave",
+        "foyer": "or-gauche",
+        "blocs": "fins",
+        "largeur": "moyens"
+      },
+      "caption": "Grille fine, foyer au nombre d'or.",
+      "i18n": {
+        "en": {
+          "caption": "Fine grid, focal point on the golden ratio."
+        }
+      }
+    }
+  ]
+}

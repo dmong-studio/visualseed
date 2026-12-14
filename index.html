@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="gallery.pageTitle">VisualSeed — Galeries</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/fonts.css">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --panel: rgba(255, 255, 255, 0.03);
+            --line: rgba(255, 255, 255, 0.09);
+            --field-line: #6e6e78; /* bordure des champs : 3:1 au moins sur les fonds (RGAA 3.3) */
+            --text: #ffffff;
+            --dim: #a0a0ab;
+            --accent: #6d5dfc;
+            --accent-glow: rgba(109, 93, 252, 0.35);
+            --warn: #ffb347;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font: 15px/1.55 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+
+        a { color: inherit; }
+
+        .wrap { max-width: 1600px; margin: 0 auto; padding: 0 32px 80px; }
+
+        /* Texte lu par les lecteurs d'écran mais non affiché */
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+        }
+
+        header.top {
+            display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center;
+            padding: 22px 32px; max-width: 1600px; margin: 0 auto;
+            font-size: .9rem; color: var(--dim);
+        }
+        header.top nav { flex: 1; display: flex; gap: 18px; align-items: center; }
+        header.top a { text-decoration: none; }
+        header.top a:hover, header.top a[aria-current="page"] { color: var(--text); }
+
+        /* Lien d'évitement (RGAA 12.7) : hors de l'écran, visible quand il reçoit le focus */
+        .skip-link {
+            position: absolute; left: 12px; top: -100px; z-index: 10;
+            padding: 8px 14px; border-radius: 10px; background: var(--accent); color: #fff;
+            font: 600 .9rem 'Inter', system-ui, sans-serif; text-decoration: none;
+        }
+        .skip-link:focus { top: 12px; outline: 2px solid var(--text); outline-offset: 2px; }
+        header.top .brand { font-family: 'Outfit', sans-serif; font-weight: 900; color: var(--text); font-size: 1.1rem; margin-right: auto; }
+
+        .locale-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+        .locale-switch button {
+            background: transparent; color: var(--dim); border: 0; padding: 4px 11px;
+            font: 600 .75rem 'Inter', system-ui, sans-serif; letter-spacing: .05em; cursor: pointer;
+        }
+        .locale-switch button:hover { color: var(--text); }
+        .locale-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+        .locale-switch button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+
+        /* Galerie écrite dans une autre langue que l'interface */
+        .lang-badge {
+            display: inline-block; margin-left: 10px; vertical-align: middle;
+            font: 700 .68rem 'Inter', system-ui, sans-serif; letter-spacing: .08em; color: var(--dim);
+            border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px;
+        }
+        .lang-badge[hidden] { display: none; }
+
+        header.hero { padding: 24px 0 8px; }
+        header.hero h1 {
+            font-family: 'Outfit', sans-serif; font-weight: 900; letter-spacing: -1.5px;
+            font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05;
+        }
+        header.hero p { color: var(--dim); max-width: 75ch; margin-top: 10px; font-size: 1.05rem; }
+        .draft-badge {
+            display: inline-block; margin-left: 12px; vertical-align: middle;
+            font: 700 .7rem 'Inter'; letter-spacing: .1em; text-transform: uppercase;
+            color: #1a1200; background: var(--warn); padding: 4px 10px; border-radius: 99px;
+        }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .chip {
+            border: 1px solid var(--line); background: var(--panel); border-radius: 99px;
+            padding: 4px 12px; font-size: .8rem; color: var(--dim);
+        }
+        .chip b { color: var(--text); font-weight: 600; }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .btn {
+            border: 1px solid var(--line); background: var(--panel); color: var(--text);
+            padding: 9px 16px; border-radius: 12px; font: 600 .85rem 'Inter'; cursor: pointer;
+            text-decoration: none; display: inline-flex; gap: 8px; align-items: center;
+        }
+        .btn:hover { border-color: var(--accent); }
+        .btn.primary { background: var(--accent); border-color: var(--accent); }
+
+        section { margin-top: 48px; }
+        section > h2 {
+            font-family: 'Outfit', sans-serif; font-size: 1.5rem; margin-bottom: 4px;
+        }
+        section > p.lead { color: var(--dim); margin-bottom: 18px; font-size: .92rem; }
+        h3.axis-title { font-size: 1rem; margin: 26px 0 8px; }
+        h3.axis-title small { color: var(--dim); font-weight: 400; font-size: .82rem; }
+
+        figure {
+            background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+            transition: transform .2s, border-color .2s, box-shadow .2s;
+        }
+        figure canvas { display: block; width: 100%; height: auto; }
+        figcaption { padding: 8px 12px; font-size: .78rem; color: var(--dim); }
+        figcaption b { color: var(--text); font-weight: 600; }
+        figure.clickable { cursor: zoom-in; }
+        /* Image cliquable : bouton sans apparence propre ; le focus se voit sur toute la vignette */
+        .zoom-btn { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; }
+        .zoom-btn:focus-visible { outline: none; }
+        figure.clickable:hover, figure.clickable:has(.zoom-btn:focus-visible) {
+            border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 12px 30px var(--accent-glow);
+        }
+        figure.clickable:has(.zoom-btn:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+
+        /* Listes d'images et d'axes (RGAA 9.3), sans puces */
+        .list, .chips, .showcase, .explore, .anat { list-style: none; }
+
+        .showcase { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+        .showcase > li:first-child { grid-column: 1 / -1; }
+        .showcase > li:first-child figcaption { font-size: .9rem; }
+
+        .anat { display: grid; gap: 6px; }
+        .anat figure { border-radius: 8px; }
+        .anat figcaption { padding: 3px 8px; font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .anat figure.group-start { box-shadow: -5px 0 0 var(--bg), -6px 0 0 var(--line); }
+
+        .explore { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+        .explore figcaption { display: none; }
+
+        .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 22px; margin-top: 28px; }
+        .list a { display: block; text-decoration: none; }
+        .list figure { cursor: pointer; }
+        .list figure:hover { border-color: var(--accent); transform: translateY(-4px); }
+        .list figcaption { padding: 16px 18px; }
+        .list figcaption h2 { font-family: 'Outfit', sans-serif; color: var(--text); font-size: 1.4rem; margin-bottom: 4px; }
+
+        .message { margin-top: 40px; padding: 18px 20px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--dim); }
+
+        dialog {
+            margin: auto; border: 1px solid var(--line); border-radius: 18px; background: #121217; color: var(--text);
+            width: min(1240px, 94vw); max-height: 94vh; padding: 0; overflow: auto;
+        }
+        dialog::backdrop { background: rgba(0, 0, 0, .75); backdrop-filter: blur(4px); }
+        dialog { color-scheme: dark; }
+        /* Aperçu dans le format choisi : réduit pour tenir dans la fenêtre, proportions gardées */
+        dialog canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; margin: 0 auto; }
+        /* min-width : un fieldset prend sinon la largeur de son contenu et déborde à 320 px (RGAA 10.11) */
+        dialog fieldset { min-width: 0; }
+        dialog .settings { border: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; padding: 14px 18px 0; }
+        dialog .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; border: 0; padding: 0; margin: 0; }
+        dialog .field[hidden], dialog .size-row[hidden] { display: none; }
+        dialog .field.seed { flex: 1 1 16rem; }
+        dialog .field > label:not(.choice), dialog .field > legend { font-size: .78rem; font-weight: 600; color: var(--dim); padding: 0; }
+        dialog .field input[type="text"], dialog .field input[type="number"], dialog .field select {
+            background: var(--bg); color: var(--text); border: 1px solid var(--field-line); border-radius: 10px;
+            padding: 7px 10px; font: .85rem 'Inter', system-ui, sans-serif; max-width: 100%;
+        }
+        dialog .field.seed input { width: 100%; }
+        dialog .field input[type="number"] { width: 7.5rem; }
+        dialog .field :is(input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        dialog .field [aria-invalid="true"] { border-color: var(--warn); }
+        dialog .size-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: flex-end; }
+        dialog .size-row .help { flex-basis: 100%; }
+        dialog .help { color: var(--dim); font-size: .74rem; max-width: 46ch; }
+        dialog .help.error { color: var(--warn); }
+        dialog .choices { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 4px; }
+        dialog .choice { display: inline-flex; gap: 6px; align-items: center; font-size: .85rem; cursor: pointer; }
+        dialog .choice input { accent-color: var(--accent); }
+        dialog .btn[aria-disabled="true"] { opacity: .6; cursor: progress; }
+        dialog .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 18px; }
+        dialog .bar .info { flex: 1 1 20rem; color: var(--dim); font-size: .82rem; }
+        dialog .bar .info b { color: var(--text); }
+        dialog .bar .status { font-size: .82rem; font-weight: 600; }
+        /* Les boutons passent à la ligne ensemble, alignés à droite */
+        dialog .bar .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+        /* Extrait affiché quand le navigateur refuse le presse-papiers */
+        dialog .snippet { padding: 0 18px 18px; }
+        dialog .snippet[hidden] { display: none; }
+        dialog .snippet label { display: block; margin-bottom: 2px; font-size: .82rem; font-weight: 600; }
+        dialog .snippet .help { margin-bottom: 8px; color: var(--dim); font-size: .78rem; }
+        dialog .snippet textarea {
+            display: block; width: 100%; resize: vertical; padding: 10px 12px;
+            background: var(--bg); color: var(--text); border: 1px solid var(--field-line); border-radius: 10px;
+            font: .78rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+        }
+        dialog .snippet textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        @media (max-width: 700px) {
+            .wrap, header.top { padding-left: 16px; padding-right: 16px; }
+            dialog canvas { max-height: 45vh; }
+            .showcase, .list { grid-template-columns: 1fr; }
+            .explore { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+
+<body>
+    <a class="skip-link" href="#app" data-i18n="nav.skip">Aller au contenu</a>
+    <header class="top">
+        <nav aria-label="Navigation principale" data-i18n="nav.label" data-i18n-attr="aria-label">
+            <a class="brand" href="index.html" data-i18n="nav.brand">VisualSeed</a>
+            <a href="index.html" id="nav-galleries" aria-current="page" data-i18n="nav.galleries">Galeries</a>
+            <a href="demo.html" data-i18n="nav.demo">Démo</a>
+            <a href="lab.html" data-i18n="nav.lab">Labo</a>
+        </nav>
+        <div id="locale-switch"></div>
+    </header>
+    <main class="wrap" id="app"></main>
+
+    <dialog id="zoom" aria-label="Agrandissement" data-i18n="zoom.label" data-i18n-attr="aria-label">
+        <canvas id="zoom-canvas" width="1200" height="750" role="img"></canvas>
+        <fieldset class="settings">
+            <legend class="sr-only" data-i18n="zoom.settings">Réglages de l'image</legend>
+            <div class="field seed">
+                <label for="zoom-seed" data-i18n="zoom.seed">Graine</label>
+                <input id="zoom-seed" type="text" spellcheck="false" autocomplete="off" aria-describedby="zoom-seed-help">
+                <p class="help" id="zoom-seed-help" data-i18n="zoom.seedHelp">Tout texte : un titre, une adresse (/blog/…), une date. Une autre graine tire aussi les axes.</p>
+            </div>
+            <div class="field">
+                <label for="zoom-format" data-i18n="zoom.format">Format</label>
+                <select id="zoom-format"></select>
+            </div>
+            <div class="size-row" id="zoom-custom" hidden>
+                <div class="field">
+                    <label for="zoom-width" data-i18n="zoom.width">Largeur (px)</label>
+                    <input id="zoom-width" type="number" min="1" max="8000" step="1" inputmode="numeric" aria-describedby="zoom-size-help">
+                </div>
+                <div class="field">
+                    <label for="zoom-height" data-i18n="zoom.height">Hauteur (px)</label>
+                    <input id="zoom-height" type="number" min="1" max="8000" step="1" inputmode="numeric" aria-describedby="zoom-size-help">
+                </div>
+                <p class="help" id="zoom-size-help"></p>
+            </div>
+            <fieldset class="field">
+                <legend data-i18n="zoom.fileType">Fichier</legend>
+                <div class="choices">
+                    <label class="choice"><input type="radio" name="zoom-type" value="png" checked> <span data-i18n="zoom.typePng">PNG (pixels)</span></label>
+                    <label class="choice"><input type="radio" name="zoom-type" value="svg"> <span data-i18n="zoom.typeSvg">SVG (vectoriel)</span></label>
+                </div>
+            </fieldset>
+            <div class="field" id="zoom-textures-field" hidden>
+                <label class="choice"><input type="checkbox" id="zoom-textures" checked aria-describedby="zoom-textures-help"> <span data-i18n="zoom.textures">Inclure les textures</span></label>
+                <p class="help" id="zoom-textures-help" data-i18n="zoom.texturesHelp">Décochée : fichier entièrement vectoriel, sans grain.</p>
+            </div>
+        </fieldset>
+        <div class="bar">
+            <div class="info" id="zoom-info"></div>
+            <p class="status" id="zoom-status" role="status" aria-live="polite"></p>
+            <div class="buttons">
+                <button class="btn" id="zoom-download" autofocus data-i18n="zoom.download" data-i18n-params='{"type":"PNG"}'>Télécharger PNG</button>
+                <button class="btn" id="zoom-code" data-i18n="zoom.copyCode">Copier le code</button>
+                <button class="btn" id="zoom-lab" data-i18n="zoom.openInLab">Ouvrir dans le Labo</button>
+                <button class="btn primary" id="zoom-close" data-i18n="zoom.close">Fermer</button>
+            </div>
+        </div>
+        <div class="snippet" id="zoom-snippet" hidden>
+            <label for="zoom-snippet-text" data-i18n="zoom.snippetLabel">Code de l'image</label>
+            <p class="help" id="zoom-snippet-help" data-i18n="zoom.snippetHelp">Le navigateur a refusé le presse-papiers. Le code est sélectionné : copiez-le avec Ctrl+C (⌘+C sur Mac).</p>
+            <textarea id="zoom-snippet-text" rows="14" wrap="off" readonly spellcheck="false" aria-describedby="zoom-snippet-help"></textarea>
+        </div>
+    </dialog>
+
+    <script type="module" src="js/pages/gallery.js"></script>
+</body>
+
+</html>

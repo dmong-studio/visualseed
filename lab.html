@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <title data-i18n="lab.pageTitle">VisualSeed — Labo</title>
+    <link rel="stylesheet" href="assets/fonts.css">
+    <style>
+        /* Couleurs de texte choisies pour un contraste d'au moins 4,5:1 sur les fonds du Labo
+           (#0a0a0a à #1d1d22) : --text-2 ≥ 8:1, --text-3 ≥ 6:1. Aucun texte sous 12 px. */
+        :root {
+            --bg: #0a0a0a;
+            --panel: #111;
+            --card: #161618;
+            --field: #1a1a1e;
+            --line: #2a2a2e;
+            --field-line: #6a6a6a; /* bordure des champs : 3:1 au moins sur le panneau et le fond du champ (RGAA 3.3) */
+            --text: #eee;
+            --text-2: #bbb;
+            --text-3: #a0a0a0;
+            --accent: #00ffaa;
+            --warn: #ffb347;
+            --combo: #8fc1ff; /* vue « Combinaison » du générateur */
+            --combo-line: rgba(143, 193, 255, 0.4);
+            --left-w: 320px;
+            --right-w: 360px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* L'attribut hidden l'emporte sur les display des classes (.row, .field…) */
+        [hidden] { display: none !important; }
+
+        html {
+            font-size: 16px;
+        }
+
+        body,
+        html {
+            overflow: hidden;
+            background: var(--bg);
+            height: 100vh;
+            color: #ccc;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            font-size: 0.875rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Texte lu par les lecteurs d'écran mais non affiché */
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+        }
+
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+        /* --- En-tête : titre, navigation, langue --- */
+        .lab-top {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 10px 20px;
+            background: var(--panel);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .lab-top h1 {
+            font-size: 1.15rem;
+            color: #fff;
+            margin-right: auto;
+        }
+
+        .lab-top nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .locale-switch { display: inline-flex; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 99px; overflow: hidden; }
+        .locale-switch button {
+            background: transparent; color: var(--text-2); border: 0; padding: 4px 11px;
+            font: 600 0.8rem 'Outfit', sans-serif; letter-spacing: 0.05em; cursor: pointer;
+        }
+        .locale-switch button:hover { color: #fff; }
+        .locale-switch button[aria-pressed="true"] { background: var(--accent); color: #000; }
+        .locale-switch button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+
+        .back-btn[aria-current="page"] { color: #fff; border-color: var(--accent); }
+
+        /* Lien d'évitement (RGAA 12.7) : hors de l'écran, visible quand il reçoit le focus */
+        .skip-link {
+            position: absolute; left: 12px; top: -100px; z-index: 20;
+            padding: 8px 14px; border-radius: 6px; background: var(--accent); color: #000;
+            font-weight: 700; text-decoration: none;
+        }
+        .skip-link:focus { top: 8px; outline: 2px solid #fff; outline-offset: 2px; }
+
+        /* --- Trois zones : colonne de gauche, image, colonne de droite --- */
+        .lab-layout {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: var(--left-w) 8px minmax(0, 1fr) 8px var(--right-w);
+        }
+
+        .panel {
+            background: var(--panel);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        .panel-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 14px 16px 24px;
+            scrollbar-width: thin;
+        }
+
+        /* Gauche : pas de marge basse, les actions du générateur collent au bord de la colonne */
+        .panel-left .panel-scroll { padding-bottom: 0; }
+
+        .panel-head {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: #141417;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .panel-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+        }
+
+        .panel-title label { color: inherit; }
+
+        /* Poignées de largeur entre les zones */
+        .splitter {
+            background: #0d0d0f;
+            border-left: 1px solid rgba(255, 255, 255, 0.06);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            cursor: col-resize;
+            touch-action: none;
+            position: relative;
+        }
+
+        .splitter::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 2px;
+            height: 36px;
+            transform: translate(-50%, -50%);
+            border-radius: 2px;
+            background: #555;
+        }
+
+        .splitter:hover, .splitter.dragging { background: rgba(0, 255, 170, 0.18); }
+        .splitter:hover::after, .splitter.dragging::after, .splitter:focus-visible::after { background: var(--accent); }
+        .splitter:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+        /* --- Zone de l'image --- */
+        .viewport {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #080808 100%);
+            padding: 12px 16px;
+            gap: 10px;
+        }
+
+        .image-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+        }
+
+        .tool-field {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-field label, .tool-field .tool-label {
+            color: var(--text-2);
+            font-size: 0.85rem;
+        }
+
+        .tool-field input[type="text"] { width: 8rem; }
+        .tool-field input[type="number"] { width: 4.75rem; }
+
+        .tool-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            min-width: 0;
+        }
+
+        /* Annuler / Rétablir : boutons à icône, séparés du reste de la barre */
+        .tool-history { display: flex; gap: 4px; padding-right: 10px; border-right: 1px solid var(--line); }
+        .btn-icon { padding: 6px 8px; }
+        .btn-icon svg {
+            display: block; width: 18px; height: 18px;
+            fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+        }
+        .btn-tool[aria-disabled="true"],
+        .btn-tool[aria-disabled="true"]:hover {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: rgba(0, 255, 170, 0.1);
+            border-color: rgba(0, 255, 170, 0.35);
+        }
+
+        .btn-tool {
+            background: rgba(0, 255, 170, 0.1);
+            border: 1px solid rgba(0, 255, 170, 0.35);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font: 600 0.85rem 'Outfit', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-tool:hover {
+            background: rgba(0, 255, 170, 0.2);
+            border-color: var(--accent);
+        }
+
+        .stage {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .canvas-box {
+            flex: 1 1 0;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #lab-canvas {
+            max-width: 100%;
+            max-height: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06);
+            background: #000;
+        }
+
+        /* Bandeau d'édition du générateur, au-dessus de l'image */
+        .gen-mode-badge {
+            padding: 6px 16px; border-radius: 99px; font-size: 0.9rem; font-weight: 600;
+            background: rgba(0, 0, 0, 0.75); border: 1px solid var(--accent); color: var(--accent);
+            max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .gen-mode-badge.value { border-color: var(--warn); color: var(--warn); }
+        .gen-mode-badge.free { border-color: #888; color: var(--text-2); }
+        .gen-mode-badge.combination { border-color: var(--combo); color: var(--combo); }
+
+        /* Plafond de formes atteint (engine/limits.js) : note sous l'image */
+        .shapes-capped {
+            margin: 0; padding: 6px 12px; border: 1px solid var(--warn); border-radius: 6px;
+            color: var(--warn); background: rgba(0, 0, 0, 0.75); font-size: 0.9rem; max-width: 100%;
+        }
+
+        /* --- Sous l'image : onglets « Aperçu de l'axe » et « JSON » --- */
+        .bottom-panel { flex: 0 0 auto; min-width: 0; }
+        .tabs-row { display: flex; align-items: flex-end; gap: 8px; border-bottom: 1px solid var(--line); }
+        .tabs { display: flex; gap: 2px; margin-right: auto; }
+        .tabs [role="tab"] {
+            background: none; border: 1px solid transparent; border-bottom: none; color: var(--text-2);
+            padding: 6px 14px; font: 600 0.85rem 'Outfit', sans-serif; border-radius: 6px 6px 0 0; cursor: pointer;
+            margin-bottom: -1px;
+        }
+        .tabs [role="tab"]:hover { color: #fff; }
+        .tabs [role="tab"][aria-selected="true"] { color: var(--accent); border-color: var(--line); background: var(--panel); }
+        .tabs-row .btn-tool { margin-bottom: 4px; padding: 3px 10px; font-size: 0.8rem; }
+        .tab-panel {
+            background: rgba(0, 0, 0, 0.55); border: 1px solid var(--line); border-top: none;
+            border-radius: 0 0 8px 8px; padding: 8px 10px;
+        }
+
+        /* Onglet JSON : document à gauche, nom et import à droite */
+        .json-panel:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 280px); gap: 12px; }
+        .json-actions { display: flex; gap: 8px; margin-bottom: 6px; }
+        #json-live {
+            width: 100%;
+            height: 180px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            padding: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--accent);
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            scrollbar-width: thin;
+        }
+        .json-side { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .json-side .field { margin-bottom: 6px; }
+        .json-side .json-import { display: contents; }
+        .json-side textarea { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+        .json-side .btn-secondary { padding: 6px 10px; }
+
+        /* Aperçu en direct de l'axe en cours d'édition */
+        .axis-preview-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.85rem; color: var(--text-2); }
+        .axis-preview-head select { width: auto; padding: 4px 6px; }
+        .axis-preview-hint, .axis-preview-empty { color: var(--text-3); }
+        .axis-preview-empty { font-size: 0.85rem; padding: 4px 0; }
+        .axis-preview-strip { display: flex; gap: 8px; overflow-x: auto; padding-top: 8px; scrollbar-width: thin; }
+        .axis-preview-strip figure {
+            flex: 0 0 150px; margin: 0; cursor: pointer; border: 1px solid var(--line); border-radius: 5px;
+            overflow: hidden; background: #000;
+        }
+        .axis-preview-strip figure:hover { border-color: #888; }
+        /* Bouton de la vignette : contour de focus dessiné à l'intérieur (la figure rogne ce qui dépasse) */
+        .axis-preview-strip .thumb-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+        .axis-preview-strip .thumb-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+        .axis-preview-strip canvas { display: block; width: 100%; height: auto; }
+        .axis-preview-strip figcaption {
+            font-size: 0.8rem; padding: 2px 6px; color: var(--text-2); background: #141416;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .axis-preview-strip figure.base-thumb { border-style: dashed; }
+        .axis-preview-strip figure.editing { border-color: var(--warn); }
+        .axis-preview-strip figure.editing figcaption { color: var(--warn); }
+        .axis-preview-strip figure.base-thumb.editing { border-color: var(--accent); }
+        .axis-preview-strip figure.base-thumb.editing figcaption { color: var(--accent); }
+        /* Vue « Combinaison » : vignette « tirée par la graine », valeur choisie */
+        .axis-preview-strip figure.drawn-thumb { border-style: dashed; }
+        .axis-preview-strip.combination figure.editing { border-color: var(--combo); }
+        .axis-preview-strip.combination figure.editing figcaption { color: var(--combo); }
+
+        /* --- Sections repliables --- */
+        .grp {
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .grp-title { margin-bottom: 10px; }
+        .grp-title:has(+ .grp-body[hidden]) { margin-bottom: 0; }
+
+        .grp-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            background: none;
+            border: 0;
+            padding: 4px 0;
+            cursor: pointer;
+            text-align: left;
+            font: 700 0.8rem 'Outfit', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-2);
+        }
+
+        .grp-toggle:hover { color: #fff; }
+
+        /* Chevron : vers le bas si la section est ouverte, vers la droite sinon */
+        .grp-toggle::before {
+            content: '';
+            flex: 0 0 auto;
+            width: 6px;
+            height: 6px;
+            border: solid currentColor;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+            margin: 0 2px 3px;
+            transition: transform 0.15s;
+        }
+
+        .grp-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); margin-bottom: 0; }
+
+        .grp-count {
+            margin-left: auto;
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 400;
+            color: var(--text-3);
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field label,
+        .field .field-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-2);
+            margin-bottom: 5px;
+        }
+
+        .slider-value { font-size: 0.8rem; color: var(--accent); }
+        .slider-value.muted { color: var(--text-3); }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* Curseur suivi de son champ numérique (lab-strokes.js) : champ vide = option absente,
+           le curseur se place alors sur la valeur par défaut, en retrait */
+        .slider-pair { display: flex; gap: 8px; align-items: center; }
+        .slider-pair input[type="range"] { flex: 1 1 auto; min-width: 0; }
+        .slider-pair input[type="number"] { flex: 0 0 5rem; width: 5rem; padding: 5px 8px; }
+        .slider-pair.unset input[type="range"] { opacity: 0.55; }
+
+        /* Groupes titrés d'une section (« Traits et contours ») */
+        .sub-grp + .sub-grp { margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); }
+        .sub-title {
+            font-size: 0.8rem; font-weight: 600; color: var(--text); margin: 0 0 8px;
+        }
+        .gen-help.field-help { margin: 4px 0 0; }
+        .gen-help.field-note { margin: 4px 0 0; color: #ffd38a; }
+        .custom-color { margin-top: 6px; }
+
+        .color-field { display: flex; gap: 6px; align-items: center; }
+        .color-field input[type="color"] { width: 36px; height: 32px; border: none; padding: 0; cursor: pointer; background: none; flex: 0 0 auto; }
+
+        /* --- Champs --- */
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            background: var(--field);
+            border: 1px solid var(--field-line);
+            color: var(--text);
+            padding: 7px 10px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 0.875rem;
+        }
+
+        input::placeholder, textarea::placeholder { color: #8a8a8a; }
+
+        select option {
+            background: var(--field);
+            color: var(--text);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        input[type="checkbox"] {
+            accent-color: var(--accent);
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            flex: 0 0 auto;
+        }
+
+        input:disabled, select:disabled { opacity: 0.6; cursor: not-allowed; }
+        fieldset[data-edit-lock]:disabled button,
+        fieldset[data-edit-lock]:disabled button:hover { opacity: 0.6; cursor: not-allowed; background: var(--field); color: var(--text-2); }
+
+        /* Retouches bloquées (vue « Combinaison » du générateur) : <fieldset disabled> autour des
+           réglages, sans cadre ni marge ; chaque champ garde son propre état (fond d'un calque
+           superposé, origine sur mesure). :where() laisse les classes (.row…) régler la mise en page. */
+        :where(fieldset[data-edit-lock]) { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+        .edit-locked { margin: 0 0 4px; }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+        }
+
+        .check-row label {
+            margin: 0;
+            font-size: 0.875rem;
+            color: var(--text-2);
+            cursor: pointer;
+        }
+
+        /* --- Formes : utilisées en premier et dépliées, les autres en liste compacte --- */
+        #shapes-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .shape-card {
+            grid-column: 1 / -1;
+            background: var(--card);
+            border: 1px solid #26262c;
+            border-radius: 6px;
+            padding: 10px 12px;
+        }
+
+        .shape-card.disabled {
+            grid-column: auto;
+            background: transparent;
+            padding: 5px 8px;
+        }
+
+        .shape-card .shape-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .shape-card.disabled .shape-header { margin-bottom: 0; }
+        .shape-card.disabled .shape-params { display: none; }
+
+        .shape-card .shape-header label {
+            flex: 1;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.875rem;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .shape-card.disabled .shape-header label { font-weight: 400; color: var(--text-2); }
+
+        .shape-card .shape-params {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 6px;
+        }
+
+        .shape-card .shape-params .mini-field label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-3);
+            margin-bottom: 3px;
+        }
+
+        .shape-card .shape-params input {
+            padding: 4px 6px;
+            font-size: 0.8rem;
+        }
+
+        /* « Variation (0 à 1) » : deuxième ligne de la carte, mention éventuelle dessous */
+        .shape-card .shape-params .mini-field.jitter { grid-column: span 2; }
+        .shape-card .shape-params .field-note,
+        .shape-card .shape-params .field-error { grid-column: 1 / -1; margin: 0; }
+
+        /* --- Calques --- */
+        .layers-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .layers-toolbar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .layers-toolbar.three { grid-template-columns: 1fr 1fr 1fr; }
+        .layers-toolbar .btn-secondary { white-space: nowrap; padding: 7px 4px; font-size: 0.8rem; }
+
+        .layers-hint { margin: 0; }
+
+        .btn-secondary[aria-disabled="true"],
+        .btn-secondary[aria-disabled="true"]:hover {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: var(--field);
+            color: var(--text-2);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 8px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: var(--field);
+            color: #ddd;
+            font: 600 0.85rem 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #202026;
+            color: #fff;
+        }
+
+        .layers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* Calque de la liste : un bouton (aria-pressed sur le calque actif) */
+        .layer-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #26262c;
+            border-radius: 6px;
+            background: var(--card);
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .layer-item.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(0, 255, 170, 0.2) inset;
+        }
+
+        .layer-item .meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .layer-item .meta strong { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .layer-item .meta small {
+            color: var(--text-3);
+            font-size: 0.75rem;
+        }
+
+        .layer-badge {
+            font-size: 0.75rem;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        /* --- Boutons --- */
+        .btn-main {
+            width: 100%;
+            padding: 11px;
+            border-radius: 6px;
+            border: none;
+            background: linear-gradient(135deg, #00ffaa 0%, #00b3ff 100%);
+            color: #000;
+            font: 700 0.9rem 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(0, 255, 170, 0.15);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3a3a3a;
+            border-radius: 10px;
+        }
+
+        /* Calques superposés : réglages du fond désactivés, avec la mention lisible */
+        .bg-overlay-disabled {
+            pointer-events: none;
+            position: relative;
+        }
+        .bg-overlay-disabled > :not(.base-only-note) { opacity: 0.3; }
+        /* Mention en texte réel (et non en contenu CSS : RGAA 10.2), visible sur un calque superposé */
+        .base-only-note { display: none; }
+        .bg-overlay-disabled > .base-only-note {
+            display: block;
+            position: absolute;
+            z-index: 1;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            color: var(--text);
+            background: rgba(17, 17, 17, 0.92);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 2px 8px;
+            white-space: nowrap;
+        }
+
+        /* --- Panneau Générateur --- */
+        .gen-grp { border: 1px solid rgba(0, 255, 170, 0.3); border-radius: 8px; padding: 10px 12px 0; background: #121614; }
+        .gen-grp .grp-toggle { color: var(--accent); }
+        .gen-help { color: var(--text-3); font-size: 0.8rem; margin: 4px 0 8px; line-height: 1.4; }
+        .gen-sub { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); margin: 14px 0 6px; }
+        .gen-grp .btn-secondary { margin-bottom: 6px; }
+        .gen-status { border-radius: 6px; padding: 8px 10px; margin: 6px 0 8px; font-size: 0.8rem; background: #17171b; border-left: 3px solid #666; }
+        .gen-status-base { border-color: var(--accent); }
+        .gen-status-value { border-color: var(--warn); }
+        .gen-status-free { border-color: #888; }
+        .gen-status-combination { border-color: var(--combo); }
+        /* Vue « Combinaison » : un menu par axe */
+        .gen-combo { background: var(--card); border: 1px solid var(--combo-line); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+        .gen-combo .gen-sub { margin-top: 0; color: var(--combo); }
+        .gen-combo .field { margin-bottom: 8px; }
+        .gen-combo .field label { margin-bottom: 3px; }
+        .gen-combo-from { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+        .gen-status b { color: #fff; }
+        .gen-warn { color: var(--warn); margin-top: 4px; }
+        .gen-ok { color: var(--accent); margin-top: 4px; }
+        .gen-notice { color: #ffd38a; margin-top: 4px; background: rgba(255, 179, 71, 0.08); border-radius: 4px; padding: 4px 6px; }
+        .gen-axis { background: var(--card); border: 1px solid #26262c; border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+        .gen-axis-head { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+        .gen-axis-head input { font-weight: 600; min-width: 0; }
+        .gen-axis-head .gen-x { flex: 0 0 28px; }
+        .gen-badge { font-size: 0.75rem; color: var(--text-2); border: 1px solid #3a3a3a; border-radius: 99px; padding: 1px 7px; white-space: nowrap; }
+        .gen-value { display: grid; grid-template-columns: 1fr 64px 28px; gap: 6px; align-items: center; margin-bottom: 4px; }
+        .gen-value input { padding: 4px 6px; }
+        .gen-value-name { text-align: left; background: #1d1d22; border: 1px solid var(--line); color: #ddd; border-radius: 5px; padding: 5px 8px; cursor: pointer; font: inherit; min-width: 0; overflow-wrap: anywhere; }
+        .gen-value-name small { color: var(--text-3); }
+        .gen-value.editing .gen-value-name { border-color: var(--warn); color: #fff; }
+        /* Graine : coupée sur plusieurs lignes plutôt que rognée (RGAA 10.12, espacement du texte) */
+        .gen-seed { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-2); overflow-wrap: anywhere; }
+        /* Vitrine : la graine de chaque image est le bouton qui la rouvre */
+        .gen-shot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 28px; }
+        button.gen-seed {
+            text-align: left; background: #1d1d22; border: 1px solid var(--line); border-radius: 5px;
+            padding: 5px 8px; cursor: pointer; min-width: 0;
+        }
+        button.gen-seed:hover { color: #fff; border-color: #888; }
+        .gen-value.editing button.gen-seed { border-color: var(--combo); color: #fff; }
+        .gen-x { background: none; border: 1px solid #3a3a3a; color: var(--text-2); border-radius: 5px; cursor: pointer; height: 28px; }
+        .gen-x:hover { color: #ff6b6b; border-color: #ff6b6b; }
+        .gen-range { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+        .gen-range label { display: block; font-size: 0.75rem; color: var(--text-3); }
+        .gen-range input { padding: 4px 6px; margin-top: 2px; }
+        /* Actions du générateur fixées en bas de la colonne */
+        .gen-actions {
+            position: sticky; bottom: 0; z-index: 2; margin: 12px -12px 0; padding: 2px 12px 8px;
+            background: #121614; border-top: 1px solid rgba(0, 255, 170, 0.25);
+        }
+        .gen-actions .btn-main { margin-top: 6px; padding: 8px; }
+        .gen-actions .layers-toolbar { margin-top: 6px; }
+        .gen-actions .layers-toolbar .btn-secondary { margin-bottom: 0; }
+
+        /* Fenêtre « Traductions » : original / traduction */
+        .gen-dialog {
+            margin: auto; width: min(860px, 94vw); max-height: 90vh; padding: 18px 20px;
+            background: #121614; color: #ccc; border: 1px solid rgba(0, 255, 170, 0.35); border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        .gen-dialog[open] { display: flex; flex-direction: column; gap: 8px; }
+        .gen-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+        .gen-dialog .gen-help { margin: 0; color: var(--text-3); font-size: 0.85rem; }
+        .gen-dialog-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+        .gen-dialog-head h2 { font-size: 1.1rem; color: var(--accent); }
+        .gen-tr-progress { color: var(--text-2); font-size: 0.85rem; }
+        .gen-tr-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+        .gen-tr-table { width: 100%; border-collapse: collapse; }
+        .gen-tr-table thead th {
+            position: sticky; top: 0; z-index: 1; background: #121614; text-align: left; padding: 6px 8px;
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-2);
+        }
+        .gen-tr-table tbody th { text-align: left; color: #fff; font-size: 0.875rem; padding: 12px 8px 4px; border-top: 1px solid #26262c; }
+        .gen-tr-table td { width: 50%; padding: 4px 8px; vertical-align: top; }
+        .gen-tr-table label { display: block; padding-top: 4px; }
+        .gen-tr-kind { display: block; font-size: 0.8rem; color: var(--text-3); }
+        .gen-tr-original { color: var(--text); }
+        .gen-tr-orphan { color: var(--warn); font-style: italic; }
+        .gen-tr-table textarea { resize: vertical; }
+        .gen-dialog-actions { display: flex; justify-content: flex-end; }
+        .gen-dialog-actions .btn-main { width: auto; margin-top: 4px; padding: 10px 24px; }
+
+        /* Fenêtre des messages et confirmations (lab-dialog.js) */
+        .lab-dialog { width: min(560px, 94vw); }
+        .lab-dialog-body { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; line-height: 1.5; color: var(--text); }
+        .lab-dialog-body p { margin: 0; }
+        .lab-dialog-body ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+        .lab-dialog-body code { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #fff; background: #1d1d22; border-radius: 4px; padding: 1px 6px; }
+        .lab-dialog-body .lab-dialog-done { color: var(--accent); }
+        .lab-dialog-actions { gap: 8px; flex-wrap: wrap; }
+        .lab-dialog-actions .btn-secondary, .lab-dialog-actions .btn-main { width: auto; margin-top: 4px; padding: 10px 18px; text-decoration: none; text-align: center; }
+        /* Erreur de saisie sous un champ */
+        .field-error { color: #ff8a80; font-size: 0.8rem; margin: 4px 0 6px; line-height: 1.4; }
+        .field-error[hidden] { display: none; }
+
+        /* Fenêtre « Exporter l'image » : aperçu à gauche, réglages à droite */
+        .export-dialog { width: min(760px, 94vw); }
+        .export-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); gap: 18px; align-items: start; }
+        .export-preview-box { display: flex; align-items: center; justify-content: center; min-height: 240px; background: #0a0a0a; border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+        #export-preview { max-width: 100%; height: auto; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
+        .export-settings fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+        .export-settings legend { font-size: 0.85rem; color: var(--text-2); margin-bottom: 4px; }
+        .export-custom { margin-bottom: 10px; }
+        .export-size-help { grid-column: 1 / -1; margin-top: -6px; }
+        .export-size-help.error { color: #ff8a80; }
+        .export-status { min-height: 1.4em; color: var(--accent); font-size: 0.85rem; }
+        .export-actions { gap: 8px; }
+        .export-actions .btn-secondary { width: auto; margin-top: 4px; padding: 10px 18px; }
+        @media (max-width: 640px) { .export-body { grid-template-columns: 1fr; } }
+
+        /* Fenêtre étroite (moins de 1 000 px, dont un écran de 1 400 px zoomé à 200 %) : les zones
+           s'empilent dans l'ordre de la page (calques et générateur, image, réglages du calque),
+           sans poignées, et la page défile (RGAA 10.4 et 10.11) */
+        .zone-bar { display: none; }
+        @media (max-width: 999px) {
+            html, body { height: auto; overflow: visible; }
+            body { min-height: 100vh; }
+            .lab-top { flex-wrap: wrap; }
+            .lab-layout { display: flex; flex-direction: column; flex: none; }
+            .splitter { display: none; }
+            .panel-scroll { flex: none; overflow: visible; }
+            .stage { flex: none; }
+            .canvas-box { flex: none; height: min(60vh, 70vw); }
+            /* La page défile : les actions du générateur ne restent plus collées en bas de l'écran */
+            .gen-actions { position: static; }
+            /* Barre des zones, fixée en bas de l'écran ; la page garde de la place pour elle */
+            body { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+            .zone-bar {
+                display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+                background: var(--panel); border-top: 1px solid rgba(0, 255, 170, 0.35);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .zone-bar a {
+                flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px;
+                color: var(--text); text-decoration: none; font-weight: 600;
+            }
+            .zone-bar a + a { border-left: 1px solid var(--line); }
+            .zone-bar a:hover { color: var(--accent); }
+            .zone-bar a:focus-visible { outline-offset: -3px; }
+        }
+        @media (max-width: 640px) {
+            .json-panel:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+        }
+
+        /* Téléphone, tablette, fenêtre étroite : cibles d'au moins 44 px pour un doigt, et texte
+           des champs en 16 px (en dessous, Safari sur iPhone agrandit la page quand on touche un
+           champ). !important : ces règles l'emportent sur les tailles fixées classe par classe. */
+        @media (max-width: 999px), (pointer: coarse) {
+            button, select, summary, [role="tab"],
+            input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { min-height: 44px !important; }
+            input, select, textarea { font-size: 16px !important; }
+            .back-btn { display: inline-flex; align-items: center; min-height: 44px; }
+            .locale-switch button, .gen-x, .btn-icon, input[type="color"] { min-width: 44px; }
+            /* Colonne des « × » élargie avec eux, pour qu'ils restent dans le cadre de l'axe */
+            .gen-value { grid-template-columns: minmax(0, 1fr) 64px 44px; }
+            .gen-shot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 44px; }
+            .gen-axis-head .gen-x { flex: 0 0 44px; }
+            input[type="range"] { height: 44px; }
+            input[type="checkbox"] { width: 24px; height: 24px; }
+            /* L'étiquette d'une case prend toute la hauteur de la ligne : on peut la toucher aussi */
+            .check-row { min-height: 44px; }
+            .check-row label { align-self: stretch; display: flex; align-items: center; }
+        }
+    </style>
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="nav.skip">Aller au contenu</a>
+    <header>
+        <div class="lab-top">
+            <h1><span aria-hidden="true">⚡</span> <span data-i18n="lab.heading">VisualSeed · Labo</span></h1>
+            <nav aria-label="Navigation principale" data-i18n="nav.label" data-i18n-attr="aria-label">
+                <a href="index.html" class="back-btn" data-i18n="nav.galleries">Galeries</a>
+                <a href="demo.html" class="back-btn" data-i18n="nav.demo">Démo</a>
+                <a href="lab.html" class="back-btn" aria-current="page" data-i18n="nav.lab">Labo</a>
+            </nav>
+            <div id="locale-switch"></div>
+        </div>
+    </header>
+
+    <!-- Fenêtre étroite (téléphone) : barre fixe en bas de l'écran, liens vers les trois zones.
+         Placée avant main : l'ordre de la page ne change pas, la barre est masquée au-delà de 1 000 px. -->
+    <nav class="zone-bar" aria-label="Zones du Labo" data-i18n="lab.zones.label" data-i18n-attr="aria-label">
+        <a href="#panel-left" data-i18n="lab.zones.layers">Calques</a>
+        <a href="#viewport" data-i18n="lab.zones.image">Image</a>
+        <a href="#panel-right" data-i18n="lab.zones.settings">Réglages</a>
+    </nav>
+
+    <main class="lab-layout" id="main">
+        <!-- GAUCHE : calques, puis générateur -->
+        <section class="panel panel-left" id="panel-left" aria-label="Calques et générateur" data-i18n="lab.panels.left" data-i18n-attr="aria-label">
+            <div class="panel-scroll">
+                <!-- CALQUES -->
+                <div class="grp" role="group" aria-labelledby="h-layers">
+                    <h2 id="h-layers" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-layers"><span data-i18n="lab.layers.title">Calques</span></button></h2>
+                    <div id="sec-layers" class="grp-body layers-panel">
+                        <fieldset class="layers-toolbar three" data-edit-lock role="none">
+                            <button type="button" class="btn-secondary" id="add-layer" data-i18n="lab.layers.add">+ Ajouter</button>
+                            <button type="button" class="btn-secondary" id="duplicate-layer" data-i18n="lab.layers.duplicate">Dupliquer</button>
+                            <button type="button" class="btn-secondary" id="remove-layer" data-i18n="lab.layers.remove">− Supprimer</button>
+                        </fieldset>
+                        <!-- Déplacement du calque actif dans la pile : aria-disabled (et non disabled)
+                             pour que le focus reste sur le bouton arrivé en bout de pile -->
+                        <div class="layers-toolbar">
+                            <button type="button" class="btn-secondary" id="move-layer-up"><span aria-hidden="true">↑ </span><span data-i18n="lab.layers.moveUp">Monter</span></button>
+                            <button type="button" class="btn-secondary" id="move-layer-down"><span aria-hidden="true">↓ </span><span data-i18n="lab.layers.moveDown">Descendre</span></button>
+                        </div>
+                        <p id="layers-order-hint" class="gen-help layers-hint" data-i18n="lab.layers.orderHint">Le haut de la liste est le dessus de l'image ; le calque de base reste en bas.</p>
+                        <p id="layers-order-locked" class="gen-help layers-hint" data-i18n="lab.layers.orderLocked" hidden>L'ordre des calques se règle dans la base.</p>
+                        <div id="layers-list" class="layers-list"></div>
+                        <p id="layers-status" class="sr-only" aria-live="polite"></p>
+                    </div>
+                </div>
+
+                <!-- GÉNÉRATEUR -->
+                <div class="grp gen-grp" role="group" aria-labelledby="h-generator">
+                    <h2 id="h-generator" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-generator"><span data-i18n="labGenerator.title">Générateur</span></button></h2>
+                    <div id="sec-generator" class="grp-body">
+                        <div id="gen-body"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="splitter" id="split-left" data-side="left" role="separator" aria-orientation="vertical" tabindex="0" aria-controls="panel-left"
+            aria-label="Largeur de la colonne des calques et du générateur" data-i18n="lab.split.left" data-i18n-attr="aria-label"></div>
+
+        <!-- CENTRE : barre d'outils, image, onglets -->
+        <div class="viewport" id="viewport">
+            <div class="image-toolbar" role="group" aria-label="Réglages de l'image" data-i18n="lab.toolbar.label" data-i18n-attr="aria-label">
+                <!-- Deux groupes : quand la place manque, le second (taille, export) passe à la ligne entier -->
+                <div class="tool-group">
+                    <!-- Annuler / Rétablir (lab-history.js) : nom, info-bulle et raccourcis posés par
+                         le script ; aria-disabled (et non disabled) pour garder le focus en bout d'historique -->
+                    <div class="tool-history">
+                        <button type="button" class="btn-tool btn-icon" id="history-undo" aria-disabled="true" aria-label="Annuler la dernière retouche">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                        </button>
+                        <button type="button" class="btn-tool btn-icon" id="history-redo" aria-disabled="true" aria-label="Rétablir la retouche annulée">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+                        </button>
+                        <p id="history-status" class="sr-only" aria-live="polite"></p>
+                    </div>
+                    <div class="tool-field">
+                        <label for="p-seed" data-i18n="lab.general.seed">Graine</label>
+                        <input type="text" id="p-seed" placeholder="Ex. : NebulaNight42" data-i18n="lab.general.seedPlaceholder" data-i18n-attr="placeholder">
+                    </div>
+                    <button type="button" class="btn-tool" id="regenerate"><span aria-hidden="true">⚡</span> <span data-i18n="lab.regenerate">Nouvelle graine</span></button>
+                </div>
+                <div class="tool-group">
+                    <div class="tool-field" role="group" aria-labelledby="lbl-size">
+                        <span class="tool-label" id="lbl-size" data-i18n="lab.general.size">Taille</span>
+                        <input type="number" id="p-canvas-width" value="1280" min="100" max="8000" aria-label="Largeur (pixels)" data-i18n="lab.general.width" data-i18n-attr="aria-label">
+                        <span aria-hidden="true">×</span>
+                        <input type="number" id="p-canvas-height" value="800" min="100" max="8000" aria-label="Hauteur (pixels)" data-i18n="lab.general.height" data-i18n-attr="aria-label">
+                    </div>
+                    <button type="button" class="btn-tool" id="export-image" aria-haspopup="dialog"><span aria-hidden="true">⤓</span> <span data-i18n="lab.export.button">Exporter</span></button>
+                </div>
+            </div>
+
+            <div class="stage">
+                <div id="gen-mode-badge" class="gen-mode-badge" hidden></div>
+                <div class="canvas-box">
+                    <canvas id="lab-canvas" width="1280" height="800" role="img"></canvas>
+                </div>
+                <p id="shapes-capped" class="shapes-capped" hidden></p>
+            </div>
+
+            <div class="bottom-panel">
+                <div class="tabs-row">
+                    <div class="tabs" role="tablist" aria-label="Sous l'image" data-i18n="lab.tabs.label" data-i18n-attr="aria-label">
+                        <button type="button" role="tab" id="tab-axis" data-tab="axis" aria-controls="axis-preview" aria-selected="true"><span data-i18n="axisPreview.title">Aperçu de l'axe</span></button>
+                        <button type="button" role="tab" id="tab-json" data-tab="json" aria-controls="json-panel" aria-selected="false" tabindex="-1"><span data-i18n="lab.tabs.json">JSON</span></button>
+                    </div>
+                    <button type="button" class="btn-tool" id="bottom-toggle" aria-expanded="true" aria-controls="bottom-panels">Masquer</button>
+                </div>
+                <div id="bottom-panels">
+                    <div id="axis-preview" class="tab-panel axis-preview" role="tabpanel" aria-labelledby="tab-axis"></div>
+                    <div id="json-panel" class="tab-panel json-panel" role="tabpanel" aria-labelledby="tab-json" hidden>
+                        <div class="json-main">
+                            <div class="json-actions">
+                                <button type="button" id="copy-json" class="btn-tool" data-i18n="lab.json.copyName" data-i18n-attr="title,aria-label">
+                                    <span aria-hidden="true">📋</span> <span class="txt" data-i18n="lab.json.copy">Copier</span>
+                                </button>
+                                <button type="button" id="download-json" class="btn-tool" data-i18n="lab.json.downloadName" data-i18n-attr="title,aria-label">
+                                    <span aria-hidden="true">💾</span> <span class="txt" data-i18n="lab.json.download">Télécharger</span>
+                                </button>
+                            </div>
+                            <!-- tabindex : la zone défile, elle doit s'atteindre au clavier (RGAA 7.3) -->
+                            <pre id="json-live" tabindex="0">// …</pre>
+                        </div>
+                        <div class="json-side">
+                            <div class="field">
+                                <label for="p-id" data-i18n="lab.json.docName">Nom du document</label>
+                                <input type="text" id="p-id" placeholder="Ex. : graph-nebula" data-i18n="lab.json.docNamePlaceholder" data-i18n-attr="placeholder">
+                            </div>
+                            <div class="check-row">
+                                <input type="checkbox" id="p-show-debug">
+                                <label for="p-show-debug" data-i18n="lab.json.showName">Afficher le nom sur l'image</label>
+                            </div>
+                            <!-- display: contents : le champ et le bouton restent deux éléments de la colonne -->
+                            <fieldset class="json-import" data-edit-lock role="none">
+                                <div class="field">
+                                    <label for="json-import" data-i18n="lab.import.title">Importer un JSON</label>
+                                    <textarea id="json-import" rows="3" data-i18n="lab.import.placeholder" data-i18n-attr="placeholder"
+                                        placeholder='{"seed":"…", "options":{…}} ou {"seed":"…", "layers":[…]}'></textarea>
+                                    <p id="json-import-error" class="field-error" hidden></p>
+                                </div>
+                                <button type="button" class="btn-secondary" id="apply-json" data-i18n="lab.import.apply">Appliquer le JSON</button>
+                            </fieldset>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="splitter" id="split-right" data-side="right" role="separator" aria-orientation="vertical" tabindex="0" aria-controls="panel-right"
+            aria-label="Largeur de la colonne des réglages du calque" data-i18n="lab.split.right" data-i18n-attr="aria-label"></div>
+
+        <!-- DROITE : réglages du calque actif -->
+        <section class="panel panel-right" id="panel-right" aria-label="Réglages du calque actif" data-i18n="lab.panels.right" data-i18n-attr="aria-label">
+            <div class="panel-head">
+                <h2 id="h-active" class="panel-title"><label for="layer-active-select" data-i18n="lab.layers.active">Calque actif</label></h2>
+                <select id="layer-active-select"></select>
+                <!-- Vue « Combinaison » du générateur : réglages désactivés (lab.js, refreshEditLock) -->
+                <p id="edit-locked" class="gen-help edit-locked" data-i18n="lab.editLocked" hidden>Image composée telle que la galerie la dessine. Pour retoucher, ouvrez une valeur ou la base.</p>
+                <fieldset class="row" data-edit-lock role="none">
+                    <div class="field">
+                        <label for="p-layer-opacity" data-i18n="lab.layers.opacity">Opacité du calque</label>
+                        <input type="range" id="p-layer-opacity" value="100" min="0" max="100">
+                    </div>
+                    <div class="field">
+                        <label for="p-layer-blend" data-i18n="lab.layers.blend">Mode de fusion</label>
+                        <select id="p-layer-blend">
+                            <!-- Rempli par lab.js depuis VisualSeed.BLEND_MODES -->
+                        </select>
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="panel-scroll">
+                <!-- COULEURS -->
+                <div class="grp" role="group" aria-labelledby="h-colors">
+                    <h3 id="h-colors" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-colors"><span data-i18n="lab.colors.title">Couleurs</span></button></h3>
+                    <fieldset id="sec-colors" class="grp-body" data-edit-lock role="none">
+                        <div class="field">
+                            <label for="p-palette" data-i18n="lab.general.palette">Palette</label>
+                            <select id="p-palette">
+                                <option value="none" data-i18n="lab.general.noPalette">Aucune</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="field" id="bg-color-grp">
+                                <span class="base-only-note" data-i18n="lab.layers.baseOnly">Calque de base uniquement</span>
+                                <label for="p-bg" data-i18n="lab.general.background">Couleur de fond</label>
+                                <div class="color-field">
+                                    <input type="color" id="p-bg-picker" value="#0a0a0c" data-i18n="lab.general.backgroundPicker" data-i18n-attr="aria-label">
+                                    <input type="text" id="p-bg" value="#0a0a0c" placeholder="Palette" data-i18n="lab.general.backgroundPlaceholder" data-i18n-attr="placeholder">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="p-accentcolor" data-i18n="lab.general.accent">Couleur d'accent</label>
+                                <div class="color-field">
+                                    <input type="color" id="p-accentcolor-picker" value="#00ffaa" data-i18n="lab.general.accentPicker" data-i18n-attr="aria-label">
+                                    <input type="text" id="p-accentcolor" placeholder="Auto" data-i18n="lab.general.auto" data-i18n-attr="placeholder">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="field">
+                                <label for="p-hue" data-i18n="lab.general.hue">Teinte de base (0 à 360)</label>
+                                <div class="color-field">
+                                    <input type="color" id="p-hue-picker" value="#ff0000" data-i18n="lab.general.huePicker" data-i18n-attr="aria-label">
+                                    <input type="number" id="p-hue" value="" min="0" max="360" placeholder="Auto" data-i18n="lab.general.auto" data-i18n-attr="placeholder">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="p-fgcolor" data-i18n="lab.general.foreground">Couleur d'avant-plan</label>
+                                <div class="color-field">
+                                    <input type="color" id="p-fgcolor-picker" value="#cccccc" data-i18n="lab.general.foregroundPicker" data-i18n-attr="aria-label">
+                                    <input type="text" id="p-fgcolor" placeholder="Auto" data-i18n="lab.general.auto" data-i18n-attr="placeholder">
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- DENSITÉ ET TAILLES -->
+                <div class="grp" role="group" aria-labelledby="h-sizes">
+                    <h3 id="h-sizes" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-sizes"><span data-i18n="lab.sizes.title">Densité et tailles</span></button></h3>
+                    <fieldset id="sec-sizes" class="grp-body" data-edit-lock role="none">
+                        <div class="field">
+                            <label for="p-density" data-i18n="lab.general.density">Densité (1 à 1000)</label>
+                            <input type="range" id="p-density" value="12" min="1" max="1000">
+                            <span id="p-density-val" class="slider-value">12</span>
+                        </div>
+                        <div class="row-3">
+                            <div class="field">
+                                <label for="p-size-small" data-i18n="lab.sizes.small">Petite ×</label>
+                                <input type="range" id="p-size-small" value="50" min="5" max="100" step="5">
+                                <span id="p-size-small-val" class="slider-value muted">0.5</span>
+                            </div>
+                            <div class="field">
+                                <label for="p-size-medium" data-i18n="lab.sizes.medium">Moyenne ×</label>
+                                <input type="range" id="p-size-medium" value="100" min="30" max="300" step="10">
+                                <span id="p-size-medium-val" class="slider-value muted">1.0</span>
+                            </div>
+                            <div class="field">
+                                <label for="p-size-large" data-i18n="lab.sizes.large">Grande ×</label>
+                                <input type="range" id="p-size-large" value="150" min="100" max="800" step="10">
+                                <span id="p-size-large-val" class="slider-value muted">1.5</span>
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- DISPOSITION -->
+                <div class="grp" role="group" aria-labelledby="h-layout">
+                    <h3 id="h-layout" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-layout"><span data-i18n="lab.layout.title">Disposition</span></button></h3>
+                    <fieldset id="sec-layout" class="grp-body" data-edit-lock role="none">
+                        <div class="field">
+                            <label for="p-layout" data-i18n="lab.layout.mode">Mode</label>
+                            <select id="p-layout">
+                                <!-- Rempli par lab.js depuis VisualSeed.LAYOUT_MODES -->
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="field">
+                                <label for="p-cols" data-i18n="lab.layout.cols">Colonnes</label>
+                                <input type="number" id="p-cols" value="10" min="1" max="30">
+                            </div>
+                            <div class="field">
+                                <label for="p-rows" data-i18n="lab.layout.rows">Lignes</label>
+                                <input type="number" id="p-rows" value="10" min="1" max="30">
+                            </div>
+                        </div>
+                        <!-- Grille flottante (gridJitter) : grisée hors des grilles (lab-strokes.js) -->
+                        <div class="field">
+                            <label for="p-grid-jitter" data-i18n="lab.strokes.gridJitter">Grille flottante (0 à 1)</label>
+                            <div class="slider-pair">
+                                <input type="range" id="p-grid-jitter-range" min="0" max="1" step="0.05" value="0" data-i18n="lab.strokes.gridJitterRange" data-i18n-attr="aria-label" aria-label="Grille flottante (curseur)">
+                                <input type="number" id="p-grid-jitter" min="0" max="1" step="0.05" placeholder="0" aria-describedby="p-grid-jitter-help">
+                            </div>
+                            <p class="gen-help field-help" id="p-grid-jitter-help" data-i18n="lab.strokes.gridJitterHelp">Grilles seulement ; vide : 0 (grille souple : 0,5).</p>
+                            <p class="field-error" id="p-grid-jitter-error" hidden></p>
+                            <p class="gen-help field-note" id="p-grid-jitter-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                        </div>
+                        <div class="row">
+                            <div class="field">
+                                <label for="p-origin" data-i18n="lab.layout.origin">Origine</label>
+                                <select id="p-origin">
+                                    <!-- Rempli par lab.js depuis VisualSeed.ORIGIN_ANCHORS -->
+                                </select>
+                            </div>
+                            <div class="field" role="group" aria-labelledby="lbl-origin-xy">
+                                <span class="field-label" id="lbl-origin-xy" data-i18n="lab.layout.originXY">Origine X / Y (0 → 1)</span>
+                                <div class="color-field">
+                                    <input type="number" id="p-origin-x" value="0.5" step="0.05" aria-label="X">
+                                    <input type="number" id="p-origin-y" value="0.5" step="0.05" aria-label="Y">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="field">
+                                <label for="p-layout-rotation" data-i18n="lab.layout.rotation">Rotation de la disposition (°)</label>
+                                <input type="number" id="p-layout-rotation" value="0" step="5">
+                            </div>
+                            <div class="field">
+                                <label for="p-layout-scale" data-i18n="lab.layout.scale">Échelle de la disposition</label>
+                                <input type="number" id="p-layout-scale" value="1" min="0" step="0.1">
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- ROTATION -->
+                <div class="grp" role="group" aria-labelledby="h-rotation">
+                    <h3 id="h-rotation" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-rotation"><span data-i18n="lab.rotation.title">Rotation</span></button></h3>
+                    <fieldset id="sec-rotation" class="grp-body" data-edit-lock role="none">
+                        <div class="row">
+                            <div class="field">
+                                <label for="p-rotmode" data-i18n="lab.rotation.mode">Mode de rotation</label>
+                                <select id="p-rotmode">
+                                    <option value="random" data-i18n="params.rotations.random">Aléatoire</option>
+                                    <option value="straight" data-i18n="params.rotations.straight">90° uniquement</option>
+                                    <option value="fixed" data-i18n="params.rotations.fixed">Angles fixes</option>
+                                    <option value="none" data-i18n="params.rotations.none">Aucune</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="p-rotangles" data-i18n="lab.rotation.angles">Angles fixes</label>
+                                <input type="text" id="p-rotangles" placeholder="[0, 45, 90]">
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- STYLES -->
+                <div class="grp" role="group" aria-labelledby="h-styles">
+                    <h3 id="h-styles" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-styles"><span data-i18n="lab.styles.title">Styles de rendu</span></button></h3>
+                    <fieldset id="sec-styles" class="grp-body" data-edit-lock role="none">
+                        <div class="row">
+                            <div class="check-row">
+                                <input type="checkbox" id="p-fill" checked>
+                                <label for="p-fill" data-i18n="lab.styles.fill">Remplissage</label>
+                            </div>
+                            <div class="check-row">
+                                <input type="checkbox" id="p-outline">
+                                <label for="p-outline" data-i18n="lab.styles.outline">Contour</label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="check-row">
+                                <input type="checkbox" id="p-shadow">
+                                <label for="p-shadow" data-i18n="lab.styles.shadow">Ombres</label>
+                            </div>
+                            <div class="check-row">
+                                <input type="checkbox" id="p-opacity" checked>
+                                <label for="p-opacity" data-i18n="lab.styles.opacity">Opacité variable</label>
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- TRAITS ET CONTOURS (lab-strokes.js) : un champ vide n'écrit rien dans le calque ;
+                     une valeur que le champ ne sait pas montrer (plage, choix) est gardée telle quelle
+                     tant que l'on ne change pas ce champ (mention « Valeur variable ») -->
+                <div class="grp" role="group" aria-labelledby="h-strokes">
+                    <h3 id="h-strokes" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-strokes"><span data-i18n="lab.strokes.title">Traits et contours</span></button></h3>
+                    <fieldset id="sec-strokes" class="grp-body" data-edit-lock role="none">
+                        <div class="sub-grp" role="group" aria-labelledby="h-strokes-lines">
+                            <h4 id="h-strokes-lines" class="sub-title" data-i18n="lab.strokes.lines">Traits</h4>
+                            <div class="field">
+                                <label for="p-line-width" data-i18n="lab.strokes.lineWidth">Épaisseur</label>
+                                <div class="slider-pair">
+                                    <input type="range" id="p-line-width-range" min="0.25" max="12" step="0.25" value="1" data-i18n="lab.strokes.lineWidthRange" data-i18n-attr="aria-label" aria-label="Épaisseur (curseur)">
+                                    <input type="number" id="p-line-width" min="0" step="0.05" placeholder="1">
+                                </div>
+                                <p class="field-error" id="p-line-width-error" hidden></p>
+                                <p class="gen-help field-note" id="p-line-width-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                            </div>
+                            <div class="row">
+                                <div class="field">
+                                    <label for="p-line-dash" data-i18n="lab.strokes.lineDash">Pointillés</label>
+                                    <input type="text" id="p-line-dash" placeholder="[8, 4]" aria-describedby="p-line-dash-help">
+                                </div>
+                                <div class="field">
+                                    <label for="p-line-cap" data-i18n="lab.strokes.lineCap">Bout des traits</label>
+                                    <select id="p-line-cap">
+                                        <option value="" data-i18n="lab.strokes.capButt">Plat (par défaut)</option>
+                                        <option value="round" data-i18n="lab.strokes.capRound">Arrondi</option>
+                                        <option value="square" data-i18n="lab.strokes.capSquare">Carré</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="gen-help field-help" id="p-line-dash-help" data-i18n="lab.strokes.lineDashHelp">Pointillés : longueurs trait, espace… ; vide : trait plein.</p>
+                            <p class="field-error" id="p-line-dash-error" hidden></p>
+                            <p class="gen-help field-note" id="p-line-dash-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                            <p class="gen-help field-note" id="p-line-cap-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                        </div>
+
+                        <div class="sub-grp" role="group" aria-labelledby="h-strokes-outline">
+                            <h4 id="h-strokes-outline" class="sub-title" data-i18n="lab.strokes.outline">Contour</h4>
+                            <div class="field">
+                                <label for="p-outline-color" data-i18n="lab.strokes.outlineColor">Couleur du contour</label>
+                                <select id="p-outline-color" data-color-menu="outline">
+                                    <option value="" data-i18n="lab.strokes.shapeColor">Couleur de la forme (par défaut)</option>
+                                    <option value="background" data-i18n="lab.strokes.roleBackground">Fond (palette)</option>
+                                    <option value="accent" data-i18n="lab.strokes.roleAccent">Accent (palette)</option>
+                                    <option value="foreground" data-i18n="lab.strokes.roleForeground">Avant-plan (palette)</option>
+                                    <option value="base" data-i18n="lab.strokes.roleBase">Base (palette)</option>
+                                    <option value="custom" data-i18n="lab.strokes.customColor">Couleur choisie</option>
+                                </select>
+                                <div class="color-field custom-color" id="p-outline-color-custom" hidden>
+                                    <input type="color" id="p-outline-color-picker" value="#000000" data-i18n="lab.strokes.outlinePicker" data-i18n-attr="aria-label" aria-label="Couleur du contour (sélecteur)">
+                                    <input type="text" id="p-outline-color-text" placeholder="#rrggbb, rgb(…)" data-i18n="lab.strokes.outlineCode" data-i18n-attr="aria-label" aria-label="Couleur du contour (code)">
+                                </div>
+                                <p class="field-error" id="p-outline-color-text-error" hidden></p>
+                                <p class="gen-help field-note" id="p-outline-color-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                            </div>
+                            <div class="field">
+                                <label for="p-outline-shade" data-i18n="lab.strokes.outlineShade">Nuance du contour (−1 à 1)</label>
+                                <div class="slider-pair">
+                                    <input type="range" id="p-outline-shade-range" min="-1" max="1" step="0.05" value="0" data-i18n="lab.strokes.outlineShadeRange" data-i18n-attr="aria-label" aria-label="Nuance du contour (curseur)">
+                                    <input type="number" id="p-outline-shade" min="-1" max="1" step="0.05" placeholder="0" aria-describedby="p-outline-shade-help">
+                                </div>
+                                <p class="gen-help field-help" id="p-outline-shade-help" data-i18n="lab.strokes.outlineShadeHelp">Négatif : plus sombre ; −0,4 = 40 % vers le noir.</p>
+                                <p class="field-error" id="p-outline-shade-error" hidden></p>
+                                <p class="gen-help field-note" id="p-outline-shade-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                            </div>
+                        </div>
+
+                        <div class="sub-grp" role="group" aria-labelledby="h-strokes-shadow">
+                            <h4 id="h-strokes-shadow" class="sub-title" data-i18n="lab.strokes.shadow">Ombre</h4>
+                            <div class="field">
+                                <label for="p-shadow-color" data-i18n="lab.strokes.shadowColor">Couleur de l'ombre</label>
+                                <select id="p-shadow-color" data-color-menu="shadow">
+                                    <option value="" data-i18n="lab.strokes.shadowBlack">Noir à 50 % (par défaut)</option>
+                                    <option value="fill" data-i18n="lab.strokes.shadowFill">Couleur de la forme (lueur)</option>
+                                    <option value="custom" data-i18n="lab.strokes.customColor">Couleur choisie</option>
+                                </select>
+                                <div class="color-field custom-color" id="p-shadow-color-custom" hidden>
+                                    <input type="color" id="p-shadow-color-picker" value="#000000" data-i18n="lab.strokes.shadowPicker" data-i18n-attr="aria-label" aria-label="Couleur de l'ombre (sélecteur)">
+                                    <input type="text" id="p-shadow-color-text" placeholder="#rrggbb, rgb(…)" data-i18n="lab.strokes.shadowCode" data-i18n-attr="aria-label" aria-label="Couleur de l'ombre (code)">
+                                </div>
+                                <p class="field-error" id="p-shadow-color-text-error" hidden></p>
+                                <p class="gen-help field-note" id="p-shadow-color-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                            </div>
+                            <div class="field">
+                                <label for="p-shadow-offset" data-i18n="lab.strokes.shadowOffset">Décalage</label>
+                                <div class="slider-pair">
+                                    <input type="range" id="p-shadow-offset-range" min="0" max="30" step="1" value="5" data-i18n="lab.strokes.shadowOffsetRange" data-i18n-attr="aria-label" aria-label="Décalage (curseur)">
+                                    <input type="number" id="p-shadow-offset" step="1" placeholder="5" aria-describedby="p-shadow-offset-help">
+                                </div>
+                                <p class="gen-help field-help" id="p-shadow-offset-help" data-i18n="lab.strokes.shadowOffsetHelp">0 = lueur autour de la forme.</p>
+                                <p class="field-error" id="p-shadow-offset-error" hidden></p>
+                                <p class="gen-help field-note" id="p-shadow-offset-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                            </div>
+                            <div class="field">
+                                <label for="p-shadow-blur" data-i18n="lab.strokes.shadowBlur">Flou</label>
+                                <div class="slider-pair">
+                                    <input type="range" id="p-shadow-blur-range" min="0" max="50" step="1" value="15" data-i18n="lab.strokes.shadowBlurRange" data-i18n-attr="aria-label" aria-label="Flou (curseur)">
+                                    <input type="number" id="p-shadow-blur" min="0" step="1" placeholder="15">
+                                </div>
+                                <p class="field-error" id="p-shadow-blur-error" hidden></p>
+                                <p class="gen-help field-note" id="p-shadow-blur-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                            </div>
+                            <!-- outlineShadow: false (cochée) ; décochée : option retirée -->
+                            <div class="check-row">
+                                <input type="checkbox" id="p-outline-shadow" aria-describedby="p-outline-shadow-help">
+                                <label for="p-outline-shadow" data-i18n="lab.strokes.outlineShadow">Contour sans ombre (formes remplies)</label>
+                            </div>
+                            <p class="gen-help field-help" id="p-outline-shadow-help" data-i18n="lab.strokes.outlineShadowHelp">Seul le remplissage projette l'ombre : la forme ne paraît plus creusée. Un contour seul garde la sienne.</p>
+                            <p class="gen-help field-note" id="p-outline-shadow-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                        </div>
+
+                        <div class="sub-grp" role="group" aria-labelledby="h-strokes-fill">
+                            <h4 id="h-strokes-fill" class="sub-title" data-i18n="lab.strokes.fill">Aplat du calque</h4>
+                            <div class="field">
+                                <label for="p-layer-fill" data-i18n="lab.strokes.layerFill">Couleur de l'aplat</label>
+                                <select id="p-layer-fill" data-color-menu="fill">
+                                    <option value="" data-i18n="lab.strokes.noFill">Aucun (par défaut)</option>
+                                    <option value="background" data-i18n="lab.strokes.roleBackground">Fond (palette)</option>
+                                    <option value="accent" data-i18n="lab.strokes.roleAccent">Accent (palette)</option>
+                                    <option value="foreground" data-i18n="lab.strokes.roleForeground">Avant-plan (palette)</option>
+                                    <option value="base" data-i18n="lab.strokes.roleBase">Base (palette)</option>
+                                    <option value="custom" data-i18n="lab.strokes.customColor">Couleur choisie</option>
+                                </select>
+                                <div class="color-field custom-color" id="p-layer-fill-custom" hidden>
+                                    <input type="color" id="p-layer-fill-picker" value="#000000" data-i18n="lab.strokes.fillPicker" data-i18n-attr="aria-label" aria-label="Couleur de l'aplat (sélecteur)">
+                                    <input type="text" id="p-layer-fill-text" placeholder="#rrggbb, rgb(…)" data-i18n="lab.strokes.fillCode" data-i18n-attr="aria-label" aria-label="Couleur de l'aplat (code)">
+                                </div>
+                                <p class="field-error" id="p-layer-fill-text-error" hidden></p>
+                                <p class="gen-help field-note" id="p-layer-fill-variable" data-i18n="lab.strokes.variable" hidden>Valeur variable, conservée tant que vous ne changez pas ce champ.</p>
+                            </div>
+                            <!-- Dégradé du calque : résumé en lecture seule, il se règle dans le JSON -->
+                            <p class="gen-help" id="p-gradient-summary" hidden></p>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- FORMES -->
+                <div class="grp" role="group" aria-labelledby="h-shapes">
+                    <h3 id="h-shapes" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-shapes"><span data-i18n="lab.shapes.title">Formes</span> <span class="grp-count" id="shapes-count"></span></button></h3>
+                    <fieldset id="sec-shapes" class="grp-body" data-edit-lock role="none">
+                        <div id="shapes-container"></div>
+                    </fieldset>
+                </div>
+
+                <!-- TEXTURE DU FOND -->
+                <div class="grp" role="group" aria-labelledby="h-bgtex">
+                    <h3 id="h-bgtex" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-bgtex"><span data-i18n="lab.texture.backgroundTitle">Texture du fond</span></button></h3>
+                    <fieldset id="sec-bgtex" class="grp-body" data-edit-lock role="none">
+                        <div id="bg-tex-grp">
+                            <span class="base-only-note" data-i18n="lab.layers.baseOnly">Calque de base uniquement</span>
+                            <div class="row">
+                                <div class="field">
+                                    <label for="p-bgtextype" data-i18n="lab.texture.type">Type</label>
+                                    <select id="p-bgtextype">
+                                        <option value="none" data-i18n="params.textures.none">Aucune</option>
+                                        <option value="paper" data-i18n="params.textures.paper">Papier</option>
+                                        <option value="wood" data-i18n="params.textures.wood">Bois</option>
+                                        <option value="marble" data-i18n="params.textures.marble">Marbre</option>
+                                        <option value="metal" data-i18n="params.textures.metal">Métal</option>
+                                        <option value="organic" data-i18n="params.textures.organic">Organique</option>
+                                        <option value="liquid" data-i18n="params.textures.liquid">Liquide</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="p-bgtexvar" data-i18n="lab.texture.variant">Variante (0 à 4)</label>
+                                    <input type="number" id="p-bgtexvar" value="0" min="0" max="4">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="field">
+                                    <label for="p-bgtexop" data-i18n="lab.texture.opacity">Opacité</label>
+                                    <input type="range" id="p-bgtexop" value="10" min="0" max="100">
+                                </div>
+                                <div class="field">
+                                    <label for="p-bgtexblend" data-i18n="lab.texture.blend">Mode de fusion</label>
+                                    <select id="p-bgtexblend">
+                                        <option value="multiply" data-i18n="params.blends.multiply">Produit</option>
+                                        <option value="overlay" data-i18n="params.blends.overlay">Incrustation</option>
+                                        <option value="screen" data-i18n="params.blends.screen">Superposition</option>
+                                        <option value="soft-light" data-i18n="params.blends.soft-light">Lumière tamisée</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- TEXTURE DES FORMES -->
+                <div class="grp" role="group" aria-labelledby="h-tex">
+                    <h3 id="h-tex" class="grp-title"><button type="button" class="grp-toggle" aria-expanded="true" aria-controls="sec-tex"><span data-i18n="lab.texture.shapesTitle">Texture des formes</span></button></h3>
+                    <fieldset id="sec-tex" class="grp-body" data-edit-lock role="none">
+                        <div class="row">
+                            <div class="field">
+                                <label for="p-textype" data-i18n="lab.texture.type">Type</label>
+                                <select id="p-textype">
+                                    <option value="none" data-i18n="params.textures.none">Aucune</option>
+                                    <option value="paper" data-i18n="params.textures.paper">Papier</option>
+                                    <option value="wood" data-i18n="params.textures.wood">Bois</option>
+                                    <option value="marble" data-i18n="params.textures.marble">Marbre</option>
+                                    <option value="metal" data-i18n="params.textures.metal">Métal</option>
+                                    <option value="organic" data-i18n="params.textures.organic">Organique</option>
+                                    <option value="liquid" data-i18n="params.textures.liquid">Liquide</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="p-texvar" data-i18n="lab.texture.variant">Variante (0 à 4)</label>
+                                <input type="number" id="p-texvar" value="0" min="0" max="4">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="field">
+                                <label for="p-texop" data-i18n="lab.texture.opacity">Opacité</label>
+                                <input type="range" id="p-texop" value="20" min="0" max="100">
+                            </div>
+                            <div class="field">
+                                <label for="p-texblend" data-i18n="lab.texture.blend">Mode de fusion</label>
+                                <select id="p-texblend">
+                                    <option value="overlay" data-i18n="params.blends.overlay">Incrustation</option>
+                                    <option value="multiply" data-i18n="params.blends.multiply">Produit</option>
+                                    <option value="screen" data-i18n="params.blends.screen">Superposition</option>
+                                    <option value="soft-light" data-i18n="params.blends.soft-light">Lumière tamisée</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Traductions des textes du générateur : rempli par lab-generator.js, ouvert par showModal() -->
+    <dialog id="gen-translations" class="gen-dialog" aria-labelledby="gen-tr-title" aria-describedby="gen-tr-help"></dialog>
+
+    <!-- Messages et confirmations du Labo (à la place d'alert / confirm) : lab-dialog.js -->
+    <dialog id="lab-dialog" class="gen-dialog lab-dialog" aria-labelledby="lab-dialog-title" aria-describedby="lab-dialog-body"></dialog>
+    <!-- Messages d'état annoncés (copie, vitrine, axe supprimé, validation…) : lab-dialog.js -->
+    <p id="lab-announce" class="sr-only" aria-live="polite"></p>
+
+    <!-- Export de l'image affichée : lab-export.js, ouvert par showModal() -->
+    <dialog id="export-dialog" class="gen-dialog export-dialog" aria-labelledby="export-title" aria-describedby="export-help">
+        <div class="gen-dialog-head">
+            <h2 id="export-title" data-i18n="lab.export.title">Exporter l'image</h2>
+        </div>
+        <p class="gen-help" id="export-help"></p>
+        <div class="export-body">
+            <div class="export-preview-box">
+                <canvas id="export-preview" width="360" height="225" role="img"></canvas>
+            </div>
+            <div class="export-settings">
+                <div class="field">
+                    <label for="export-format" data-i18n="zoom.format">Format</label>
+                    <select id="export-format"></select>
+                </div>
+                <div class="row export-custom" id="export-custom" hidden>
+                    <div class="field">
+                        <label for="export-width" data-i18n="zoom.width">Largeur (px)</label>
+                        <input type="number" id="export-width" min="1" max="8000" step="1" inputmode="numeric" aria-describedby="export-size-help">
+                    </div>
+                    <div class="field">
+                        <label for="export-height" data-i18n="zoom.height">Hauteur (px)</label>
+                        <input type="number" id="export-height" min="1" max="8000" step="1" inputmode="numeric" aria-describedby="export-size-help">
+                    </div>
+                    <p class="gen-help export-size-help" id="export-size-help"></p>
+                </div>
+                <fieldset class="field export-type">
+                    <legend data-i18n="zoom.fileType">Fichier</legend>
+                    <div class="check-row">
+                        <input type="radio" name="export-type" id="export-png" value="png" checked>
+                        <label for="export-png" data-i18n="zoom.typePng">PNG (pixels)</label>
+                    </div>
+                    <div class="check-row">
+                        <input type="radio" name="export-type" id="export-svg" value="svg">
+                        <label for="export-svg" data-i18n="zoom.typeSvg">SVG (vectoriel)</label>
+                    </div>
+                </fieldset>
+                <div class="field" id="export-textures-field" hidden>
+                    <div class="check-row">
+                        <input type="checkbox" id="export-textures" checked aria-describedby="export-textures-help">
+                        <label for="export-textures" data-i18n="zoom.textures">Inclure les textures</label>
+                    </div>
+                    <p class="gen-help" id="export-textures-help" data-i18n="zoom.texturesHelp">Décochée : fichier entièrement vectoriel, sans grain.</p>
+                </div>
+            </div>
+        </div>
+        <p class="export-status" id="export-status" role="status" aria-live="polite"></p>
+        <div class="gen-dialog-actions export-actions">
+            <button type="button" class="btn-secondary" id="export-close" data-i18n="zoom.close">Fermer</button>
+            <button type="button" class="btn-main" id="export-download">Télécharger PNG</button>
+        </div>
+    </dialog>
+
+    <script type="module" src="js/lab.js"></script>
+</body>
+
+</html>

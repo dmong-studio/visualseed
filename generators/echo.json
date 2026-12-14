@@ -1,0 +1,573 @@
+{
+  "id": "echo",
+  "title": "Écho",
+  "description": "Une composition et ses répliques décalées qui s'estompent, comme un mouvement figé.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Echo",
+      "description": "A composition and its shifted copies fading away, like frozen motion."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "neon": {
+        "blend": "screen",
+        "bg": "#0d0221"
+      },
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "pop": {
+        "blend": "multiply",
+        "bg": "#ffde00"
+      },
+      "nordique": {
+        "blend": "multiply",
+        "bg": "#eceff4"
+      },
+      "retro": {
+        "blend": "multiply",
+        "bg": "#f2e8cf"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "peche": {
+        "blend": "multiply",
+        "bg": "#fff0e5"
+      },
+      "lagon": {
+        "blend": "multiply",
+        "bg": "#e6fbf7"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "neon": 10,
+        "synthwave": 10,
+        "pop": 10,
+        "nordique": 10,
+        "retro": 10,
+        "abysse": 10,
+        "peche": 10,
+        "lagon": 10
+      }
+    },
+    "motif": {
+      "label": "Motif",
+      "values": {
+        "polygones": 10,
+        "cercles": 10,
+        "blobs": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Pattern",
+          "values": {
+            "polygones": "polygons",
+            "cercles": "circles",
+            "blobs": "blobs"
+          }
+        }
+      }
+    },
+    "direction": {
+      "label": "Direction",
+      "values": {
+        "droite": 10,
+        "haut": 10,
+        "diagonale": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Direction",
+          "values": {
+            "droite": "right",
+            "haut": "up",
+            "diagonale": "diagonal"
+          }
+        }
+      }
+    },
+    "longueur": {
+      "label": "Traînée",
+      "values": {
+        "courte": 10,
+        "longue": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Trail",
+          "values": {
+            "courte": "short",
+            "longue": "long"
+          }
+        }
+      }
+    },
+    "densite": {
+      "label": "Formes",
+      "i18n": {
+        "en": {
+          "label": "Shapes"
+        }
+      },
+      "range": {
+        "min": 2,
+        "max": 6,
+        "step": 1
+      },
+      "samples": 5
+    }
+  },
+  "layers": [
+    {
+      "id": "forme",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": 0.8
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "cercles": {
+            "discs": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.4,
+        "large": 2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "echo-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": 0.8,
+        "origin": {
+          "$axis": "direction",
+          "map": {
+            "droite": {
+              "x": 0.535,
+              "y": 0.5
+            },
+            "haut": {
+              "x": 0.5,
+              "y": 0.45
+            },
+            "diagonale": {
+              "x": 0.53,
+              "y": 0.465
+            }
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "cercles": {
+            "discs": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.4,
+        "large": 2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "seedFrom": "forme",
+      "layerOpacity": 0.55
+    },
+    {
+      "id": "echo-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": 0.8,
+        "origin": {
+          "$axis": "direction",
+          "map": {
+            "droite": {
+              "x": 0.57,
+              "y": 0.5
+            },
+            "haut": {
+              "x": 0.5,
+              "y": 0.4
+            },
+            "diagonale": {
+              "x": 0.56,
+              "y": 0.43
+            }
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "cercles": {
+            "discs": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.4,
+        "large": 2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "seedFrom": "forme",
+      "layerOpacity": 0.4
+    },
+    {
+      "id": "echo-3",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": 0.8,
+        "origin": {
+          "$axis": "direction",
+          "map": {
+            "droite": {
+              "x": 0.605,
+              "y": 0.5
+            },
+            "haut": {
+              "x": 0.5,
+              "y": 0.35
+            },
+            "diagonale": {
+              "x": 0.59,
+              "y": 0.395
+            }
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "cercles": {
+            "discs": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.4,
+        "large": 2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "seedFrom": "forme",
+      "layerOpacity": 0.28,
+      "presence": {
+        "$axis": "longueur",
+        "map": {
+          "courte": 0
+        },
+        "default": 100
+      }
+    },
+    {
+      "id": "echo-4",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "scale": 0.8,
+        "origin": {
+          "$axis": "direction",
+          "map": {
+            "droite": {
+              "x": 0.64,
+              "y": 0.5
+            },
+            "haut": {
+              "x": 0.5,
+              "y": 0.3
+            },
+            "diagonale": {
+              "x": 0.62,
+              "y": 0.36
+            }
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "motif",
+        "map": {
+          "polygones": {
+            "polygons": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "cercles": {
+            "discs": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          },
+          "blobs": {
+            "blob": {
+              "usage": 1,
+              "sizeSmall": 20,
+              "sizeMedium": 50,
+              "sizeLarge": 30,
+              "accentUsage": 40,
+              "foregroundUsage": 40
+            }
+          }
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.4,
+        "large": 2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "seedFrom": "forme",
+      "layerOpacity": 0.16,
+      "presence": {
+        "$axis": "longueur",
+        "map": {
+          "courte": 0
+        },
+        "default": 100
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "echo-1",
+      "axes": {
+        "palette": "neon",
+        "motif": "polygones",
+        "direction": "droite",
+        "longueur": "longue"
+      },
+      "caption": "Polygones qui filent vers la droite.",
+      "i18n": {
+        "en": {
+          "caption": "Polygons racing to the right."
+        }
+      }
+    },
+    {
+      "seed": "echo-2",
+      "axes": {
+        "palette": "nordique",
+        "motif": "cercles",
+        "direction": "haut"
+      },
+      "caption": "Cercles qui s'élèvent.",
+      "i18n": {
+        "en": {
+          "caption": "Rising circles."
+        }
+      }
+    },
+    {
+      "seed": "echo-3",
+      "axes": {
+        "palette": "peche",
+        "motif": "blobs",
+        "direction": "diagonale",
+        "longueur": "longue"
+      },
+      "caption": "Blobs en diagonale, longue traînée.",
+      "i18n": {
+        "en": {
+          "caption": "Diagonal blobs, long trail."
+        }
+      }
+    }
+  ]
+}

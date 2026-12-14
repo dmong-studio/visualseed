@@ -1,0 +1,27 @@
+name: 💡 Gallery idea
+description: Propose a new gallery (generator) or a new axis for an existing one
+labels: ["gallery-idea"]
+body:
+  - type: textarea
+    id: image
+    attributes:
+      label: The image
+      description: What should it look like? Links to references or sketches help.
+    validations:
+      required: true
+  - type: textarea
+    id: axes
+    attributes:
+      label: What should vary
+      description: Which axes (palette, composition, density, origin of an effect…) and their values.
+  - type: textarea
+    id: use
+    attributes:
+      label: Where you would use it
+      description: Covers, blog headers, wallpapers, a series…
+  - type: textarea
+    id: json
+    attributes:
+      label: A Lab draft (optional)
+      description: If you started it in the Lab, paste or attach the JSON.
+      render: json

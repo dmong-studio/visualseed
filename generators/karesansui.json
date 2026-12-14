@@ -1,0 +1,613 @@
+{
+  "id": "karesansui",
+  "title": "Karesansui",
+  "description": "Un jardin sec : sable ratissé en lignes droites, une ou deux pierres cernées de sillons circulaires.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Karesansui",
+      "description": "A dry garden: sand raked in straight lines, one or two stones ringed by circular furrows."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "papier-japon": {
+        "blend": "multiply",
+        "bg": "#f4efe6"
+      },
+      "sable": {
+        "blend": "multiply",
+        "bg": "#f4ead5"
+      },
+      "nordique": {
+        "blend": "multiply",
+        "bg": "#eceff4"
+      },
+      "monochrome": {
+        "blend": "multiply",
+        "bg": "#f5f5f5"
+      },
+      "kraft": {
+        "blend": "multiply",
+        "bg": "#c9a97c"
+      },
+      "encre": {
+        "blend": "multiply",
+        "bg": "#f3f0e8"
+      },
+      "emeraude": {
+        "blend": "screen",
+        "bg": "#04150f"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "papier-japon": 10,
+        "sable": 10,
+        "nordique": 10,
+        "monochrome": 10,
+        "kraft": 10,
+        "encre": 10,
+        "emeraude": 10
+      }
+    },
+    "agencement": {
+      "label": "Agencement",
+      "values": {
+        "duo": 10,
+        "diagonale": 10,
+        "groupe": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Arrangement",
+          "values": {
+            "duo": "duo",
+            "diagonale": "diagonal",
+            "groupe": "group"
+          }
+        }
+      }
+    },
+    "pierres": {
+      "label": "Pierres",
+      "values": {
+        "une": 35,
+        "deux": 65
+      },
+      "i18n": {
+        "en": {
+          "label": "Stones",
+          "values": {
+            "une": "one",
+            "deux": "two"
+          }
+        }
+      }
+    },
+    "rateau": {
+      "label": "Râteau",
+      "values": {
+        "fin": 10,
+        "large": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Rake",
+          "values": {
+            "fin": "fine",
+            "large": "wide"
+          }
+        }
+      }
+    },
+    "sillons": {
+      "label": "Sillons",
+      "values": {
+        "peu": 10,
+        "beaucoup": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Furrows",
+          "values": {
+            "peu": "few",
+            "beaucoup": "many"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "rateau",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0
+      ],
+      "gridCols": 1,
+      "gridRows": {
+        "$axis": "rateau",
+        "map": {
+          "fin": 30,
+          "large": 18
+        }
+      },
+      "density": {
+        "$axis": "rateau",
+        "map": {
+          "fin": 6,
+          "large": 3.6
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.5
+        }
+      },
+      "sizeMultipliers": {
+        "large": 9
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "bgTexture": {
+        "type": "paper",
+        "variant": 4,
+        "opacity": 0.25,
+        "blend": "multiply"
+      }
+    },
+    {
+      "id": "sable-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "agencement",
+          "map": {
+            "duo": {
+              "x": 0.3,
+              "y": 0.45
+            },
+            "diagonale": {
+              "x": 0.25,
+              "y": 0.3
+            },
+            "groupe": {
+              "x": 0.42,
+              "y": 0.52
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "jitter": 0,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 5.5
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "accentColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "foregroundColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "baseColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      }
+    },
+    {
+      "id": "sillons-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "agencement",
+          "map": {
+            "duo": {
+              "x": 0.3,
+              "y": 0.45
+            },
+            "diagonale": {
+              "x": 0.25,
+              "y": 0.3
+            },
+            "groupe": {
+              "x": 0.42,
+              "y": 0.52
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.2,
+        "medium": 2.2,
+        "large": 3.4
+      },
+      "lineWidth": 1.2,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "density": {
+        "$axis": "sillons",
+        "map": {
+          "peu": 0.8,
+          "beaucoup": 1.6
+        }
+      }
+    },
+    {
+      "id": "pierre-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "agencement",
+          "map": {
+            "duo": {
+              "x": 0.3,
+              "y": 0.45
+            },
+            "diagonale": {
+              "x": 0.25,
+              "y": 0.3
+            },
+            "groupe": {
+              "x": 0.42,
+              "y": 0.52
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 0.4
+      },
+      "texture": {
+        "type": "marble",
+        "variant": 2,
+        "opacity": 0.25,
+        "blend": "overlay"
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "sable-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "agencement",
+          "map": {
+            "duo": {
+              "x": 0.72,
+              "y": 0.6
+            },
+            "diagonale": {
+              "x": 0.72,
+              "y": 0.72
+            },
+            "groupe": {
+              "x": 0.6,
+              "y": 0.36
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "jitter": 0,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 3.8499999999999996
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "accentColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "foregroundColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "baseColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "presence": {
+        "$axis": "pierres",
+        "map": {
+          "une": 0
+        },
+        "default": 100
+      }
+    },
+    {
+      "id": "sillons-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "agencement",
+          "map": {
+            "duo": {
+              "x": 0.72,
+              "y": 0.6
+            },
+            "diagonale": {
+              "x": 0.72,
+              "y": 0.72
+            },
+            "groupe": {
+              "x": 0.6,
+              "y": 0.36
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.84,
+        "medium": 1.54,
+        "large": 2.38
+      },
+      "lineWidth": 1.2,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "density": {
+        "$axis": "sillons",
+        "map": {
+          "peu": 0.8,
+          "beaucoup": 1.6
+        }
+      },
+      "presence": {
+        "$axis": "pierres",
+        "map": {
+          "une": 0
+        },
+        "default": 100
+      }
+    },
+    {
+      "id": "pierre-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "agencement",
+          "map": {
+            "duo": {
+              "x": 0.72,
+              "y": 0.6
+            },
+            "diagonale": {
+              "x": 0.72,
+              "y": 0.72
+            },
+            "groupe": {
+              "x": 0.6,
+              "y": 0.36
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 0.27999999999999997
+      },
+      "texture": {
+        "type": "marble",
+        "variant": 2,
+        "opacity": 0.25,
+        "blend": "overlay"
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "presence": {
+        "$axis": "pierres",
+        "map": {
+          "une": 0
+        },
+        "default": 100
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "karesansui-1",
+      "axes": {
+        "palette": "papier-japon",
+        "agencement": "diagonale",
+        "pierres": "deux"
+      },
+      "caption": "Deux pierres en diagonale.",
+      "i18n": {
+        "en": {
+          "caption": "Two stones on a diagonal."
+        }
+      }
+    },
+    {
+      "seed": "karesansui-2",
+      "axes": {
+        "palette": "monochrome",
+        "agencement": "duo",
+        "pierres": "une",
+        "sillons": "beaucoup"
+      },
+      "caption": "Une seule pierre, beaucoup de sillons.",
+      "i18n": {
+        "en": {
+          "caption": "A single stone, many furrows."
+        }
+      }
+    },
+    {
+      "seed": "karesansui-3",
+      "axes": {
+        "palette": "emeraude",
+        "agencement": "groupe",
+        "pierres": "deux",
+        "rateau": "large"
+      },
+      "caption": "Groupe serré, râteau large.",
+      "i18n": {
+        "en": {
+          "caption": "Tight group, wide rake."
+        }
+      }
+    }
+  ]
+}

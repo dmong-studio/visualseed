@@ -1,0 +1,350 @@
+{
+  "id": "op-art",
+  "title": "Op art",
+  "description": "Des rayures régulières et des cibles concentriques qui s'inversent : l'œil vibre.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Op Art",
+      "description": "Regular stripes and concentric targets that invert each other: the eye vibrates."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "monochrome": {
+        "blend": "multiply",
+        "bg": "#f5f5f5"
+      },
+      "encre": {
+        "blend": "multiply",
+        "bg": "#f3f0e8"
+      },
+      "pop": {
+        "blend": "multiply",
+        "bg": "#ffde00"
+      },
+      "nordique": {
+        "blend": "multiply",
+        "bg": "#eceff4"
+      },
+      "retro": {
+        "blend": "multiply",
+        "bg": "#f2e8cf"
+      },
+      "ardoise": {
+        "blend": "screen",
+        "bg": "#1e2124"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "monochrome": 10,
+        "encre": 10,
+        "pop": 10,
+        "nordique": 10,
+        "retro": 10,
+        "ardoise": 10
+      }
+    },
+    "rayures": {
+      "label": "Rayures",
+      "values": {
+        "fines": 10,
+        "larges": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Stripes",
+          "values": {
+            "fines": "thin",
+            "larges": "wide"
+          }
+        }
+      }
+    },
+    "cible": {
+      "label": "Cible",
+      "values": {
+        "centre": 10,
+        "or-gauche": 10,
+        "droite": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Target",
+          "values": {
+            "centre": "center",
+            "or-gauche": "golden ratio (left)",
+            "droite": "right"
+          }
+        }
+      }
+    },
+    "anneaux": {
+      "label": "Anneaux",
+      "values": {
+        "fins": 10,
+        "epais": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Rings",
+          "values": {
+            "fins": "thin",
+            "epais": "thick"
+          }
+        }
+      }
+    },
+    "cibles": {
+      "label": "Cibles",
+      "values": {
+        "une": 50,
+        "deux": 50
+      },
+      "i18n": {
+        "en": {
+          "label": "Targets",
+          "values": {
+            "une": "one",
+            "deux": "two"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "rayures",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0
+      ],
+      "gridCols": 1,
+      "gridRows": {
+        "$axis": "rayures",
+        "map": {
+          "fines": 36,
+          "larges": 18
+        }
+      },
+      "density": {
+        "$axis": "rayures",
+        "map": {
+          "fines": 7.2,
+          "larges": 3.6
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.5
+        }
+      },
+      "sizeMultipliers": {
+        "large": 9
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "lineWidth": {
+        "$axis": "rayures",
+        "map": {
+          "fines": 4,
+          "larges": 9
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "cible-1",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "cible",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "or-gauche": {
+              "x": 0.382,
+              "y": 0.382
+            },
+            "droite": {
+              "x": 0.72,
+              "y": 0.5
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.2,
+        "medium": 3,
+        "large": 6
+      },
+      "lineWidth": {
+        "$axis": "anneaux",
+        "map": {
+          "fins": 4,
+          "epais": 9
+        }
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "density": 14,
+      "compositeOperation": "difference",
+      "accentColor": "#ffffff",
+      "foregroundColor": "#ffffff",
+      "baseColor": "#ffffff"
+    },
+    {
+      "id": "cible-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.78,
+          "y": 0.28
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.2,
+        "medium": 3,
+        "large": 6
+      },
+      "lineWidth": {
+        "$axis": "anneaux",
+        "map": {
+          "fins": 4,
+          "epais": 9
+        }
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "density": 14,
+      "compositeOperation": "difference",
+      "accentColor": "#ffffff",
+      "foregroundColor": "#ffffff",
+      "baseColor": "#ffffff",
+      "presence": {
+        "$axis": "cibles",
+        "map": {
+          "une": 0
+        },
+        "default": 100
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "op-art-1",
+      "axes": {
+        "palette": "monochrome",
+        "rayures": "fines",
+        "cible": "centre",
+        "cibles": "une"
+      },
+      "caption": "Rayures fines, une cible.",
+      "i18n": {
+        "en": {
+          "caption": "Thin stripes, one target."
+        }
+      }
+    },
+    {
+      "seed": "op-art-2",
+      "axes": {
+        "palette": "nordique",
+        "anneaux": "epais",
+        "cibles": "deux",
+        "cible": "or-gauche"
+      },
+      "caption": "Deux cibles aux anneaux épais.",
+      "i18n": {
+        "en": {
+          "caption": "Two targets with thick rings."
+        }
+      }
+    },
+    {
+      "seed": "op-art-3",
+      "axes": {
+        "palette": "monochrome",
+        "rayures": "larges",
+        "cible": "droite",
+        "cibles": "une"
+      },
+      "caption": "Rayures larges, cible décentrée.",
+      "i18n": {
+        "en": {
+          "caption": "Wide stripes, off-center target."
+        }
+      }
+    }
+  ]
+}

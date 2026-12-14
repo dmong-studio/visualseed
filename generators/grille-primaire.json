@@ -1,0 +1,324 @@
+{
+  "id": "grille-primaire",
+  "title": "Grille primaire",
+  "description": "Néoplasticisme : quelques cases de couleur franche dans une grille, cernées de traits noirs.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Primary Grid",
+      "description": "Neoplasticism: a few cells of bold color in a grid, outlined by black lines."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "bauhaus": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f2f0e6"
+      },
+      "monochrome": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f5f5f5"
+      },
+      "pop": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#ffde00"
+      },
+      "mediterranee": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f6f1e7"
+      },
+      "agrume": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff8e7"
+      },
+      "encre": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3f0e8"
+      },
+      "corail": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff1ec"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "bauhaus": 10,
+        "monochrome": 10,
+        "pop": 10,
+        "mediterranee": 10,
+        "agrume": 10,
+        "encre": 10,
+        "corail": 10
+      }
+    },
+    "maillage": {
+      "label": "Maillage",
+      "values": {
+        "large": 10,
+        "moyen": 10,
+        "fin": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Grid",
+          "values": {
+            "large": "coarse",
+            "moyen": "medium",
+            "fin": "fine"
+          }
+        }
+      }
+    },
+    "couleur": {
+      "label": "Couleur",
+      "values": {
+        "sobre": 40,
+        "vive": 60
+      },
+      "description": "Part des cases colorées.",
+      "i18n": {
+        "en": {
+          "label": "Color",
+          "description": "Share of colored cells.",
+          "values": {
+            "sobre": "restrained",
+            "vive": "vivid"
+          }
+        }
+      }
+    },
+    "epaisseur": {
+      "label": "Épaisseur des traits",
+      "values": {
+        "fine": 10,
+        "franche": 10,
+        "massive": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Line thickness",
+          "values": {
+            "fine": "thin",
+            "franche": "bold",
+            "massive": "heavy"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "cases",
+      "palette": {
+        "$axis": "palette"
+      },
+      "baseColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "none",
+      "gridCols": {
+        "$axis": "maillage",
+        "map": {
+          "large": 4,
+          "moyen": 6,
+          "fin": 9
+        }
+      },
+      "gridRows": {
+        "$axis": "maillage",
+        "map": {
+          "large": 3,
+          "moyen": 4,
+          "fin": 6
+        }
+      },
+      "density": {
+        "$axis": "maillage",
+        "map": {
+          "large": 2.4,
+          "moyen": 4.8,
+          "fin": 10.8
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "maillage",
+          "map": {
+            "large": 2.4,
+            "moyen": 1.8,
+            "fin": 1.2
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "couleur",
+        "map": {
+          "sobre": {
+            "rectangles": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "jitter": 0,
+              "accentUsage": 14,
+              "foregroundUsage": 10
+            }
+          }
+        },
+        "default": {
+          "rectangles": {
+            "usage": 1,
+            "sizeSmall": 0,
+            "sizeMedium": 100,
+            "sizeLarge": 0,
+            "jitter": 0,
+            "accentUsage": 28,
+            "foregroundUsage": 22
+          }
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "traits",
+      "accentColor": "#111111",
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "straight",
+      "gridCols": {
+        "$axis": "maillage",
+        "map": {
+          "large": 4,
+          "moyen": 6,
+          "fin": 9
+        }
+      },
+      "gridRows": {
+        "$axis": "maillage",
+        "map": {
+          "large": 3,
+          "moyen": 4,
+          "fin": 6
+        }
+      },
+      "density": {
+        "$axis": "maillage",
+        "map": {
+          "large": 2.4,
+          "moyen": 4.8,
+          "fin": 10.8
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "maillage",
+          "map": {
+            "large": {
+              "x": 0.625,
+              "y": 0.6666666666666666
+            },
+            "moyen": {
+              "x": 0.5833333333333334,
+              "y": 0.625
+            },
+            "fin": {
+              "x": 0.5555555555555556,
+              "y": 0.5833333333333334
+            }
+          }
+        }
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 4
+      },
+      "lineWidth": {
+        "$axis": "epaisseur",
+        "map": {
+          "fine": 3,
+          "franche": 7,
+          "massive": 12
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "grille-primaire-1",
+      "axes": {
+        "palette": "bauhaus"
+      },
+      "caption": "Palette Bauhaus.",
+      "i18n": {
+        "en": {
+          "caption": "Bauhaus palette."
+        }
+      }
+    },
+    {
+      "seed": "grille-primaire-2",
+      "axes": {
+        "palette": "mediterranee"
+      },
+      "caption": "Palette Méditerranée.",
+      "i18n": {
+        "en": {
+          "caption": "Mediterranean palette."
+        }
+      }
+    },
+    {
+      "seed": "grille-primaire-3",
+      "axes": {
+        "palette": "corail"
+      },
+      "caption": "Palette Corail.",
+      "i18n": {
+        "en": {
+          "caption": "Coral palette."
+        }
+      }
+    }
+  ]
+}

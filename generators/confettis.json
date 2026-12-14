@@ -1,0 +1,276 @@
+{
+  "id": "confettis",
+  "title": "Confettis",
+  "description": "Petits papiers de couleur qui tombent en pluie, en tas ou en guirlande, et serpentins.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Confetti",
+      "description": "Small colored papers falling like rain, in heaps or in garlands, and streamers."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "pop": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#ffde00"
+      },
+      "pastel": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fdf6f0"
+      },
+      "agrume": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff8e7"
+      },
+      "sakura": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff5f7"
+      },
+      "corail": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff1ec"
+      },
+      "bauhaus": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f2f0e6"
+      },
+      "mediterranee": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f6f1e7"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "pop": 10,
+        "pastel": 10,
+        "agrume": 10,
+        "sakura": 10,
+        "corail": 10,
+        "bauhaus": 10,
+        "mediterranee": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 20,
+        "max": 60,
+        "step": 5
+      },
+      "samples": 5
+    },
+    "taille": {
+      "label": "Taille",
+      "values": {
+        "menus": 10,
+        "moyens": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Size",
+          "values": {
+            "menus": "tiny",
+            "moyens": "medium"
+          }
+        }
+      }
+    },
+    "chute": {
+      "label": "Chute",
+      "values": {
+        "pluie": 10,
+        "tas": 10,
+        "guirlande": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Fall",
+          "values": {
+            "pluie": "rain",
+            "tas": "heap",
+            "guirlande": "garland"
+          }
+        }
+      }
+    },
+    "serpentins": {
+      "label": "Serpentins",
+      "values": {
+        "aucun": 40,
+        "quelques": 60
+      },
+      "i18n": {
+        "en": {
+          "label": "Streamers",
+          "values": {
+            "aucun": "none",
+            "quelques": "a few"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "confettis",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "chute",
+        "map": {
+          "pluie": {
+            "random": 100
+          },
+          "tas": {
+            "swarm-small": 100
+          },
+          "guirlande": {
+            "curve-track": 100
+          }
+        }
+      },
+      "shapes": {
+        "polygons": {
+          "usage": 35,
+          "sizeSmall": 50,
+          "sizeMedium": 50,
+          "sizeLarge": 0
+        },
+        "rectangles": {
+          "usage": 35,
+          "sizeSmall": 50,
+          "sizeMedium": 50,
+          "sizeLarge": 0
+        },
+        "discs": {
+          "usage": 30,
+          "sizeSmall": 60,
+          "sizeMedium": 40,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "menus": {
+            "small": 0.3,
+            "medium": 0.5
+          },
+          "moyens": {
+            "small": 0.5,
+            "medium": 0.8
+          }
+        }
+      },
+      "rotationMode": "random",
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "serpentins",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "serpentins",
+        "map": {
+          "aucun": 0
+        },
+        "default": 100
+      },
+      "density": 1.4,
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "curves": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 40,
+          "sizeLarge": 60,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.4,
+        "large": 2
+      },
+      "lineWidth": 3,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "confettis-1",
+      "axes": {
+        "palette": "pop"
+      },
+      "caption": "Palette Pop.",
+      "i18n": {
+        "en": {
+          "caption": "Pop palette."
+        }
+      }
+    },
+    {
+      "seed": "confettis-2",
+      "axes": {
+        "palette": "sakura"
+      },
+      "caption": "Palette Sakura.",
+      "i18n": {
+        "en": {
+          "caption": "Sakura palette."
+        }
+      }
+    },
+    {
+      "seed": "confettis-3",
+      "axes": {
+        "palette": "mediterranee"
+      },
+      "caption": "Palette Méditerranée.",
+      "i18n": {
+        "en": {
+          "caption": "Mediterranean palette."
+        }
+      }
+    }
+  ]
+}

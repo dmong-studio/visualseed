@@ -1,0 +1,770 @@
+{
+  "id": "toile-onirique",
+  "title": "Toile onirique",
+  "description": "Une grille de disques qui respire, voilée de brume, tissée de petites trames et traversée de fils lumineux.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Dream Canvas",
+      "description": "A breathing grid of discs, veiled in mist, woven with small grids and crossed by glowing threads."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "palettes": {
+      "nuit-bleue": {
+        "background": "#0b1026",
+        "accent": "#7aa2ff",
+        "foreground": "#c9d6ff",
+        "base": "#2b3a7a",
+        "glow": "#9db4ff",
+        "blend": "screen",
+        "weave": "soft-light",
+        "weaveOpacity": 0.9
+      },
+      "aurore": {
+        "background": "#1a0f2e",
+        "accent": "#ff7eb6",
+        "foreground": "#ffd1a8",
+        "base": "#5b3a8c",
+        "glow": "#ffb3d1",
+        "blend": "screen",
+        "weave": "soft-light",
+        "weaveOpacity": 0.9
+      },
+      "lagune": {
+        "background": "#04201f",
+        "accent": "#3ee6c8",
+        "foreground": "#b8fff0",
+        "base": "#0f5c58",
+        "glow": "#7ff5df",
+        "blend": "screen",
+        "weave": "soft-light",
+        "weaveOpacity": 0.9
+      },
+      "pourpre": {
+        "background": "#1d0a1f",
+        "accent": "#d65db1",
+        "foreground": "#f9c6ff",
+        "base": "#6a1b6f",
+        "glow": "#ff9ee6",
+        "blend": "screen",
+        "weave": "soft-light",
+        "weaveOpacity": 0.9
+      },
+      "ambre": {
+        "background": "#1c1206",
+        "accent": "#ffb347",
+        "foreground": "#ffe2b0",
+        "base": "#7a4a12",
+        "glow": "#ffd27f",
+        "blend": "screen",
+        "weave": "soft-light",
+        "weaveOpacity": 0.9
+      },
+      "toile": {
+        "background": "#18e7bd",
+        "accent": "#b53b88",
+        "foreground": "#0d3b4f",
+        "base": "#f7f3e8",
+        "glow": "#ffffff",
+        "blend": "soft-light",
+        "weave": "overlay",
+        "weaveOpacity": 0.6
+      },
+      "brume": {
+        "background": "#e9e6f2",
+        "accent": "#6c5ce7",
+        "foreground": "#a29bfe",
+        "base": "#c8c3e6",
+        "glow": "#3d2f9e",
+        "blend": "multiply",
+        "weave": "multiply",
+        "weaveOpacity": 0.35
+      },
+      "givre": {
+        "background": "#eef6f8",
+        "accent": "#2e86ab",
+        "foreground": "#8fc1d4",
+        "base": "#cfe3ea",
+        "glow": "#1b4f66",
+        "blend": "multiply",
+        "weave": "multiply",
+        "weaveOpacity": 0.35
+      },
+      "encre": {
+        "background": "#f2ede4",
+        "accent": "#1b1b2f",
+        "foreground": "#4b4b6b",
+        "base": "#c9c2b5",
+        "glow": "#1b1b2f",
+        "blend": "multiply",
+        "weave": "multiply",
+        "weaveOpacity": 0.35
+      }
+    }
+  },
+  "axes": {
+    "reve": {
+      "label": "Rêve",
+      "description": "Palette et lumière de l'image.",
+      "values": {
+        "nuit-bleue": 14,
+        "aurore": 12,
+        "lagune": 12,
+        "pourpre": 10,
+        "ambre": 10,
+        "toile": 10,
+        "brume": 11,
+        "givre": 10,
+        "encre": 11
+      },
+      "i18n": {
+        "en": {
+          "label": "Dream",
+          "description": "Palette and light of the image.",
+          "values": {
+            "nuit-bleue": "blue night",
+            "aurore": "dawn",
+            "lagune": "lagoon",
+            "pourpre": "purple",
+            "ambre": "amber",
+            "toile": "canvas",
+            "brume": "mist",
+            "givre": "frost",
+            "encre": "ink"
+          }
+        }
+      }
+    },
+    "trame": {
+      "label": "Trame",
+      "description": "Nombre de cellules de la grille et taille des formes.",
+      "values": {
+        "clairsemee": 30,
+        "reguliere": 45,
+        "dense": 25
+      },
+      "i18n": {
+        "en": {
+          "label": "Grid",
+          "description": "Number of grid cells and size of the shapes.",
+          "values": {
+            "clairsemee": "sparse",
+            "reguliere": "regular",
+            "dense": "dense"
+          }
+        }
+      }
+    },
+    "respiration": {
+      "label": "Respiration",
+      "description": "La taille des formes suit un halo, une vague ou un nuage.",
+      "values": {
+        "uniforme": 15,
+        "halo": 30,
+        "vague": 25,
+        "nuage": 30
+      },
+      "i18n": {
+        "en": {
+          "label": "Breathing",
+          "description": "Shape size follows a halo, a wave or a cloud.",
+          "values": {
+            "uniforme": "uniform",
+            "halo": "halo",
+            "vague": "wave",
+            "nuage": "cloud"
+          }
+        }
+      }
+    },
+    "derive": {
+      "label": "Dérive",
+      "description": "Rotation de toute la grille (en degrés).",
+      "i18n": {
+        "en": {
+          "label": "Drift",
+          "description": "Rotation of the whole grid (in degrees)."
+        }
+      },
+      "values": {
+        "0": 55,
+        "8": 25,
+        "45": 20
+      }
+    },
+    "brume": {
+      "label": "Brume",
+      "description": "Nappes floues posées sur la grille.",
+      "values": {
+        "aucune": 30,
+        "legere": 45,
+        "epaisse": 25
+      },
+      "i18n": {
+        "en": {
+          "label": "Mist",
+          "description": "Blurred patches laid over the grid.",
+          "values": {
+            "aucune": "none",
+            "legere": "light",
+            "epaisse": "thick"
+          }
+        }
+      }
+    },
+    "tissage": {
+      "label": "Tissage",
+      "description": "Petites grilles fines tissées par-dessus (le calque d'origine de l'ébauche).",
+      "values": {
+        "aucun": 30,
+        "fin": 40,
+        "serre": 30
+      },
+      "i18n": {
+        "en": {
+          "label": "Weave",
+          "description": "Small fine grids woven on top (the original layer of the sketch).",
+          "values": {
+            "aucun": "none",
+            "fin": "fine",
+            "serre": "tight"
+          }
+        }
+      }
+    },
+    "fils": {
+      "label": "Fils",
+      "description": "Courbes lumineuses qui traversent l'image.",
+      "values": {
+        "aucun": 35,
+        "quelques": 40,
+        "nombreux": 25
+      },
+      "i18n": {
+        "en": {
+          "label": "Threads",
+          "description": "Glowing curves that cross the image.",
+          "values": {
+            "aucun": "none",
+            "quelques": "a few",
+            "nombreux": "many"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "fond",
+      "palette": {
+        "$axis": "reve",
+        "from": "palettes"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": {
+        "$axis": "trame",
+        "map": {
+          "clairsemee": 7,
+          "reguliere": 10,
+          "dense": 15
+        }
+      },
+      "gridRows": {
+        "$axis": "trame",
+        "map": {
+          "clairsemee": 5,
+          "reguliere": 7,
+          "dense": 10
+        }
+      },
+      "density": {
+        "$axis": "trame",
+        "map": {
+          "clairsemee": 7,
+          "reguliere": 14,
+          "dense": 30
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "trame",
+        "map": {
+          "clairsemee": {
+            "small": 0.9,
+            "medium": 1.9,
+            "large": 2.8
+          },
+          "reguliere": {
+            "small": 0.6,
+            "medium": 1.3,
+            "large": 1.9
+          },
+          "dense": {
+            "small": 0.4,
+            "medium": 0.85,
+            "large": 1.25
+          }
+        }
+      },
+      "sizeField": {
+        "$axis": "respiration",
+        "map": {
+          "halo": {
+            "type": "radial",
+            "center": {
+              "x": {
+                "min": 0.3,
+                "max": 0.7
+              },
+              "y": {
+                "min": 0.3,
+                "max": 0.7
+              }
+            },
+            "min": 0.05,
+            "max": 1.35
+          },
+          "vague": {
+            "type": "linear",
+            "angle": {
+              "min": 0,
+              "max": 360
+            },
+            "min": 0.05,
+            "max": 1.35
+          },
+          "nuage": {
+            "type": "noise",
+            "scale": 3,
+            "min": 0.05,
+            "max": 1.4
+          }
+        },
+        "default": null
+      },
+      "layoutTransform": {
+        "rotation": {
+          "$axis": "derive"
+        },
+        "scale": {
+          "$axis": "derive",
+          "map": {
+            "0": 1,
+            "8": 1.15,
+            "45": 1.6
+          }
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0,
+        90
+      ],
+      "shapes": {
+        "discs": {
+          "usage": 45,
+          "sizeSmall": 50,
+          "sizeMedium": 40,
+          "sizeLarge": 10,
+          "jitter": 0.35,
+          "accentUsage": 40,
+          "foregroundUsage": 35
+        },
+        "circles": {
+          "usage": 30,
+          "sizeSmall": 50,
+          "sizeMedium": 0,
+          "sizeLarge": 50,
+          "jitter": 0.5,
+          "accentUsage": 30,
+          "foregroundUsage": 50
+        },
+        "lines": {
+          "usage": 25,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "accentUsage": 20,
+          "foregroundUsage": 60
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "lineWidth": 1.5,
+      "bgTexture": {
+        "type": "paper",
+        "variant": 0,
+        "opacity": 0.08,
+        "blend": "overlay"
+      }
+    },
+    {
+      "id": "brume",
+      "presence": {
+        "$axis": "brume",
+        "map": {
+          "aucune": 0
+        },
+        "default": 100
+      },
+      "palette": {
+        "$axis": "reve",
+        "from": "palettes"
+      },
+      "compositeOperation": {
+        "$axis": "reve",
+        "from": "palettes",
+        "field": "blend"
+      },
+      "density": {
+        "$axis": "brume",
+        "map": {
+          "epaisse": 1.6
+        },
+        "default": 0.8
+      },
+      "layerOpacity": {
+        "$axis": "brume",
+        "map": {
+          "epaisse": 0.62
+        },
+        "default": 0.4
+      },
+      "layoutModes": {
+        "swarm-small": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "min": 0.3,
+            "max": 0.7
+          },
+          "y": {
+            "min": 0.35,
+            "max": 0.65
+          }
+        },
+        "scale": 1.4
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 40,
+          "sizeLarge": 60,
+          "accentUsage": 45,
+          "foregroundUsage": 45
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.6,
+        "large": 2.4
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "tissage",
+      "presence": {
+        "$axis": "tissage",
+        "map": {
+          "aucun": 0
+        },
+        "default": 100
+      },
+      "accentColor": {
+        "$axis": "reve",
+        "from": "palettes",
+        "field": "glow"
+      },
+      "compositeOperation": {
+        "$axis": "reve",
+        "from": "palettes",
+        "field": "weave"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": {
+        "$axis": "tissage",
+        "map": {
+          "serre": 22
+        },
+        "default": 17
+      },
+      "gridRows": {
+        "$axis": "tissage",
+        "map": {
+          "serre": 14
+        },
+        "default": 14
+      },
+      "density": {
+        "$axis": "tissage",
+        "map": {
+          "serre": 61.6
+        },
+        "default": 47.6
+      },
+      "rotationMode": {
+        "$axis": "tissage",
+        "map": {
+          "serre": "fixed"
+        },
+        "default": "straight"
+      },
+      "layoutTransform": {
+        "rotation": {
+          "$axis": "derive"
+        },
+        "scale": {
+          "$axis": "derive",
+          "map": {
+            "0": 1,
+            "8": 1.15,
+            "45": 1.6
+          }
+        }
+      },
+      "shapes": {
+        "grids": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "tissage",
+        "map": {
+          "serre": {
+            "medium": 0.28
+          }
+        },
+        "default": {
+          "medium": 0.38
+        }
+      },
+      "lineWidth": {
+        "$axis": "tissage",
+        "map": {
+          "serre": 1.2
+        },
+        "default": 1
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "layerOpacity": {
+        "$axis": "reve",
+        "from": "palettes",
+        "field": "weaveOpacity"
+      },
+      "rotationAngles": [
+        0,
+        45
+      ]
+    },
+    {
+      "id": "fils",
+      "presence": {
+        "$axis": "fils",
+        "map": {
+          "aucun": 0
+        },
+        "default": 100
+      },
+      "accentColor": {
+        "$axis": "reve",
+        "from": "palettes",
+        "field": "glow"
+      },
+      "compositeOperation": {
+        "$axis": "reve",
+        "from": "palettes",
+        "field": "blend"
+      },
+      "density": {
+        "$axis": "fils",
+        "map": {
+          "nombreux": 5
+        },
+        "default": 1.6
+      },
+      "layoutModes": {
+        "curve-track": 70,
+        "random": 30
+      },
+      "shapes": {
+        "curves": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 30,
+          "sizeLarge": 70,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.6,
+        "large": 2.6
+      },
+      "lineWidth": {
+        "$axis": "fils",
+        "map": {
+          "nombreux": 1
+        },
+        "default": 1.6
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "layerOpacity": 0.85
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "toile-1",
+      "axes": {
+        "reve": "nuit-bleue",
+        "trame": "reguliere",
+        "respiration": "halo",
+        "derive": 0,
+        "brume": "legere",
+        "tissage": "fin",
+        "fils": "quelques"
+      },
+      "caption": "Nuit bleue : la grille respire autour d’un halo.",
+      "i18n": {
+        "en": {
+          "caption": "Blue night: the grid breathes around a halo."
+        }
+      }
+    },
+    {
+      "seed": "toile-2",
+      "axes": {
+        "reve": "toile",
+        "trame": "clairsemee",
+        "respiration": "nuage",
+        "derive": 0,
+        "brume": "aucune",
+        "tissage": "fin",
+        "fils": "quelques"
+      },
+      "caption": "La palette de l’ébauche d’origine, turquoise et magenta.",
+      "i18n": {
+        "en": {
+          "caption": "The palette of the original sketch, turquoise and magenta."
+        }
+      }
+    },
+    {
+      "seed": "toile-3",
+      "axes": {
+        "reve": "aurore",
+        "trame": "dense",
+        "respiration": "vague",
+        "derive": 8,
+        "brume": "legere",
+        "tissage": "aucun",
+        "fils": "nombreux"
+      },
+      "caption": "Aurore : trame dense parcourue de fils.",
+      "i18n": {
+        "en": {
+          "caption": "Dawn: a dense grid crossed by threads."
+        }
+      }
+    },
+    {
+      "seed": "toile-4",
+      "axes": {
+        "reve": "encre",
+        "trame": "reguliere",
+        "respiration": "nuage",
+        "derive": 0,
+        "brume": "epaisse",
+        "tissage": "serre",
+        "fils": "quelques"
+      },
+      "caption": "Encre sur papier : version claire, brume épaisse.",
+      "i18n": {
+        "en": {
+          "caption": "Ink on paper: light version, thick mist."
+        }
+      }
+    },
+    {
+      "seed": "toile-5",
+      "axes": {
+        "reve": "lagune",
+        "trame": "clairsemee",
+        "respiration": "halo",
+        "derive": 45,
+        "brume": "legere",
+        "tissage": "fin",
+        "fils": "aucun"
+      },
+      "caption": "Lagune, grille inclinée à 45°.",
+      "i18n": {
+        "en": {
+          "caption": "Lagoon, grid tilted 45°."
+        }
+      }
+    },
+    {
+      "seed": "toile-6",
+      "axes": {
+        "reve": "ambre",
+        "trame": "dense",
+        "respiration": "halo",
+        "derive": 0,
+        "brume": "aucune",
+        "tissage": "serre",
+        "fils": "quelques"
+      },
+      "caption": "Ambre : lanterne au centre de la trame.",
+      "i18n": {
+        "en": {
+          "caption": "Amber: a lantern at the center of the grid."
+        }
+      }
+    },
+    {
+      "seed": "toile-7",
+      "axes": {
+        "reve": "givre",
+        "trame": "clairsemee",
+        "respiration": "vague",
+        "derive": 8,
+        "brume": "legere",
+        "tissage": "fin",
+        "fils": "nombreux"
+      },
+      "caption": "Givre : une vague de froid traverse la grille.",
+      "i18n": {
+        "en": {
+          "caption": "Frost: a cold wave sweeps across the grid."
+        }
+      }
+    }
+  ]
+}

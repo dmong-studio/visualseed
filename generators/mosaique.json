@@ -1,0 +1,290 @@
+{
+  "id": "mosaique",
+  "title": "Mosaïque",
+  "description": "Tesselles de polygones et de carrés posées en grille, mates ou translucides, sur joint de ciment ou de marbre.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Mosaic",
+      "description": "Tesserae of polygons and squares set in a grid, matte or translucent, on cement or marble grout."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "mediterranee": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f6f1e7"
+      },
+      "terracotta": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e9d8c4"
+      },
+      "jade": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d1f1a"
+      },
+      "cuivre": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1b1512"
+      },
+      "ocean": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#04161f"
+      },
+      "sable": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f4ead5"
+      },
+      "bauhaus": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f2f0e6"
+      },
+      "cerise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#2a0a12"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "mediterranee": 10,
+        "terracotta": 10,
+        "jade": 10,
+        "cuivre": 10,
+        "ocean": 10,
+        "sable": 10,
+        "bauhaus": 10,
+        "cerise": 10
+      }
+    },
+    "tesselles": {
+      "label": "Tesselles",
+      "values": {
+        "grandes": 10,
+        "moyennes": 10,
+        "petites": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Tesserae",
+          "values": {
+            "grandes": "large",
+            "moyennes": "medium",
+            "petites": "small"
+          }
+        }
+      }
+    },
+    "pose": {
+      "label": "Pose",
+      "values": {
+        "droite": 10,
+        "libre": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Setting",
+          "values": {
+            "droite": "straight",
+            "libre": "free"
+          }
+        }
+      }
+    },
+    "emaux": {
+      "label": "Émaux",
+      "values": {
+        "mats": 10,
+        "translucides": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Enamels",
+          "values": {
+            "mats": "matte",
+            "translucides": "translucent"
+          }
+        }
+      }
+    },
+    "joint": {
+      "label": "Joint",
+      "values": {
+        "aucun": 10,
+        "ciment": 10,
+        "marbre": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Grout",
+          "values": {
+            "aucun": "none",
+            "ciment": "cement",
+            "marbre": "marble"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "tesselles",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": {
+        "$axis": "tesselles",
+        "map": {
+          "grandes": 8,
+          "moyennes": 12,
+          "petites": 18
+        }
+      },
+      "gridRows": {
+        "$axis": "tesselles",
+        "map": {
+          "grandes": 5,
+          "moyennes": 8,
+          "petites": 11
+        }
+      },
+      "density": {
+        "$axis": "tesselles",
+        "map": {
+          "grandes": 8,
+          "moyennes": 19.2,
+          "petites": 39.6
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "tesselles",
+        "map": {
+          "grandes": {
+            "medium": 1.2
+          },
+          "moyennes": {
+            "medium": 0.8
+          },
+          "petites": {
+            "medium": 0.55
+          }
+        }
+      },
+      "rotationMode": {
+        "$axis": "pose",
+        "map": {
+          "droite": "straight"
+        },
+        "default": "random"
+      },
+      "shapes": {
+        "polygons": {
+          "usage": 60,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0.3
+        },
+        "rectangles": {
+          "usage": 40,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0.3
+        }
+      },
+      "styles": {
+        "$axis": "emaux",
+        "map": {
+          "translucides": {
+            "fill": true,
+            "outline": false,
+            "shadow": false,
+            "opacity": true
+          }
+        },
+        "default": {
+          "fill": true,
+          "outline": false,
+          "shadow": false,
+          "opacity": false
+        }
+      },
+      "bgTexture": {
+        "$axis": "joint",
+        "map": {
+          "ciment": {
+            "type": "paper",
+            "variant": 3,
+            "opacity": 0.3,
+            "blend": "multiply"
+          },
+          "marbre": {
+            "type": "marble",
+            "variant": 1,
+            "opacity": 0.3,
+            "blend": "multiply"
+          }
+        },
+        "default": null
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "mosaique-1",
+      "axes": {
+        "palette": "mediterranee"
+      },
+      "caption": "Palette Méditerranée.",
+      "i18n": {
+        "en": {
+          "caption": "Mediterranean palette."
+        }
+      }
+    },
+    {
+      "seed": "mosaique-2",
+      "axes": {
+        "palette": "cuivre"
+      },
+      "caption": "Palette Cuivre.",
+      "i18n": {
+        "en": {
+          "caption": "Copper palette."
+        }
+      }
+    },
+    {
+      "seed": "mosaique-3",
+      "axes": {
+        "palette": "bauhaus"
+      },
+      "caption": "Palette Bauhaus.",
+      "i18n": {
+        "en": {
+          "caption": "Bauhaus palette."
+        }
+      }
+    }
+  ]
+}

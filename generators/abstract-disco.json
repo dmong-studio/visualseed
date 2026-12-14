@@ -1,0 +1,478 @@
+{
+  "id": "abstract-disco",
+  "title": "Abstract disco",
+  "description": "Une grille de disques, de cercles et de lignes en pleine fête : toutes les palettes du moteur et une origine qui se déplace.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Abstract Disco",
+      "description": "A grid of discs, circles and lines in full party mood: every engine palette and a moving origin."
+    }
+  },
+  "engineVersion": 2,
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "nuit": 10,
+        "aube": 10,
+        "encre": 10,
+        "bauhaus": 10,
+        "ocean": 10,
+        "neon": 10,
+        "foret": 10,
+        "minuit": 10,
+        "aurore-boreale": 10,
+        "ardoise": 10,
+        "braise": 10,
+        "cuivre": 10,
+        "cerise": 10,
+        "jade": 10,
+        "olive": 10,
+        "tempete": 10,
+        "vinyle": 10,
+        "cyberpunk": 10,
+        "desert-nocturne": 10,
+        "glacier": 10,
+        "lavande": 10,
+        "sable": 10,
+        "terracotta": 10,
+        "menthe": 10,
+        "corail": 10,
+        "kraft": 10,
+        "pastel": 10,
+        "pop": 10,
+        "mediterranee": 10,
+        "sakura": 10,
+        "agrume": 10,
+        "monochrome": 10
+      },
+      "patches": {
+        "nuit": {
+          "calque-1": {
+            "palette": "nuit",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "aube": {
+          "calque-1": {
+            "palette": "aube",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "encre": {
+          "calque-1": {
+            "palette": "encre",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "bauhaus": {
+          "calque-1": {
+            "palette": "bauhaus",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "ocean": {
+          "calque-1": {
+            "palette": "ocean",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "neon": {
+          "calque-1": {
+            "palette": "neon",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "foret": {
+          "calque-1": {
+            "palette": "foret",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "minuit": {
+          "calque-1": {
+            "palette": "minuit",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "aurore-boreale": {
+          "calque-1": {
+            "palette": "aurore-boreale",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "ardoise": {
+          "calque-1": {
+            "palette": "ardoise",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "braise": {
+          "calque-1": {
+            "palette": "braise",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "cuivre": {
+          "calque-1": {
+            "palette": "cuivre",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "cerise": {
+          "calque-1": {
+            "palette": "cerise",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "jade": {
+          "calque-1": {
+            "palette": "jade",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "olive": {
+          "calque-1": {
+            "palette": "olive",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "tempete": {
+          "calque-1": {
+            "palette": "tempete",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "vinyle": {
+          "calque-1": {
+            "palette": "vinyle",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "cyberpunk": {
+          "calque-1": {
+            "palette": "cyberpunk",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "desert-nocturne": {
+          "calque-1": {
+            "palette": "desert-nocturne",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "glacier": {
+          "calque-1": {
+            "palette": "glacier",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "lavande": {
+          "calque-1": {
+            "palette": "lavande",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "sable": {
+          "calque-1": {
+            "palette": "sable",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "terracotta": {
+          "calque-1": {
+            "palette": "terracotta",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "menthe": {
+          "calque-1": {
+            "palette": "menthe",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "corail": {
+          "calque-1": {
+            "palette": "corail",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "kraft": {
+          "calque-1": {
+            "palette": "kraft",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "pastel": {
+          "calque-1": {
+            "palette": "pastel",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "pop": {
+          "calque-1": {
+            "palette": "pop",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "mediterranee": {
+          "calque-1": {
+            "palette": "mediterranee",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "sakura": {
+          "calque-1": {
+            "palette": "sakura",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "agrume": {
+          "calque-1": {
+            "palette": "agrume",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        },
+        "monochrome": {
+          "calque-1": {
+            "palette": "monochrome",
+            "backgroundColor": null,
+            "accentColor": null,
+            "foregroundColor": null
+          }
+        }
+      }
+    },
+    "origine": {
+      "label": "Origine",
+      "values": {
+        "centre": 10,
+        "tiers": 10,
+        "nombre-d-or": 10,
+        "coin": 10,
+        "marge": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Origin",
+          "values": {
+            "centre": "center",
+            "tiers": "thirds",
+            "nombre-d-or": "golden ratio",
+            "coin": "corner",
+            "marge": "edge"
+          }
+        }
+      },
+      "patches": {
+        "centre": {
+          "calque-1": {
+            "layoutTransform": {
+              "origin": "center"
+            }
+          }
+        },
+        "tiers": {
+          "calque-1": {
+            "layoutTransform": {
+              "origin": "thirds"
+            }
+          }
+        },
+        "nombre-d-or": {
+          "calque-1": {
+            "layoutTransform": {
+              "origin": "golden"
+            }
+          }
+        },
+        "coin": {
+          "calque-1": {
+            "layoutTransform": {
+              "origin": "corner"
+            }
+          }
+        },
+        "marge": {
+          "calque-1": {
+            "layoutTransform": {
+              "origin": "edge"
+            }
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "density": 50,
+      "backgroundColor": "#ffc800",
+      "baseHue": 238,
+      "accentColor": "#b53b88",
+      "rotationMode": "fixed",
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 10,
+      "gridRows": 10,
+      "shapes": {
+        "lines": {
+          "enabled": true,
+          "usage": 50,
+          "sizeSmall": 1
+        },
+        "circles": {
+          "enabled": true,
+          "usage": 30,
+          "sizeSmall": 1
+        },
+        "discs": {
+          "enabled": true,
+          "usage": 27,
+          "sizeSmall": 1
+        },
+        "blob": {
+          "enabled": true,
+          "usage": 1,
+          "sizeLarge": 1
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "sizeMultipliers": {
+        "small": 1,
+        "medium": 2.4,
+        "large": 7.9
+      },
+      "layerOpacity": 1,
+      "compositeOperation": "source-over",
+      "id": "calque-1"
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "disco-1",
+      "axes": {
+        "palette": "pop",
+        "origine": "centre"
+      },
+      "caption": "Pop : la piste de danse, centrée.",
+      "i18n": {
+        "en": {
+          "caption": "Pop: the dance floor, centered."
+        }
+      }
+    },
+    {
+      "seed": "disco-2",
+      "axes": {
+        "palette": "cyberpunk",
+        "origine": "nombre-d-or"
+      },
+      "caption": "Cyberpunk, grille décalée au nombre d'or.",
+      "i18n": {
+        "en": {
+          "caption": "Cyberpunk, grid shifted to the golden ratio."
+        }
+      }
+    },
+    {
+      "seed": "disco-3",
+      "axes": {
+        "palette": "sakura",
+        "origine": "coin"
+      },
+      "caption": "Sakura, grille ancrée dans un coin.",
+      "i18n": {
+        "en": {
+          "caption": "Sakura, grid anchored in a corner."
+        }
+      }
+    },
+    {
+      "seed": "disco-4",
+      "axes": {
+        "palette": "mediterranee",
+        "origine": "tiers"
+      },
+      "caption": "Méditerranée, origine sur un tiers.",
+      "i18n": {
+        "en": {
+          "caption": "Mediterranean, origin on a third."
+        }
+      }
+    }
+  ]
+}

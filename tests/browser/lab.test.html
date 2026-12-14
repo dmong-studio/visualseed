@@ -1,0 +1,700 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests Labo</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+import { runInFrame } from './harness.js';
+
+// Interface en français, quelle que soit la langue du navigateur de test ; disposition par défaut
+localStorage.setItem('visualseed:locale', 'fr');
+for (const key of ['lab-widths', 'lab-sections', 'lab-tab', 'lab-bottom-collapsed']) localStorage.removeItem(`visualseed:${key}`);
+
+runInFrame('../../lab.html', async ({ w, d, ok, wait }) => {
+    const $ = id => d.getElementById(id);
+    const fire = (el, type) => el.dispatchEvent(new w.Event(type, { bubbles: true }));
+    const json = () => {
+        const j = JSON.parse($('json-live').textContent);
+        const k = Object.keys(j);
+        return (k.length === 1 && !j.seed) ? j[k[0]] : j;
+    };
+    const L = (i = 0) => { const j = json(); return j.layers ? j.layers[i] : j.options; };
+    const pixelsVary = () => {
+        const c = $('lab-canvas');
+        const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        const colors = new Set();
+        for (let i = 0; i < data.length; i += 4 * 997) colors.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
+        return colors.size;
+    };
+    const step = 300;
+
+    await wait(1500);
+
+    // --- Structure, langue et étiquettes (RGAA 8, 9 et 11) ---
+    ok('page en français : html lang et titre', d.documentElement.lang === 'fr' && d.title === 'VisualSeed — Labo', d.title);
+    ok('structure : header (h1, nav, langue) puis main', !!d.querySelector('body > header h1') && d.querySelector('body > header nav')?.getAttribute('aria-label') === 'Navigation principale'
+        && !!d.querySelector('body > header .locale-switch') && !!d.querySelector('body > main #lab-canvas'));
+    ok('trois zones : calques et générateur, image, calque actif', [...d.querySelector('main').children].map(el => el.id || el.className).join() === 'panel-left,split-left,viewport,split-right,panel-right'
+        && $('panel-left').getAttribute('aria-label') === 'Calques et générateur' && $('panel-right').getAttribute('aria-label') === 'Réglages du calque actif',
+        [...d.querySelector('main').children].map(el => el.id || el.className).join());
+    ok('titres hiérarchisés : un h1 ; h2 Calques, Générateur, Calque actif ; h3 pour les sections du calque', d.querySelectorAll('h1').length === 1
+        && [...d.querySelectorAll('#panel-left .grp > h2')].map(h => h.id).join() === 'h-layers,h-generator' && $('h-active')?.tagName === 'H2'
+        && d.querySelectorAll('#panel-right .grp > h3').length === 9 && !d.querySelector('#panel-right .grp > h2'),
+        [...d.querySelectorAll('#panel-right .grp > h3')].map(h => h.textContent.trim()).join(' | '));
+    ok('anciens boutons retirés : « Forcer le rendu », bouton JSON posé sur l\'image', !$('flatten-layers') && !$('toggle-json') && !d.querySelector('.json-container'));
+    const fields = [...d.querySelectorAll('input, select, textarea')];
+    const named = el => el.labels.length > 0 || el.getAttribute('aria-label')?.trim() || d.getElementById(el.getAttribute('aria-labelledby') ?? '');
+    const unnamed = fields.filter(el => !named(el)).map(el => el.id || el.dataset.field || el.outerHTML.slice(0, 60));
+    ok(`chaque champ a une étiquette (${fields.length} champs)`, fields.length > 90 && unnamed.length === 0, unnamed.join(' | '));
+    const labels = [...d.querySelectorAll('label')];
+    const orphans = labels.filter(l => !l.htmlFor || d.getElementById(l.htmlFor) !== l.control).map(l => l.textContent);
+    ok(`chaque étiquette est reliée à son champ par for / id (${labels.length})`, labels.length > 80 && orphans.length === 0, orphans.join(' | '));
+    ok('cartes de formes : groupes nommés par la forme', [...d.querySelectorAll('.shape-card')].every(c => c.getAttribute('role') === 'group' && d.getElementById(c.getAttribute('aria-labelledby'))?.textContent.trim()));
+    ok('cartes de formes : « Poids » relié à son champ', d.querySelector('label[for="sh-lines-usage"]')?.textContent === 'Poids' && d.getElementById('sh-lines-usage')?.dataset.shapeParam === 'lines-usage');
+    ok('groupes de réglages nommés par leur titre', [...d.querySelectorAll('.lab-layout .grp')].every(g => g.getAttribute('role') === 'group' && /^H[23]$/.test(d.getElementById(g.getAttribute('aria-labelledby'))?.tagName)));
+
+    // --- Disposition en trois zones (chantier « Labo plus praticable », étape 1) ---
+    const main = d.querySelector('main');
+    const cols = () => w.getComputedStyle(main).gridTemplateColumns.split(' ').map(parseFloat);
+    const canvas = $('lab-canvas');
+    const box = canvas.parentElement;
+    ok('image : remplit sa zone (plus de 600 × 375 fixes), proportions gardées', parseFloat(canvas.style.width) > 600
+        && canvas.getBoundingClientRect().width <= box.clientWidth + 1 && canvas.getBoundingClientRect().height <= box.clientHeight + 1
+        && Math.abs(parseFloat(canvas.style.width) / parseFloat(canvas.style.height) - 1280 / 800) < 0.01, `${canvas.style.width} × ${canvas.style.height}`);
+    ok('barre d\'outils : graine, nouvelle graine, taille (largeur × hauteur)', d.querySelector('.image-toolbar label[for="p-seed"]')?.textContent === 'Graine'
+        && d.querySelector('.image-toolbar #regenerate')?.textContent.trim().endsWith('Nouvelle graine')
+        && $('p-canvas-width').closest('[role="group"]')?.getAttribute('aria-labelledby') === 'lbl-size' && $('lbl-size').textContent === 'Taille'
+        && $('p-canvas-width').getAttribute('aria-label') === 'Largeur (pixels)' && $('p-canvas-height').getAttribute('aria-label') === 'Hauteur (pixels)');
+    // Barre d'outils en deux groupes (Annuler, Rétablir et graine ; taille et export) : le second
+    // passe à la ligne entier quand la place manque, rien ne dépasse
+    const toolbar = d.querySelector('.image-toolbar');
+    const toolItems = () => [...toolbar.querySelectorAll(':scope > .tool-group > *')];
+    const rows = els => new Set(els.map(el => Math.round(el.getBoundingClientRect().top / 10))).size;
+    const toolbarFits = () => toolItems().every(el => el.getBoundingClientRect().right <= toolbar.getBoundingClientRect().right + 1);
+    ok('barre d\'outils : deux groupes, chacun sur une ligne, rien ne dépasse', toolbar.querySelectorAll(':scope > .tool-group').length === 2
+        && [...toolbar.children].every(g => rows([...g.children]) === 1) && toolbarFits(), `${rows(toolItems())} ligne(s)`);
+    const seedBefore = $('p-seed').value;
+    $('regenerate').click(); await wait(step);
+    ok('« Nouvelle graine » change la graine', $('p-seed').value !== seedBefore && $('p-seed').value !== '');
+    ok('calque actif : menu, opacité et mode de fusion en tête de la colonne de droite', !!d.querySelector('#panel-right .panel-head #layer-active-select')
+        && !!d.querySelector('#panel-right .panel-head #p-layer-opacity') && !!d.querySelector('#panel-right .panel-head #p-layer-blend'));
+    ok('onglet JSON : nom du document, sa case et l\'import', d.querySelector('#json-panel label[for="p-id"]')?.textContent === 'Nom du document'
+        && d.querySelector('#json-panel label[for="p-show-debug"]')?.textContent === 'Afficher le nom sur l\'image' && !!d.querySelector('#json-panel #json-import'));
+
+    // Poignées de largeur : séparateurs focalisables, au clavier, largeur mémorisée
+    const left = $('split-left'), right = $('split-right');
+    const key = (el, k, shiftKey = false) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, shiftKey, bubbles: true }));
+    ok('poignées : séparateurs verticaux nommés, focalisables, avec leur valeur', [left, right].every(s => s.getAttribute('role') === 'separator' && s.getAttribute('aria-orientation') === 'vertical' && s.tabIndex === 0)
+        && left.getAttribute('aria-label') === 'Largeur de la colonne des calques et du générateur' && left.getAttribute('aria-valuenow') === '320' && right.getAttribute('aria-valuenow') === '360'
+        && left.getAttribute('aria-valuetext') === '320 pixels' && cols()[0] === 320 && cols()[4] === 360, cols().join());
+    left.focus(); key(left, 'ArrowRight'); await wait(50);
+    ok('poignée de gauche : flèche droite → colonne élargie de 16 px, mémorisée', left.getAttribute('aria-valuenow') === '336' && cols()[0] === 336
+        && JSON.parse(localStorage.getItem('visualseed:lab-widths') ?? '{}').left === 336, `${left.getAttribute('aria-valuenow')} / ${cols()[0]}`);
+    key(left, 'ArrowLeft', true); await wait(50);
+    ok('Maj + flèche gauche : grand pas (64 px)', left.getAttribute('aria-valuenow') === '272');
+    key(left, 'Home'); await wait(50);
+    ok('Début : largeur minimale', left.getAttribute('aria-valuenow') === '240' && left.getAttribute('aria-valuemin') === '240');
+    key(right, 'Home'); await wait(50);
+    ok('deux colonnes réduites : barre d\'outils sur une seule ligne', rows(toolItems()) === 1 && toolbarFits(), `${rows(toolItems())} ligne(s), barre de ${Math.round(toolbar.clientWidth)} px`);
+    right.dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true })); await wait(50);
+    key(left, 'End'); await wait(50);
+    const centerWidth = d.querySelector('.viewport').getBoundingClientRect().width;
+    ok('Fin : largeur maximale, l\'image garde au moins 360 px', left.getAttribute('aria-valuenow') === left.getAttribute('aria-valuemax') && centerWidth >= 359, `${left.getAttribute('aria-valuenow')} px, image ${Math.round(centerWidth)} px`);
+    left.dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true })); await wait(50);
+    ok('double clic : largeur par défaut', left.getAttribute('aria-valuenow') === '320');
+    key(right, 'ArrowLeft'); await wait(50);
+    ok('poignée de droite : flèche gauche → colonne de droite élargie', right.getAttribute('aria-valuenow') === '376' && cols()[4] === 376);
+    right.dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true })); await wait(step);
+    // Le ResizeObserver répond à un rendu suivant (requestAnimationFrame ne tourne pas dans
+    // Chrome headless à temps virtuel) : on attend que l'image ait suivi, 2 s au plus
+    for (let i = 0; i < 40 && parseFloat(canvas.style.width) > box.clientWidth + 1; i++) await wait(50);
+    ok('l\'image suit la largeur de sa zone', parseFloat(canvas.style.width) <= box.clientWidth + 1 && parseFloat(canvas.style.width) > 600, `${canvas.style.width} dans ${box.clientWidth} px ; colonnes ${cols().join()}`);
+
+    // Sections repliables : bouton dans le titre, état mémorisé
+    const toggleOf = id => $(id).querySelector('.grp-toggle');
+    ok('sections : bouton de repli dans chaque titre, relié à son contenu', [...d.querySelectorAll('.lab-layout .grp')].every(g => {
+        const b = g.querySelector(':scope > .grp-title > .grp-toggle');
+        return b && b.getAttribute('aria-expanded') === 'true' && !d.getElementById(b.getAttribute('aria-controls'))?.hidden;
+    }));
+    toggleOf('h-rotation').click(); await wait(50);
+    ok('section repliée : contenu masqué, aria-expanded="false", état mémorisé', $('sec-rotation').hidden && toggleOf('h-rotation').getAttribute('aria-expanded') === 'false'
+        && JSON.parse(localStorage.getItem('visualseed:lab-sections') ?? '{}')['sec-rotation'] === false && $('p-rotmode').offsetParent === null);
+    toggleOf('h-rotation').click(); await wait(50);
+    ok('section rouverte', !$('sec-rotation').hidden && toggleOf('h-rotation').getAttribute('aria-expanded') === 'true' && $('p-rotmode').offsetParent !== null);
+
+    // Onglets sous l'image et panneau repliable
+    const tabAxis = $('tab-axis'), tabJson = $('tab-json');
+    ok('onglets : « Aperçu de l\'axe » choisi par défaut, aide sans générateur', d.querySelector('[role="tablist"]')?.getAttribute('aria-label') === 'Sous l\'image'
+        && tabAxis.getAttribute('aria-selected') === 'true' && tabJson.tabIndex === -1 && !$('axis-preview').hidden && $('json-panel').hidden
+        && /Démarrez un générateur/.test($('axis-preview').textContent), $('axis-preview').textContent.trim().slice(0, 60));
+    tabAxis.focus(); key(tabAxis, 'ArrowRight'); await wait(50);
+    ok('onglets : flèche droite → JSON choisi, focus déplacé, panneau affiché', tabJson.getAttribute('aria-selected') === 'true' && d.activeElement === tabJson
+        && !$('json-panel').hidden && $('axis-preview').hidden && tabAxis.tabIndex === -1 && /"(layers|options)"/.test($('json-live').textContent));
+    const heightBefore = box.clientHeight;
+    $('bottom-toggle').click(); await wait(step);
+    ok('panneau sous l\'image replié : « Afficher », la zone de l\'image grandit', $('bottom-panels').hidden && $('bottom-toggle').getAttribute('aria-expanded') === 'false'
+        && $('bottom-toggle').textContent === 'Afficher' && $('bottom-toggle').getAttribute('aria-label') === 'Afficher le panneau sous l\'image'
+        && box.clientHeight > heightBefore && parseFloat(canvas.style.height) <= box.clientHeight + 1, `${heightBefore} → ${box.clientHeight}`);
+    tabAxis.click(); await wait(step);
+    ok('choisir un onglet rouvre le panneau', !$('bottom-panels').hidden && $('bottom-toggle').getAttribute('aria-expanded') === 'true' && tabAxis.getAttribute('aria-selected') === 'true');
+
+    // Formes : utilisées dépliées et en tête, les autres repliées ; nombre dans le titre
+    const cardsOrder = () => [...$('shapes-container').children].map(c => c.dataset.shape);
+    const paramsShown = id => d.querySelector(`.shape-card[data-shape="${id}"] .shape-params`).offsetHeight > 0;
+    ok('formes utilisées en tête et dépliées, les autres repliées', cardsOrder().slice(0, 2).join() === 'lines,circles' && paramsShown('lines') && !paramsShown('rectangles'), cardsOrder().join());
+    ok('titre « Formes » : nombre de formes utilisées', toggleOf('h-shapes').textContent.replace(/\s+/g, ' ').trim() === 'Formes 2 utilisées', toggleOf('h-shapes').textContent);
+    $('sh-rectangles').checked = true; fire($('sh-rectangles'), 'change'); await wait(step);
+    ok('forme cochée : dépliée sur place, compteur à jour', paramsShown('rectangles') && /3 utilisées/.test(toggleOf('h-shapes').textContent) && cardsOrder()[0] === 'lines');
+    $('sh-rectangles').checked = false; fire($('sh-rectangles'), 'change'); await wait(step);
+
+    // Lisibilité : aucun texte affiché sous 12 px (RGAA 10.4 : textes lisibles)
+    const tiny = [...d.querySelectorAll('body *')].filter(el => el.offsetParent !== null && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+        && parseFloat(w.getComputedStyle(el).fontSize) < 12);
+    ok('aucun texte affiché sous 12 px', tiny.length === 0, tiny.slice(0, 5).map(el => `${el.tagName}.${el.className} ${w.getComputedStyle(el).fontSize}`).join(' | '));
+    // Contraste (RGAA 3.2) : texte sur le premier fond opaque de ses ancêtres ; les textes posés sur
+    // un dégradé (zone de l'image, bouton principal) et les réglages désactivés ne sont pas mesurés
+    const rgb = s => (s.match(/[\d.]+/g) ?? []).map(Number);
+    const lum = c => c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const solidBg = el => {
+        for (let e = el; e; e = e.parentElement) {
+            const cs = w.getComputedStyle(e);
+            if (cs.backgroundImage !== 'none') return null;
+            const c = rgb(cs.backgroundColor);
+            if (c.length === 3 || c[3] === 1) return c;
+        }
+        return [10, 10, 10];
+    };
+    const texts = [...d.querySelectorAll('body *')].filter(el => el.offsetParent !== null && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+        && !el.closest('.bg-overlay-disabled, [aria-disabled="true"], :disabled'));
+    const contrast = el => { const bg = solidBg(el); if (!bg) return Infinity; const [a, b] = [lum(rgb(w.getComputedStyle(el).color)), lum(bg)]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+    const pale = texts.filter(el => contrast(el) < 4.5);
+    ok(`contraste d'au moins 4,5:1 (${texts.length} textes)`, texts.length > 50 && pale.length === 0, pale.slice(0, 5).map(el => `${el.tagName}.${el.className} ${contrast(el).toFixed(2)}`).join(' | '));
+    ok('noms affichés des paramètres (français)', $('p-layout').querySelector('option[value="orthogonal-grid"]').textContent === 'Grille orthogonale'
+        && $('p-palette').querySelector('option[value="aurore-boreale"]').textContent === 'Aurore boréale' && $('p-origin').querySelector('option[value="thirds"]').textContent === 'Tiers (au hasard)'
+        && $('p-layer-blend').options.length === 19 && $('p-layer-blend').querySelector('option[value="source-atop"]')?.textContent === "Masque d'écrêtage");
+    ok('image principale : alternative avec la graine', $('lab-canvas').getAttribute('role') === 'img' && /^Image en cours d'édition, graine /.test($('lab-canvas').getAttribute('aria-label')), $('lab-canvas').getAttribute('aria-label'));
+
+    // --- Nouveau document ---
+    ok('nouveau document en v2', L().engineVersion === 2);
+    ok('ni menu moteur ni liste de presets', !$('p-engine') && !$('p-presets'));
+    ok('identifiant masqué sur l\'image par défaut', $('p-show-debug').checked === false);
+    ok('calque de base nommé', L().id === 'fond');
+    ok('le canvas v2 dessine réellement', pixelsVary() > 5, pixelsVary());
+    ok('liste dispositions complète', $('p-layout').options.length === 12);
+    ok('grilles en quinconce et hexagonale nommées', $('p-layout').querySelector('option[value="staggered-grid"]')?.textContent === 'Grille en quinconce'
+        && $('p-layout').querySelector('option[value="hex-grid"]')?.textContent === 'Grille hexagonale');
+    ok('formes = moteur (12)', d.querySelectorAll('.shape-card').length === 12);
+
+    $('p-palette').value = 'aube'; fire($('p-palette'), 'change'); await wait(step);
+    ok('palette exportée', L().palette === 'aube');
+
+    $('p-origin').value = 'custom'; fire($('p-origin'), 'change');
+    $('p-origin-x').value = '0.2'; fire($('p-origin-x'), 'input'); await wait(step);
+    ok('origine personnalisée exportée', JSON.stringify(L().layoutTransform) === JSON.stringify({ origin: { x: 0.2, y: 0.5 } }), JSON.stringify(L().layoutTransform));
+
+    $('add-layer').click(); await wait(step);
+    ok('nouveau calque avec id unique', json().layers?.[1]?.id === 'calque-2');
+    ok('v2 : pas de tableau de graines exporté', !('seeds' in json()));
+    $('p-layer-blend').value = 'difference'; fire($('p-layer-blend'), 'change'); await wait(step);
+    ok('mode de fusion difference appliqué', json().layers[1].compositeOperation === 'difference');
+    ok('rendu v2 multi-calques', pixelsVary() > 5);
+
+    // --- Réglage ajouté puis retiré : il quitte le calque (bug relevé par l'auteur le 22 octobre :
+    // une forme cochée puis décochée restait dessinée) ---
+    const shapesOf = () => Object.keys(L(1).shapes ?? {}).join();
+    ok('calque sans rectangles au départ', !L(1).shapes?.rectangles, shapesOf());
+    $('sh-rectangles').checked = true; fire($('sh-rectangles'), 'change'); await wait(step);
+    ok('forme cochée : ajoutée au calque', !!L(1).shapes?.rectangles, shapesOf());
+    $('sh-rectangles').checked = false; fire($('sh-rectangles'), 'change'); await wait(step);
+    ok('forme décochée : retirée du calque', !L(1).shapes?.rectangles, shapesOf());
+    $('sh-rectangles').checked = true; fire($('sh-rectangles'), 'change'); await wait(step);
+    $('sh-rectangles').checked = false; fire($('sh-rectangles'), 'change'); await wait(step);
+    ok('forme cochée puis décochée deux fois : toujours retirée', !L(1).shapes?.rectangles, shapesOf());
+    $('p-accentcolor').value = '#ff0000'; fire($('p-accentcolor'), 'change'); await wait(step);
+    ok('couleur d\'accent saisie : enregistrée', L(1).accentColor === '#ff0000', L(1).accentColor);
+    $('p-accentcolor').value = ''; fire($('p-accentcolor'), 'change'); await wait(step);
+    ok('couleur d\'accent effacée : retirée du calque', !('accentColor' in L(1)), L(1).accentColor);
+
+    // --- Import d'un document v2 avec origine pondérée ---
+    $('json-import').value = JSON.stringify({ engineVersion: 2, seed: 'w', options: { density: 8, layoutTransform: { origin: { thirds: 1, golden: 1 } } } });
+    $('apply-json').click(); await wait(step);
+    $('p-density').value = 20; fire($('p-density'), 'input'); await wait(step);
+    ok('origine pondérée conservée après édition', JSON.stringify(L().layoutTransform) === JSON.stringify({ origin: { thirds: 1, golden: 1 } }), JSON.stringify(L().layoutTransform));
+    ok('densité éditée', L().density === 20);
+
+    // --- Traits et contours (étape 6) : chaque option lue, réécrite à l'identique, changée, retirée ---
+    ok('section « Traits et contours » après « Styles de rendu », bloquable, en quatre groupes nommés', $('h-strokes')?.textContent.trim() === 'Traits et contours'
+        && $('h-styles').closest('.grp').nextElementSibling === $('h-strokes').closest('.grp') && $('sec-strokes').matches('fieldset[data-edit-lock][role="none"]')
+        && [...$('sec-strokes').querySelectorAll(':scope > .sub-grp')].map(g => g.getAttribute('role') === 'group' && d.getElementById(g.getAttribute('aria-labelledby'))?.tagName === 'H4'
+            ? d.getElementById(g.getAttribute('aria-labelledby')).textContent : '?').join() === 'Traits,Contour,Ombre,Aplat du calque',
+        [...$('sec-strokes').querySelectorAll('h4')].map(h => h.textContent).join());
+    ok('étiquettes : épaisseur, pointillés, bout, couleurs, nuance, décalage, flou, aplat, grille flottante', [['p-line-width', 'Épaisseur'], ['p-line-dash', 'Pointillés'], ['p-line-cap', 'Bout des traits'],
+        ['p-outline-color', 'Couleur du contour'], ['p-outline-shade', 'Nuance du contour (−1 à 1)'], ['p-shadow-color', 'Couleur de l\'ombre'], ['p-shadow-offset', 'Décalage'], ['p-shadow-blur', 'Flou'],
+        ['p-layer-fill', 'Couleur de l\'aplat'], ['p-grid-jitter', 'Grille flottante (0 à 1)']].every(([id, text]) => $(id).labels[0]?.textContent === text)
+        && $('p-line-width-range').getAttribute('aria-label') === 'Épaisseur (curseur)' && $('p-outline-color-picker').getAttribute('aria-label') === 'Couleur du contour (sélecteur)'
+        && $('p-shadow-offset').getAttribute('aria-describedby') === 'p-shadow-offset-help' && $('p-shadow-offset-help').textContent === '0 = lueur autour de la forme.');
+    ok('« Grille flottante » dans « Disposition », sous Colonnes et Lignes', $('p-grid-jitter').closest('#sec-layout') && $('p-rows').compareDocumentPosition($('p-grid-jitter')) & 4 && $('p-grid-jitter').compareDocumentPosition($('p-origin')) & 4);
+
+    // Calque sans ces options : champs vides, défauts affichés, rien n'est écrit
+    const STROKE_KEYS = ['lineWidth', 'lineDash', 'lineCap', 'outlineColor', 'outlineShade', 'shadowColor', 'shadowOffset', 'shadowBlur', 'outlineShadow', 'layerFill', 'gridJitter', 'layerGradient'];
+    $('json-import').value = JSON.stringify({ engineVersion: 2, seed: 'w', options: { density: 8, layoutModes: { random: 100 } } });
+    $('apply-json').click(); await wait(step);
+    $('p-density').value = 9; fire($('p-density'), 'input'); await wait(step);
+    ok('calque sans ces options : champs vides, défauts en grisé, rien d\'écrit après une retouche', STROKE_KEYS.every(k => !(k in L())) && !('jitter' in (L().shapes?.lines ?? {}))
+        && ['p-line-width', 'p-line-dash', 'p-outline-shade', 'p-shadow-offset', 'p-shadow-blur', 'p-grid-jitter'].every(id => $(id).value === '')
+        && ['p-line-cap', 'p-outline-color', 'p-shadow-color', 'p-layer-fill'].every(id => $(id).value === '')
+        && $('p-line-width').placeholder === '1' && $('p-shadow-blur').placeholder === '15' && $('p-line-width-range').value === '1' && $('p-shadow-offset-range').value === '5'
+        && $('p-line-width-range').closest('.slider-pair').classList.contains('unset') && $('p-gradient-summary').hidden && $('p-outline-color-custom').hidden && !$('p-outline-shadow').checked,
+        STROKE_KEYS.filter(k => k in L()).join());
+
+    // « Grille flottante » grisée hors des grilles ; défaut de la grille souple : 0,5
+    const setLayout = v => { $('p-layout').value = v; fire($('p-layout'), 'change'); };
+    ok('disposition aléatoire : « Grille flottante » grisée', $('p-grid-jitter').disabled && $('p-grid-jitter-range').disabled);
+    setLayout('loose-grid'); await wait(step);
+    ok('grille souple : « Grille flottante » active, défaut 0,5', !$('p-grid-jitter').disabled && $('p-grid-jitter').placeholder === '0,5' && $('p-grid-jitter-range').value === '0.5', $('p-grid-jitter').placeholder);
+    setLayout('hex-grid'); await wait(step);
+    ok('grille hexagonale : active, défaut 0', !$('p-grid-jitter').disabled && $('p-grid-jitter').placeholder === '0' && !('gridJitter' in L()));
+    setLayout('spiral-layout'); await wait(step);
+    ok('spirale : grisée de nouveau', $('p-grid-jitter').disabled);
+
+    // Options écrites dans le JSON : lues, puis réécrites à l'identique après une autre retouche
+    const extra = {
+        lineWidth: 1.3, lineDash: [8, 4], lineCap: 'round', outlineColor: 'base', outlineShade: -0.3, gridJitter: 0.2,
+        shadowOffset: 0, shadowBlur: 8, shadowColor: 'fill', outlineShadow: false, layerFill: '#102030',
+        layerGradient: { type: 'radial', center: 'origin', radius: 120, stops: [{ at: 0, color: 'accent', opacity: 0.4 }, { at: 1, color: 'accent', opacity: 0 }] },
+    };
+    $('json-import').value = JSON.stringify({ engineVersion: 2, seed: 'w', options: { density: 8, layoutModes: { 'orthogonal-grid': 100 }, ...extra,
+        shapes: { lines: { usage: 50, jitter: 0 }, blob: { usage: 20 } } } });
+    $('apply-json').click(); await wait(step);
+    ok('champs remplis depuis le JSON', $('p-line-width').value === '1.3' && $('p-line-width-range').value === '1.25' && $('p-line-dash').value === '[8, 4]' && $('p-line-cap').value === 'round'
+        && $('p-outline-color').value === 'base' && $('p-outline-shade').value === '-0.3' && $('p-shadow-color').value === 'fill' && $('p-shadow-offset').value === '0'
+        && $('p-shadow-blur').value === '8' && $('p-layer-fill').value === 'custom' && !$('p-layer-fill-custom').hidden && $('p-layer-fill-text').value === '#102030'
+        && $('p-layer-fill-picker').value === '#102030' && $('p-grid-jitter').value === '0.2' && !$('p-grid-jitter').disabled && $('sh-lines-jitter').value === '0'
+        && $('p-outline-shadow').checked,
+        [$('p-line-width').value, $('p-line-dash').value, $('p-layer-fill').value, $('sh-lines-jitter').value].join(' | '));
+    ok('dégradé : résumé en lecture seule', !$('p-gradient-summary').hidden && $('p-gradient-summary').textContent === 'Dégradé : radial, 2 arrêts — se règle dans l\'onglet JSON.', $('p-gradient-summary').textContent);
+    $('p-density').value = 14; fire($('p-density'), 'input'); await wait(step);
+    const kept = Object.keys(extra).filter(k => JSON.stringify(L()[k]) === JSON.stringify(extra[k]));
+    ok('après une autre retouche : options réécrites à l\'identique', kept.length === Object.keys(extra).length && L().density === 14 && L().shapes.lines.jitter === 0 && !('jitter' in L().shapes.blob), kept.join(', '));
+
+    // « Variation » : absente des formes qui l'ignorent, écrite, retirée
+    const noJitter = ['curves', 'blob', 'fractalTree', 'spiralArc', 'orbitSystem'];
+    ok('« Variation (0 à 1) » dans les cartes, sauf courbes, blobs, arbres, spirales, orbites', noJitter.every(id => !$(`sh-${id}-jitter`))
+        && d.querySelectorAll('[data-shape-param$="-jitter"]').length === 7 && d.querySelector('label[for="sh-lines-jitter"]')?.textContent === 'Variation (0 à 1)' && $('sh-lines-jitter').placeholder === '1');
+    $('sh-lines-jitter').value = '0.4'; fire($('sh-lines-jitter'), 'input'); await wait(step);
+    ok('variation changée : écrite dans la forme', L().shapes.lines.jitter === 0.4);
+    $('sh-lines-jitter').value = ''; fire($('sh-lines-jitter'), 'change'); await wait(step);
+    ok('variation effacée : retirée de la forme', !('jitter' in L().shapes.lines) && L().shapes.lines.usage === 50);
+
+    // Champ changé → option écrite ; champ effacé ou entrée « par défaut » → option retirée
+    $('p-line-width-range').value = '2.5'; fire($('p-line-width-range'), 'input'); await wait(step);
+    ok('curseur d\'épaisseur : champ et calque à 2,5', $('p-line-width').value === '2.5' && L().lineWidth === 2.5);
+    $('p-line-width').value = '34'; fire($('p-line-width'), 'input'); await wait(step);
+    ok('épaisseur 34 (Pluie) : écrite, curseur en butée', L().lineWidth === 34 && $('p-line-width-range').value === '12');
+    $('p-line-width').value = ''; fire($('p-line-width'), 'change'); await wait(step);
+    ok('épaisseur effacée : retirée, curseur sur le défaut', !('lineWidth' in L()) && $('p-line-width-range').value === '1' && $('p-line-width-range').closest('.slider-pair').classList.contains('unset'));
+    $('p-line-dash').value = ''; fire($('p-line-dash'), 'change'); await wait(step);
+    $('p-line-cap').value = ''; fire($('p-line-cap'), 'change'); await wait(step);
+    $('p-shadow-color').value = ''; fire($('p-shadow-color'), 'change'); await wait(step);
+    $('p-layer-fill').value = ''; fire($('p-layer-fill'), 'change'); await wait(step);
+    ok('pointillés effacés, « Plat », « Noir à 50 % », « Aucun » : options retirées', !['lineDash', 'lineCap', 'shadowColor', 'layerFill'].some(k => k in L()) && $('p-layer-fill-custom').hidden
+        && L().shadowOffset === 0 && L().layerGradient?.type === 'radial', Object.keys(L()).join());
+    $('p-shadow-offset').value = '3'; fire($('p-shadow-offset'), 'input'); await wait(step);
+    $('p-outline-shade-range').value = '-0.5'; fire($('p-outline-shade-range'), 'input'); await wait(step);
+    $('p-line-cap').value = 'square'; fire($('p-line-cap'), 'change'); await wait(step);
+    ok('décalage, nuance, bout carré : écrits', L().shadowOffset === 3 && L().outlineShade === -0.5 && L().lineCap === 'square');
+    // « Contour sans ombre (formes remplies) » : cochée = outlineShadow: false, décochée = retirée
+    ok('case « Contour sans ombre » : étiquette et aide reliées', $('p-outline-shadow').labels[0]?.textContent === 'Contour sans ombre (formes remplies)'
+        && $('p-outline-shadow').closest('.sub-grp') === $('h-strokes-shadow').closest('.sub-grp') && $('p-outline-shadow').getAttribute('aria-describedby') === 'p-outline-shadow-help'
+        && /^Seul le remplissage projette l'ombre/.test($('p-outline-shadow-help').textContent));
+    $('p-outline-shadow').checked = false; fire($('p-outline-shadow'), 'change'); await wait(step);
+    ok('case décochée : outlineShadow retirée', !('outlineShadow' in L()));
+    $('p-outline-shadow').checked = true; fire($('p-outline-shadow'), 'change'); await wait(step);
+    ok('case cochée : outlineShadow: false écrite', L().outlineShadow === false);
+
+    // Couleur choisie : sélecteur et code, transparence acceptée
+    $('p-outline-color').value = 'custom'; fire($('p-outline-color'), 'change'); await wait(step);
+    ok('« Couleur choisie » : sélecteur et code affichés, code prérempli et écrit', !$('p-outline-color-custom').hidden && $('p-outline-color-text').value === '#000000' && L().outlineColor === '#000000');
+    $('p-outline-color-text').value = 'rgba(30, 22, 14, 0.15)'; fire($('p-outline-color-text'), 'input'); await wait(step);
+    ok('code rgba() (Origami) : écrit tel quel', L().outlineColor === 'rgba(30, 22, 14, 0.15)');
+    $('p-outline-color-picker').value = '#ff8800'; fire($('p-outline-color-picker'), 'input'); await wait(step);
+    ok('sélecteur : code et calque suivent', $('p-outline-color-text').value === '#ff8800' && L().outlineColor === '#ff8800');
+
+    // Saisie illisible : rien pendant la frappe, erreur en quittant le champ, valeur précédente gardée
+    const dashErr = $('p-line-dash-error');
+    $('p-line-dash').value = '[2, 3]'; fire($('p-line-dash'), 'input'); await wait(step);
+    $('p-line-dash').value = '[8,'; fire($('p-line-dash'), 'input'); await wait(step);
+    ok('pointillés « [8, » en cours de frappe : pas d\'erreur, valeur précédente gardée', dashErr.hidden && JSON.stringify(L().lineDash) === '[2,3]');
+    fire($('p-line-dash'), 'change'); await wait(step);
+    ok('pointillés illisibles en quittant le champ : erreur sous le champ, reliée, valeur gardée', !dashErr.hidden && dashErr.textContent === 'Pointillés illisibles : écrivez des nombres positifs entre crochets, par exemple [8, 4].'
+        && $('p-line-dash').getAttribute('aria-invalid') === 'true' && $('p-line-dash').getAttribute('aria-describedby').split(' ').includes('p-line-dash-error') && JSON.stringify(L().lineDash) === '[2,3]',
+        $('p-line-dash').getAttribute('aria-describedby'));
+    $('p-line-dash').value = '[8, 4]'; fire($('p-line-dash'), 'input'); await wait(step);
+    ok('pointillés corrigés : erreur effacée dès la frappe, motif écrit', dashErr.hidden && !$('p-line-dash').hasAttribute('aria-invalid') && $('p-line-dash').getAttribute('aria-describedby') === 'p-line-dash-help'
+        && JSON.stringify(L().lineDash) === '[8,4]');
+    $('p-outline-color-text').value = '#12'; fire($('p-outline-color-text'), 'change'); await wait(step);
+    ok('couleur « #12 » : erreur sous le champ, couleur précédente gardée', !$('p-outline-color-text-error').hidden && /^Couleur illisible/.test($('p-outline-color-text-error').textContent) && L().outlineColor === '#ff8800');
+    $('p-outline-shade').value = '3'; fire($('p-outline-shade'), 'change'); await wait(step);
+    ok('nuance 3 (hors de −1 à 1) : erreur, nuance précédente gardée', !$('p-outline-shade-error').hidden && L().outlineShade === -0.5);
+    $('sh-lines-jitter').value = '2'; fire($('sh-lines-jitter'), 'change'); await wait(step);
+    ok('variation 2 : erreur sous la carte, rien d\'écrit', !$('sh-lines-jitter-error').hidden && $('sh-lines-jitter').getAttribute('aria-invalid') === 'true' && !('jitter' in L().shapes.lines));
+    // Textes de la section lisibles, erreurs comprises (RGAA 3.2, 10.4)
+    const sectionTexts = [...d.querySelectorAll('#sec-strokes *, #sec-layout *, #sec-shapes *')].filter(el => el.offsetParent !== null && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+        && !el.closest(':disabled'));
+    const badText = sectionTexts.filter(el => parseFloat(w.getComputedStyle(el).fontSize) < 12 || contrast(el) < 4.5);
+    ok(`textes de la section et des erreurs : 12 px au moins, contraste 4,5:1 (${sectionTexts.length})`, sectionTexts.length > 20 && badText.length === 0,
+        badText.slice(0, 4).map(el => `${el.tagName}#${el.id} ${w.getComputedStyle(el).fontSize} ${contrast(el).toFixed(2)}`).join(' | '));
+
+    // Valeurs variables (JSON écrit à la main) : valeur approchée, mention, conservées tant qu'on ne touche pas au champ
+    const variable = {
+        lineWidth: { min: 1, max: 3 }, lineDash: [[8, 4], [2, 2]], shadowOffset: { x: 2, y: 4 }, outlineColor: { accent: 60, base: 40 }, gridJitter: [0.1, 0.3],
+        outlineShadow: [true, false],
+    };
+    $('json-import').value = JSON.stringify({ engineVersion: 2, seed: 'w', options: { density: 8, layoutModes: { 'hex-grid': 100 }, ...variable,
+        shapes: { lines: { usage: 50, jitter: { min: 0, max: 0.5 } } } } });
+    $('apply-json').click(); await wait(step);
+    const noteShown = (fieldId, noteId = `${fieldId}-variable`) => !$(noteId).hidden && $(fieldId).getAttribute('aria-describedby')?.split(' ').includes(noteId);
+    ok('valeurs variables : valeur approchée affichée', $('p-line-width').value === '2' && $('p-line-dash').value === '[8, 4]' && $('p-shadow-offset').value === '2'
+        && $('p-outline-color').value === 'accent' && $('p-grid-jitter').value === '0.1' && $('sh-lines-jitter').value === '0.25',
+        [$('p-line-width').value, $('p-line-dash').value, $('p-shadow-offset').value, $('p-outline-color').value, $('p-grid-jitter').value, $('sh-lines-jitter').value].join(' | '));
+    ok('mention « Valeur variable… » sous chaque champ, reliée', ['p-line-width', 'p-line-dash', 'p-shadow-offset', 'p-outline-color', 'p-grid-jitter', 'sh-lines-jitter', 'p-outline-shadow'].every(id => noteShown(id))
+        && !$('p-outline-shadow').checked
+        && $('p-line-width-variable').textContent === 'Valeur variable, conservée tant que vous ne changez pas ce champ.' && $('p-shadow-blur-variable').hidden);
+    $('p-density').value = 15; fire($('p-density'), 'input'); await wait(step);
+    const keptVar = Object.keys(variable).filter(k => JSON.stringify(L()[k]) === JSON.stringify(variable[k]));
+    ok('valeurs variables conservées après une autre retouche', keptVar.length === Object.keys(variable).length && JSON.stringify(L().shapes.lines.jitter) === '{"min":0,"max":0.5}', keptVar.join(', '));
+    $('p-line-width').value = '4'; fire($('p-line-width'), 'input'); await wait(step);
+    ok('champ changé : valeur ordinaire écrite, mention retirée', L().lineWidth === 4 && $('p-line-width-variable').hidden && !$('p-line-width').hasAttribute('aria-describedby')
+        && JSON.stringify(L().shadowOffset) === '{"x":2,"y":4}');
+
+    // --- Document importé : ce que l'interface n'affiche pas est conservé ---
+    $('json-import').value = JSON.stringify({
+        engineVersion: 2, seed: 'organique', options: {
+            density: 10, backgroundColor: '#0d1117', baseHue: 280,
+            layoutModes: { 'curve-track': 70, 'spiral-layout': 20, 'swarm-small': 10 },
+            shapes: { blob: { usage: 40, sizeMedium: 60, sizeSmall: 40, accentUsage: 70 }, curves: { usage: 30, sizeLarge: 100 }, circles: { usage: 30, sizeSmall: 100 } },
+            styles: { fill: true, opacity: true, shadow: true }
+        }
+    });
+    $('apply-json').click(); await wait(step);
+    ok('layoutModes pondéré conservé', L().layoutModes['curve-track'] === 70);
+    ok('accentUsage conservé', L().shapes.blob.accentUsage === 70);
+    ok('styles non forcés', JSON.stringify(L().styles) === JSON.stringify({ fill: true, opacity: true, shadow: true }));
+
+    $('p-density').value = 33; fire($('p-density'), 'input'); await wait(step);
+    ok('édition densité sans casser layoutModes', L().density === 33 && L().layoutModes['curve-track'] === 70);
+
+    $('sh-curves').checked = false; fire($('sh-curves'), 'change'); await wait(step);
+    ok('forme décochée retirée', !('curves' in L().shapes) && L().shapes.blob.accentUsage === 70);
+
+    $('p-layer-opacity').value = 0; fire($('p-layer-opacity'), 'input'); await wait(step);
+    ok('opacité calque 0 respectée', L().layerOpacity === 0);
+
+    // JSON illisible : erreur sous le champ (étape 5 ; plus d'alert), reliée, focus sur le champ
+    const beforeBadJson = JSON.stringify(json());
+    $('tab-json').click(); await wait(100); // le champ d'import est dans l'onglet « JSON »
+    $('json-import').value = '{"seed": "zzz",';
+    $('apply-json').click(); await wait(step);
+    const importError = $('json-import-error');
+    ok('JSON illisible : erreur sous le champ, reliée, focus, rien d\'appliqué', !importError.hidden && importError.textContent.startsWith('JSON illisible : ')
+        && $('json-import').getAttribute('aria-invalid') === 'true' && $('json-import').getAttribute('aria-describedby') === 'json-import-error'
+        && d.activeElement === $('json-import') && JSON.stringify(json()) === beforeBadJson,
+        `${importError.textContent} / focus ${d.activeElement?.id} / ${JSON.stringify(json()) === beforeBadJson}`);
+    $('json-import').value = JSON.stringify({ seed: 'zzz', options: { density: 7, baseHue: 0 } });
+    fire($('json-import'), 'input');
+    ok('JSON corrigé : l\'erreur s\'efface à la saisie', importError.hidden && !$('json-import').hasAttribute('aria-invalid') && !$('json-import').hasAttribute('aria-describedby'));
+    $('tab-axis').click(); await wait(100); // onglet mémorisé : remis comme avant
+    $('apply-json').click(); await wait(step);
+    ok('import JSON', json().seed === 'zzz' && L().density === 7);
+    ok('document sans engineVersion exporté en v2', L().engineVersion === 2);
+    ok('teinte 0 conservée', $('p-hue').value === '0' && L().baseHue === 0);
+
+    $('p-canvas-width').value = 900; fire($('p-canvas-width'), 'change'); await wait(step);
+    ok('largeur canvas appliquée', $('lab-canvas').width === 900);
+
+    // --- Document à deux calques ---
+    const hues = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+    $('json-import').value = JSON.stringify({
+        engineVersion: 2, seed: 'toile', activeLayerIndex: 1, layers: [
+            {
+                id: 'fond', density: 42, backgroundColor: '#18e7bd', layoutModes: { 'orthogonal-grid': 100 }, gridCols: 10, gridRows: 10, rotationMode: 'fixed',
+                styles: { fill: true, outline: false, shadow: false, opacity: true }, sizeMultipliers: { small: 0.75, medium: 2.1, large: 3 },
+                shapes: { lines: { usage: 50, sizeSmall: 1, sizeMedium: 0, sizeLarge: 0 }, circles: { usage: 30, sizeSmall: 1, sizeMedium: 0, sizeLarge: 40 } },
+                baseHue: hues, accentColor: '#b53b88', layerOpacity: 1, compositeOperation: 'source-over'
+            },
+            {
+                id: 'trame', density: 85, layoutModes: { 'orthogonal-grid': 100 }, gridCols: 17, gridRows: 14, rotationMode: 'random',
+                styles: { fill: true, outline: false, shadow: false, opacity: false }, sizeMultipliers: { small: 0.05, medium: 0.3, large: 1 },
+                shapes: { grids: { usage: 10, sizeSmall: 0, sizeMedium: 0, sizeLarge: 2 } },
+                baseHue: hues, accentColor: '#b53b88', layerOpacity: 1, compositeOperation: 'soft-light'
+            }
+        ]
+    });
+    $('apply-json').click(); await wait(step);
+    ok('multi-calques : soft-light conservé', json().layers[1].compositeOperation === 'soft-light');
+    const item = i => d.querySelector(`.layer-item[data-layer-index="${i}"]`);
+    item(0).click(); await wait(step);
+    ok('mode de rotation affiché', $('p-rotmode').value === 'fixed', $('p-rotmode').value);
+    const before = JSON.stringify(json().layers);
+    item(1).click(); await wait(step);
+    ok('blend du calque affiché', $('p-layer-blend').value === 'soft-light');
+    item(0).click(); await wait(step);
+    ok('naviguer entre calques ne modifie rien', JSON.stringify(json().layers) === before);
+    ok('rendu multi-calques', pixelsVary() > 5);
+
+    // --- Ordre de la pile : monter, descendre ; la base reste en bas ---
+    $('json-import').value = JSON.stringify({ engineVersion: 2, seed: 'pile', activeLayerIndex: 0, layers: [
+        { id: 'fond', density: 6, backgroundColor: '#202040' },
+        { id: 'a', density: 5, compositeOperation: 'screen' },
+        { id: 'b', density: 4, layerOpacity: 0.5 },
+    ] });
+    $('apply-json').click(); await wait(step);
+    const up = $('move-layer-up'), down = $('move-layer-down');
+    const listIds = () => [...d.querySelectorAll('.layer-item strong')].map(s => s.textContent).join(',');
+    const stackIds = () => json().layers.map(l => l.id).join(',');
+    const disabled = btn => btn.getAttribute('aria-disabled') === 'true';
+    const byId = () => Object.fromEntries(json().layers.map(l => [l.id, JSON.stringify(l)]));
+    ok('liste : le dessus de la pile en haut, la base en bas', listIds() === 'b,a,fond', listIds());
+    ok('menu du calque actif dans le même ordre', [...$('layer-active-select').options].map(o => o.value).join(',') === '2,1,0');
+    ok('base sélectionnée : ni monter ni descendre', disabled(up) && disabled(down));
+    ok('mention de l\'ordre visible, pas de verrou hors générateur', !$('layers-order-hint').hidden && $('layers-order-locked').hidden);
+    item(1).click(); await wait(step);
+    ok('premier calque superposé : monter oui, descendre non (la base reste en bas)', !disabled(up) && disabled(down));
+    ok('boutons nommés d\'après le calque actif', up.getAttribute('aria-label') === 'Monter le calque « a »' && down.getAttribute('aria-label') === 'Descendre le calque « a »', up.getAttribute('aria-label'));
+    const layersBefore = byId();
+    up.focus(); up.click(); await wait(step);
+    ok('monter : le calque passe au-dessus', stackIds() === 'fond,b,a' && listIds() === 'a,b,fond', stackIds());
+    ok('monter : le calque reste actif et sélectionné', $('layer-active-select').value === '2' && item(2).classList.contains('active') && $('p-layer-blend').value === 'screen');
+    ok('monter : annonce de la nouvelle position', $('layers-status').textContent === 'Calque « a » monté : position 1 sur 3 en partant du dessus.' && $('layers-status').getAttribute('aria-live') === 'polite', $('layers-status').textContent);
+    ok('en haut de la pile : monter désactivé, le focus reste sur le bouton', disabled(up) && !disabled(down) && d.activeElement === up);
+    const after = byId();
+    ok('déplacer ne modifie aucun calque', Object.keys(layersBefore).every(id => after[id] === layersBefore[id]));
+    up.click(); await wait(step);
+    ok('bouton désactivé : aucun effet', stackIds() === 'fond,b,a');
+    down.click(); await wait(step);
+    ok('descendre : retour à l\'ordre initial', stackIds() === 'fond,a,b' && /descendu : position 2 sur 3/.test($('layers-status').textContent), stackIds());
+    ok('rendu après déplacement', pixelsVary() > 5);
+
+    // --- L'identifiant d'un calque importé est affiché comme du texte ---
+    const hostile = '<img src=x onerror="window.__xss = 1">';
+    $('json-import').value = JSON.stringify({ engineVersion: 2, seed: 'x', layers: [{ id: hostile, density: 3 }, { id: 'b', density: 2 }] });
+    $('apply-json').click(); await wait(step);
+    ok('id de calque affiché tel quel', item(0).querySelector('strong').textContent === hostile && !d.querySelector('.layer-item img') && !w.__xss);
+    ok('id de calque nommé tel quel dans les boutons', up.getAttribute('aria-label') === `Monter le calque « ${hostile} »`, up.getAttribute('aria-label'));
+
+    // --- Graine : champ vide → une graine tirée une fois, gardée d'une retouche à l'autre ---
+    $('p-seed').value = ''; fire($('p-seed'), 'input'); await wait(step);
+    const autoSeed = json().seed;
+    $('p-density').value = 9; fire($('p-density'), 'input'); await wait(step);
+    ok('champ « Graine » vide : la même graine d\'une retouche à l\'autre', !!autoSeed && json().seed === autoSeed, `${autoSeed} / ${json().seed}`);
+
+    // --- Exporter l'image (étape 2) ---
+    const downloads = [];
+    w.HTMLAnchorElement.prototype.click = function () {
+        if (this.download) downloads.push({ name: this.download, href: this.href });
+    };
+    const exportNow = async () => {
+        const count = downloads.length;
+        $('export-download').click();
+        for (let i = 0; i < 400 && downloads.length === count; i++) await wait(50);
+        const last = downloads[count];
+        if (!last) return null;
+        // Le message de fin s'efface au bout de 8 s : il est relevé avant de lire le fichier, car
+        // l'horloge simulée de Chrome headless avance pendant cette lecture (machine lente de la CI).
+        const status = $('export-status');
+        for (let i = 0; i < 20 && !status.textContent.startsWith('Téléchargement lancé'); i++) await wait(50);
+        const announced = status.textContent;
+        // Lu par la page de test : la politique du Labo (connect-src 'self') refuse blob:
+        return { ...last, blob: await (await fetch(last.href)).blob(), announced };
+    };
+    const pngSize = async blob => {
+        const b = new Uint8Array(await blob.slice(16, 24).arrayBuffer());
+        const int = k => ((b[k] << 24) | (b[k + 1] << 16) | (b[k + 2] << 8) | b[k + 3]) >>> 0;
+        return [int(0), int(4)];
+    };
+    $('json-import').value = JSON.stringify({ engineVersion: 2, seed: 'export-1', layers: [{ id: 'fond', density: 6, backgroundColor: '#202040' }, { id: 'a', density: 5 }] });
+    $('apply-json').click(); await wait(step);
+    $('p-id').value = 'mon-image'; fire($('p-id'), 'input');
+    $('p-canvas-width').value = 1280; fire($('p-canvas-width'), 'change');
+    $('p-canvas-height').value = 800; fire($('p-canvas-height'), 'change'); await wait(step);
+    const dialog = $('export-dialog');
+    ok('bouton « Exporter » dans la barre d\'outils, annonce une fenêtre', d.querySelector('.image-toolbar #export-image')?.getAttribute('aria-haspopup') === 'dialog'
+        && $('export-image').textContent.trim().endsWith('Exporter'));
+    $('export-image').click(); await wait(step);
+    ok('fenêtre ouverte, nommée par son titre et décrite par son aide, focus sur le format', dialog.open && $(dialog.getAttribute('aria-labelledby'))?.textContent === 'Exporter l\'image'
+        && $(dialog.getAttribute('aria-describedby'))?.textContent.includes('« export-1 »') && d.activeElement === $('export-format'), d.activeElement?.id);
+    const formats = [...$('export-format').options];
+    ok('formats : taille du Labo (par défaut), formats des galeries, sur mesure', formats.length === 9 && formats[0].value === 'lab' && formats[0].textContent === 'Taille du Labo — 1280 × 800'
+        && $('export-format').value === 'lab' && formats.at(-1).value === 'custom', formats.map(o => o.value).join());
+    ok('aperçu aux proportions du format, avec son alternative', $('export-preview').width === 360 && $('export-preview').height === 225
+        && $('export-preview').getAttribute('aria-label') === 'Aperçu de l\'image exportée, 1280 × 800 pixels');
+    const tinyInDialog = [...dialog.querySelectorAll('*')].filter(el => el.offsetParent !== null && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(w.getComputedStyle(el).fontSize) < 12);
+    ok('fenêtre : aucun texte sous 12 px', tinyInDialog.length === 0, tinyInDialog.map(el => el.tagName).join());
+    let file = await exportNow();
+    ok('fin de l\'export annoncée (role="status")', $('export-status').getAttribute('role') === 'status' && file?.announced === 'Téléchargement lancé : mon-image-export-1-1280x800.png', file?.announced || 'aucun message');
+    // Mêmes pixels que l'image affichée : le canvas du Labo, encodé en PNG par le même navigateur
+    const shown = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    const sameBytes = async (a, b) => { const [x, y] = [new Uint8Array(await a.arrayBuffer()), new Uint8Array(await b.arrayBuffer())]; return x.length === y.length && x.every((v, i) => v === y[i]); };
+    ok('PNG à la taille du Labo : nom <document>-<graine>-<l>x<h>, l\'image affichée', file?.name === 'mon-image-export-1-1280x800.png' && file.blob.type === 'image/png'
+        && (await pngSize(file.blob)).join() === '1280,800' && await sameBytes(file.blob, shown), file?.name);
+    $('export-format').value = 'share'; fire($('export-format'), 'change'); await wait(step);
+    ok('format « Partage » : aperçu 360 × 189, champs « sur mesure » cachés', $('export-preview').width === 360 && $('export-preview').height === 189
+        && $('export-custom').hidden && $('export-width').offsetParent === null);
+    file = await exportNow();
+    ok('PNG au format « Partage » : 1200 × 630', file?.name === 'mon-image-export-1-1200x630.png' && (await pngSize(file.blob)).join() === '1200,630', file?.name);
+    $('export-svg').checked = true; fire($('export-svg'), 'change'); await wait(50);
+    ok('SVG : bouton nommé d\'après le type, pas de case des textures sans texture', $('export-download').textContent === 'Télécharger SVG' && $('export-textures-field').hidden);
+    file = await exportNow();
+    const svgText = file ? await file.blob.text() : '';
+    ok('SVG exporté : nom, type, taille et titre', file?.name === 'mon-image-export-1-1200x630.svg' && file.blob.type === 'image/svg+xml'
+        && /<svg[^>]*width="1200"[^>]*height="630"/.test(svgText) && svgText.includes('<title>mon-image — graine export-1</title>'), file?.name);
+    $('export-format').value = 'custom'; fire($('export-format'), 'change'); await wait(step);
+    ok('sur mesure : champs remplis avec la taille précédente', !$('export-custom').hidden && $('export-width').value === '1200' && $('export-height').value === '630');
+    $('export-width').value = 'abc'; fire($('export-width'), 'input'); await wait(step);
+    ok('taille incorrecte : champ signalé, message relié', $('export-width').getAttribute('aria-invalid') === 'true' && $('export-size-help').textContent.startsWith('Valeur incorrecte')
+        && $('export-width').getAttribute('aria-describedby') === 'export-size-help');
+    $('export-width').value = '640'; $('export-height').value = '400'; fire($('export-height'), 'input'); await wait(step);
+    $('export-png').checked = true; fire($('export-png'), 'change');
+    file = await exportNow();
+    ok('PNG sur mesure : 640 × 400', file?.name === 'mon-image-export-1-640x400.png' && (await pngSize(file.blob)).join() === '640,400', file?.name);
+    ok('choix gardés dans le navigateur', JSON.parse(localStorage.getItem('visualseed:lab-export') ?? '{}').format === 'custom'
+        && JSON.parse(localStorage.getItem('visualseed:lab-export')).width === '640');
+    dialog.dispatchEvent(new w.Event('cancel', { cancelable: true })); await wait(step);
+    ok('Échap : fenêtre fermée, focus rendu au bouton « Exporter »', !dialog.open && d.activeElement === $('export-image'));
+    // Document avec texture : la case « Inclure les textures » apparaît pour le SVG
+    $('json-import').value = JSON.stringify({ engineVersion: 2, seed: 'export-2', layers: [{ id: 'fond', density: 4, bgTexture: { type: 'paper', variant: 0, opacity: 0.2, blend: 'multiply' } }] });
+    $('apply-json').click(); await wait(step);
+    $('export-image').click(); await wait(step);
+    $('export-svg').checked = true; fire($('export-svg'), 'change'); await wait(50);
+    ok('document avec texture : case « Inclure les textures » pour le SVG', !$('export-textures-field').hidden && $('export-textures').labels[0]?.textContent === 'Inclure les textures');
+    $('export-close').click(); await wait(step);
+    ok('« Fermer » : fenêtre fermée, focus rendu', !dialog.open && d.activeElement === $('export-image'));
+    localStorage.removeItem('visualseed:lab-export');
+
+    // --- Annuler / Rétablir (étape 3) ---
+    const undoBtn = $('history-undo'), redoBtn = $('history-redo'), status = $('history-status');
+    const off = btn => btn.getAttribute('aria-disabled') === 'true';
+    // Raccourci envoyé à `target` ; retourne true si le Labo l'a intercepté
+    const press = (key, { shift = false, meta = false, target = d.body } = {}) => {
+        const e = new w.KeyboardEvent('keydown', { key: shift ? key.toUpperCase() : key, ctrlKey: !meta, metaKey: meta, shiftKey: shift, bubbles: true, cancelable: true });
+        target.dispatchEvent(e);
+        return e.defaultPrevented;
+    };
+    const group = 700; // retouches regroupées : 500 ms sans nouvelle retouche, plus une marge
+    const imageSig = () => {
+        const c = $('lab-canvas');
+        const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        let s = 0;
+        for (let i = 0; i < data.length; i += 4 * 101) s = (s * 31 + data[i] + data[i + 1] * 7 + data[i + 2] * 13) % 1e9;
+        return s;
+    };
+    ok('boutons Annuler / Rétablir en tête de la barre d\'outils : noms, info-bulles, raccourcis, icônes masquées', toolItems()[0]?.contains(undoBtn) && toolItems()[0].contains(redoBtn)
+        && undoBtn.getAttribute('aria-label') === 'Annuler la dernière retouche' && redoBtn.getAttribute('aria-label') === 'Rétablir la retouche annulée'
+        && undoBtn.title === 'Annuler la dernière retouche (Ctrl+Z)' && redoBtn.title === 'Rétablir la retouche annulée (Ctrl+Y)'
+        && undoBtn.getAttribute('aria-keyshortcuts') === 'Control+Z' && redoBtn.getAttribute('aria-keyshortcuts') === 'Control+Y Control+Shift+Z'
+        && [undoBtn, redoBtn].every(b => b.querySelector('svg')?.getAttribute('aria-hidden') === 'true') && status.getAttribute('aria-live') === 'polite', undoBtn.title);
+
+    // Import d'un JSON : un pas comme un autre
+    const beforeImport = JSON.stringify(json());
+    $('json-import').value = JSON.stringify({ engineVersion: 2, seed: 'histoire', layers: [{ id: 'fond', density: 6, backgroundColor: '#202040' }, { id: 'a', density: 5, compositeOperation: 'screen' }] });
+    $('apply-json').click(); await wait(step);
+    const imported = JSON.stringify(json());
+    ok('après une retouche : Annuler actif, Rétablir inactif', !off(undoBtn) && off(redoBtn));
+    ok('Ctrl+Z hors d\'un champ de saisie : intercepté', press('z'));
+    await wait(step);
+    ok('import annulé : le document précédent revient (calques, graine)', JSON.stringify(json()) === beforeImport && $('p-seed').value === 'export-2', $('p-seed').value);
+    ok('annonce « Retouche annulée »', status.textContent === 'Retouche annulée', status.textContent);
+    press('y'); await wait(step);
+    ok('Ctrl+Y : import rétabli, annonce « Retouche rétablie »', JSON.stringify(json()) === imported && status.textContent === 'Retouche rétablie', status.textContent);
+
+    // Réglage puis Ctrl+Z : valeur et image reviennent ; changer de calque n'est pas un pas
+    const sig6 = imageSig();
+    $('p-density').value = 30; fire($('p-density'), 'input'); await wait(group);
+    const sig30 = imageSig();
+    ok('réglage enregistré : densité 30, image changée', L(0).density === 30 && sig30 !== sig6);
+    item(1).click(); await wait(step);
+    ok('Ctrl+Z sur un curseur : intercepté (ce n\'est pas un champ de saisie)', press('z', { target: $('p-density') }));
+    await wait(step);
+    ok('Ctrl+Z : la densité revient (champ, calque et image), pas le choix du calque', $('p-density').value === '6' && L(0).density === 6 && imageSig() === sig6, `${$('p-density').value} / ${L(0).density}`);
+    ok('Ctrl+Z : le calque retouché redevient le calque actif', $('layer-active-select').value === '0' && item(0).classList.contains('active'));
+    press('z', { shift: true }); await wait(step);
+    ok('Ctrl+Maj+Z : retouche rétablie', $('p-density').value === '30' && L(0).density === 30 && imageSig() === sig30);
+    // Largeur en cours de saisie : l'image n'a pas changé de taille, ce n'est pas un pas
+    $('p-canvas-width').value = '12'; fire($('p-canvas-width'), 'input'); await wait(group);
+    press('z'); await wait(step);
+    ok('largeur en cours de saisie (« 12 ») : pas un pas ; Ctrl+Z annule la retouche d\'avant, le champ reprend la taille de l\'image',
+        L(0).density === 6 && $('lab-canvas').width === 1280 && $('p-canvas-width').value === '1280', `${L(0).density} / ${$('lab-canvas').width} / ${$('p-canvas-width').value}`);
+    press('y'); await wait(step);
+    // Largeur validée : un pas, l'image change de taille et la retrouve
+    $('p-canvas-width').value = '1000'; fire($('p-canvas-width'), 'change'); await wait(group);
+    press('z'); await wait(step);
+    ok('largeur validée puis annulée : image et champ reviennent à 1280', $('lab-canvas').width === 1280 && $('p-canvas-width').value === '1280' && L(0).density === 30);
+
+    // Curseur déplacé en plusieurs fois : un seul pas
+    for (const v of [40, 50, 60, 70]) { $('p-density').value = v; fire($('p-density'), 'input'); await wait(100); }
+    await wait(group);
+    ok('curseur déplacé en quatre fois : densité 70', L(0).density === 70);
+    undoBtn.click(); await wait(step);
+    ok('un seul pas : « Annuler » ramène la densité d\'avant le glissement', L(0).density === 30 && $('p-density').value === '30', L(0).density);
+
+    // Champ de « Traits et contours » (étape 6) : une retouche comme une autre
+    $('p-line-width').value = '3'; fire($('p-line-width'), 'input'); await wait(group);
+    ok('épaisseur saisie : écrite dans le calque', L(0).lineWidth === 3, L(0).lineWidth);
+    press('z'); await wait(step);
+    ok('Ctrl+Z : épaisseur retirée (champ vide, calque sans lineWidth), le reste inchangé', $('p-line-width').value === '' && !('lineWidth' in L(0)) && L(0).density === 30, `${$('p-line-width').value} / ${L(0).lineWidth}`);
+    press('y'); await wait(step);
+    ok('Ctrl+Y : épaisseur rétablie', L(0).lineWidth === 3 && $('p-line-width').value === '3');
+    press('z'); await wait(step);
+
+    // Ajout et suppression de calque ; disposition (section, onglet) hors de l'historique
+    $('add-layer').click(); await wait(step);
+    ok('calque ajouté : la retouche annulée ne se rétablit plus', json().layers.length === 3 && off(redoBtn));
+    toggleOf('h-colors').click(); $('tab-json').click(); await wait(50);
+    press('z'); await wait(step);
+    ok('ajout annulé : deux calques, calque actif d\'avant', json().layers.length === 2 && $('layer-active-select').value === '0' && L(0).density === 30);
+    ok('section repliée et onglet choisi ne s\'annulent pas', $('sec-colors').hidden && $('tab-json').getAttribute('aria-selected') === 'true');
+    toggleOf('h-colors').click(); $('tab-axis').click();
+    ok('⌘ (Mac) accepté à la place de Ctrl', press('y', { meta: true }));
+    await wait(step);
+    ok('ajout rétabli : le nouveau calque redevient actif', json().layers.length === 3 && $('layer-active-select').value === '2');
+    item(1).click(); await wait(step);
+    $('remove-layer').click(); await wait(step);
+    ok('calque « a » supprimé', json().layers.map(l => l.id).join() === 'fond,calque-3', json().layers.map(l => l.id).join());
+    press('z'); await wait(step);
+    ok('suppression annulée : « a » revient à sa place, actif, avec son mode de fusion', json().layers.map(l => l.id).join() === 'fond,a,calque-3'
+        && $('layer-active-select').value === '1' && $('p-layer-blend').value === 'screen', `${json().layers.map(l => l.id).join()} / ${$('layer-active-select').value}`);
+    press('y'); await wait(step);
+
+    // Dans un champ de saisie, Ctrl+Z reste celui du navigateur
+    const layersNow = JSON.stringify(json().layers);
+    const caught = ['p-seed', 'p-cols', 'json-import'].filter(id => { $(id).focus(); return press('z', { target: $(id) }) || press('y', { target: $(id) }); });
+    await wait(step);
+    ok('Ctrl+Z et Ctrl+Y dans un champ texte, un champ nombre, une zone de texte : laissés au navigateur', caught.length === 0 && JSON.stringify(json().layers) === layersNow, caught.join());
+
+    // Bouts de l'historique : boutons désactivés, focus gardé
+    undoBtn.focus();
+    let undos = 0;
+    while (!off(undoBtn) && undos < 150) { undoBtn.click(); undos++; }
+    await wait(step);
+    ok(`début de l'historique (${undos} pas) : Annuler désactivé, focus gardé sur le bouton`, undos > 10 && off(undoBtn) && !off(redoBtn) && d.activeElement === undoBtn, d.activeElement?.id);
+    undoBtn.click(); await wait(step);
+    ok('Annuler désactivé : « Rien à annuler » annoncé, rien ne change', status.textContent === 'Rien à annuler' && off(undoBtn), status.textContent);
+    redoBtn.focus();
+    let redos = 0;
+    while (!off(redoBtn) && redos < 150) { redoBtn.click(); redos++; }
+    await wait(step);
+    ok('tout rétabli : même document, Rétablir désactivé, focus gardé', redos === undos && JSON.stringify(json().layers) === layersNow && off(redoBtn) && d.activeElement === redoBtn, `${redos} / ${undos}`);
+
+    // 100 pas au plus
+    $('json-import').value = JSON.stringify({ engineVersion: 2, seed: 'limite', layers: [{ id: 'fond', density: 3 }] });
+    $('apply-json').click(); await wait(step);
+    const seeds = [$('p-seed').value];
+    for (let i = 0; i < 105; i++) { $('regenerate').click(); seeds.push($('p-seed').value); }
+    await wait(step);
+    let count = 0;
+    while (!off(undoBtn) && count < 150) { undoBtn.click(); count++; }
+    await wait(step);
+    ok('100 pas au plus : après 105 nouvelles graines, 100 s\'annulent ; reste la 5e', count === 100 && $('p-seed').value === seeds[5], `${count} pas, graine ${$('p-seed').value} / ${seeds[5]}`);
+});
+</script>
+</body>

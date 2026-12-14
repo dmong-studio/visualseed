@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <title data-i18n="swatches.pageTitle">Nuancier des palettes</title>
+    <style>
+        :root { --bg: #0e0e11; --panel: #17171c; --line: #2a2a31; --text: #e6e6ea; --dim: #8b8b96; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans-serif; padding: 24px; }
+        h1 { font-size: 1.6rem; }
+        h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 26px 0 10px; }
+        p { color: var(--dim); max-width: 80ch; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+        figure { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+        canvas { display: block; width: 100%; height: auto; }
+        figcaption { padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        figcaption b { font-size: .85rem; }
+        figcaption code { color: var(--dim); font-size: .75rem; margin-left: 6px; }
+        .swatches { display: flex; gap: 3px; }
+        .swatches span { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .15); }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1 data-i18n="swatches.pageTitle">Nuancier des palettes</h1>
+        <p><span data-i18n="swatches.lead">Les palettes du moteur, rendues sur la même image.</span> <code>palette: "nuit"</code></p>
+    </header>
+    <main>
+        <h2 data-i18n="swatches.dark">Fonds sombres</h2>
+        <div class="grid" id="dark"></div>
+        <h2 data-i18n="swatches.light">Fonds clairs</h2>
+        <div class="grid" id="light"></div>
+    </main>
+
+    <script type="module" src="../js/pages/swatches.js"></script>
+</body>
+
+</html>

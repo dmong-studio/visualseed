@@ -1,0 +1,423 @@
+{
+  "id": "arbre-lune",
+  "title": "Arbre et lune",
+  "description": "Un arbre solitaire qui pousse depuis le bas de l'image, sous une lune pleine ou en croissant.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Tree and Moon",
+      "description": "A lone tree growing from the bottom of the image, under a full or crescent moon."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "nuit": {
+        "blend": "screen",
+        "bg": "#07070d"
+      },
+      "polaire": {
+        "blend": "screen",
+        "bg": "#0b1320"
+      },
+      "desert-nocturne": {
+        "blend": "screen",
+        "bg": "#1d1a2f"
+      },
+      "papier-japon": {
+        "blend": "multiply",
+        "bg": "#f4efe6"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "emeraude": {
+        "blend": "screen",
+        "bg": "#04150f"
+      },
+      "peche": {
+        "blend": "multiply",
+        "bg": "#fff0e5"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "nuit": 10,
+        "polaire": 10,
+        "desert-nocturne": 10,
+        "papier-japon": 10,
+        "abysse": 10,
+        "emeraude": 10,
+        "peche": 10
+      }
+    },
+    "lune": {
+      "label": "Lune",
+      "values": {
+        "haut-gauche": 10,
+        "haut-droite": 10,
+        "haut": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Moon",
+          "values": {
+            "haut-gauche": "top left",
+            "haut-droite": "top right",
+            "haut": "top"
+          }
+        }
+      }
+    },
+    "phase": {
+      "label": "Phase",
+      "values": {
+        "pleine": 40,
+        "croissant": 60
+      },
+      "i18n": {
+        "en": {
+          "label": "Phase",
+          "values": {
+            "pleine": "full",
+            "croissant": "crescent"
+          }
+        }
+      }
+    },
+    "pied": {
+      "label": "Pied de l'arbre",
+      "values": {
+        "pied-gauche": 10,
+        "pied-centre": 10,
+        "pied-droit": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Tree base",
+          "values": {
+            "pied-gauche": "left",
+            "pied-centre": "center",
+            "pied-droit": "right"
+          }
+        }
+      }
+    },
+    "arbre": {
+      "label": "Arbre",
+      "values": {
+        "jeune": 10,
+        "ancien": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Tree",
+          "values": {
+            "jeune": "young",
+            "ancien": "old"
+          }
+        }
+      }
+    },
+    "etoiles": {
+      "label": "Étoiles",
+      "values": {
+        "sans": 40,
+        "nombreuses": 60
+      },
+      "i18n": {
+        "en": {
+          "label": "Stars",
+          "values": {
+            "sans": "none",
+            "nombreuses": "many"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "ciel",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "etoiles",
+        "map": {
+          "sans": 0.2
+        },
+        "default": 10
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "jitter": 0.7,
+          "accentUsage": 20,
+          "foregroundUsage": 70
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.13
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "lune",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "lune",
+          "map": {
+            "haut-gauche": {
+              "x": 0.27,
+              "y": 0.27
+            },
+            "haut-droite": {
+              "x": 0.73,
+              "y": 0.25
+            },
+            "haut": {
+              "x": 0.5,
+              "y": 0.28
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "jitter": 0,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 2.4
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "ombre",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "lune",
+          "map": {
+            "haut-gauche": {
+              "x": 0.305,
+              "y": 0.245
+            },
+            "haut-droite": {
+              "x": 0.765,
+              "y": 0.225
+            },
+            "haut": {
+              "x": 0.535,
+              "y": 0.255
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "jitter": 0,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 2.4
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "accentColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "foregroundColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "baseColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "presence": {
+        "$axis": "phase",
+        "map": {
+          "pleine": 0
+        },
+        "default": 100
+      }
+    },
+    {
+      "id": "arbre",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "pied",
+          "map": {
+            "pied-gauche": {
+              "x": 0.3,
+              "y": 0.98
+            },
+            "pied-centre": {
+              "x": 0.5,
+              "y": 0.98
+            },
+            "pied-droit": {
+              "x": 0.7,
+              "y": 0.98
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0
+      ],
+      "shapes": {
+        "fractalTree": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 50,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "arbre",
+          "map": {
+            "jeune": 2,
+            "ancien": 3
+          }
+        }
+      },
+      "lineWidth": {
+        "$axis": "arbre",
+        "map": {
+          "jeune": 1.5,
+          "ancien": 2.5
+        }
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "arbre-lune-1",
+      "axes": {
+        "palette": "nuit",
+        "lune": "haut-droite",
+        "phase": "croissant",
+        "pied": "pied-gauche",
+        "arbre": "ancien"
+      },
+      "caption": "Croissant au-dessus d'un vieil arbre.",
+      "i18n": {
+        "en": {
+          "caption": "Crescent above an old tree."
+        }
+      }
+    },
+    {
+      "seed": "arbre-lune-2",
+      "axes": {
+        "palette": "papier-japon",
+        "lune": "haut-gauche",
+        "phase": "pleine",
+        "pied": "pied-droit",
+        "arbre": "jeune"
+      },
+      "caption": "Pleine lune, jeune arbre à droite.",
+      "i18n": {
+        "en": {
+          "caption": "Full moon, young tree on the right."
+        }
+      }
+    },
+    {
+      "seed": "arbre-lune-3",
+      "axes": {
+        "palette": "peche",
+        "lune": "haut",
+        "etoiles": "nombreuses",
+        "pied": "pied-centre",
+        "arbre": "ancien"
+      },
+      "caption": "Ciel étoilé, arbre centré.",
+      "i18n": {
+        "en": {
+          "caption": "Starry sky, centered tree."
+        }
+      }
+    }
+  ]
+}

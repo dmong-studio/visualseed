@@ -1,0 +1,905 @@
+{
+  "id": "pluie",
+  "title": "Pluie",
+  "description": "Hachures de pluie, droites ou chassées par le vent, sur un décor coloré : ville aux fenêtres allumées, chaînes de montagnes ou plaine à l'horizon.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Rain",
+      "description": "Hatched rain, straight or driven by the wind, over a colorful setting: a city with lit windows, mountain ranges or a plain on the horizon."
+    }
+  },
+  "engineVersion": 2,
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "cyberpunk": 10,
+        "synthwave": 10,
+        "neon": 10,
+        "desert-nocturne": 10,
+        "aurore-boreale": 10,
+        "sakura": 10,
+        "lagon": 10,
+        "agrume": 10
+      }
+    },
+    "decor": {
+      "label": "Décor",
+      "values": {
+        "ville": 40,
+        "montagnes": 35,
+        "plaine": 25
+      },
+      "i18n": {
+        "en": {
+          "label": "Setting",
+          "values": {
+            "ville": "city",
+            "montagnes": "mountains",
+            "plaine": "plain"
+          }
+        }
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 20,
+        "max": 60,
+        "step": 5
+      },
+      "samples": 5
+    },
+    "vent": {
+      "label": "Vent",
+      "values": {
+        "droit": 10,
+        "oblique": 10,
+        "rafale": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Wind",
+          "values": {
+            "droit": "straight",
+            "oblique": "slanted",
+            "rafale": "gusty"
+          }
+        }
+      }
+    },
+    "gouttes": {
+      "label": "Gouttes",
+      "values": {
+        "bruine": 10,
+        "averse": 10,
+        "deluge": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Drops",
+          "values": {
+            "bruine": "drizzle",
+            "averse": "shower",
+            "deluge": "downpour"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "ciel",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0,
+      "shapes": {
+        "discs": {
+          "usage": 1
+        }
+      },
+      "layerGradient": {
+        "type": "linear",
+        "angle": 90,
+        "stops": [
+          {
+            "at": 0.18,
+            "color": "accent",
+            "opacity": 0
+          },
+          {
+            "at": 0.5,
+            "color": "accent",
+            "opacity": 0.16
+          },
+          {
+            "at": 0.74,
+            "color": "accent",
+            "opacity": 0.44
+          },
+          {
+            "at": 1,
+            "color": "accent",
+            "opacity": 0.22
+          }
+        ]
+      }
+    },
+    {
+      "id": "montagnes-loin",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "montagnes": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 6,
+      "gridRows": 1,
+      "density": 1.6,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0.6
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        45
+      ],
+      "shapes": {
+        "rectangles": {
+          "usage": 1,
+          "sizeSmall": 30,
+          "sizeMedium": 40,
+          "sizeLarge": 30,
+          "jitter": 1,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.3299999999999998,
+        "medium": 1.9,
+        "large": 2.6599999999999997
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "layerOpacity": 0.45
+    },
+    {
+      "id": "vallee-loin",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "montagnes": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": 1,
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.7
+        }
+      },
+      "rotationMode": "none",
+      "density": 0.2,
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "lineWidth": 77.00000000000003,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "layerOpacity": 0.45
+    },
+    {
+      "id": "montagnes-proches",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "montagnes": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 6,
+      "gridRows": 1,
+      "density": 1.6,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0.8
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        45
+      ],
+      "shapes": {
+        "rectangles": {
+          "usage": 1,
+          "sizeSmall": 30,
+          "sizeMedium": 40,
+          "sizeLarge": 30,
+          "jitter": 1,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.1199999999999999,
+        "medium": 1.6,
+        "large": 2.2399999999999998
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "layerOpacity": 1
+    },
+    {
+      "id": "vallee-proche",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "montagnes": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": 1,
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.9
+        }
+      },
+      "rotationMode": "none",
+      "density": 0.2,
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "lineWidth": 76.99999999999999,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "layerOpacity": 1
+    },
+    {
+      "id": "collines",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "plaine": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 4,
+      "gridRows": 1,
+      "density": 1.2,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0.78
+        }
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 30,
+          "sizeMedium": 40,
+          "sizeLarge": 30,
+          "jitter": 1,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 2,
+        "medium": 3,
+        "large": 4
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "layerOpacity": 0.55
+    },
+    {
+      "id": "champs",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "plaine": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": 1,
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.88
+        }
+      },
+      "rotationMode": "none",
+      "density": 0.2,
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "lineWidth": 92,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "layerOpacity": 1
+    },
+    {
+      "id": "haies",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "plaine": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": 18,
+      "gridRows": 1,
+      "density": 3.6,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0.77
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        -3,
+        0,
+        3
+      ],
+      "shapes": {
+        "fractalTree": {
+          "usage": 1,
+          "sizeSmall": 40,
+          "sizeMedium": 40,
+          "sizeLarge": 20,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.3,
+        "medium": 0.4,
+        "large": 0.5
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "layerOpacity": 0.7
+    },
+    {
+      "id": "tours-larges",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "ville": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": 7,
+      "gridRows": 1,
+      "density": 1.4,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 1.02
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        270
+      ],
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 30,
+          "sizeMedium": 50,
+          "sizeLarge": 20,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.8999999999999999,
+        "medium": 1.5,
+        "large": 2.25
+      },
+      "lineWidth": 34,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "tours-fines",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "ville": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": 11,
+      "gridRows": 1,
+      "density": 2.2,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 1.02
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        270
+      ],
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 30,
+          "sizeMedium": 50,
+          "sizeLarge": 20,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.66,
+        "medium": 1.1,
+        "large": 1.6500000000000001
+      },
+      "lineWidth": 18,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "immeubles",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "ville": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": 1,
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.9099999999999999
+        }
+      },
+      "rotationMode": "none",
+      "density": 0.2,
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "lineWidth": 69.50000000000001,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "layerOpacity": 1
+    },
+    {
+      "id": "fenetres-1",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "ville": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 40,
+      "gridRows": 1,
+      "density": 8,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0.86
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "rectangles": {
+          "usage": 35,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 60,
+          "foregroundUsage": 40
+        },
+        "rhythmicDots": {
+          "usage": 65,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": 0.09
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "fenetres-2",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "ville": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 40,
+      "gridRows": 1,
+      "density": 8,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0.91
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "rectangles": {
+          "usage": 35,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 60,
+          "foregroundUsage": 40
+        },
+        "rhythmicDots": {
+          "usage": 65,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": 0.09
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "fenetres-3",
+      "presence": {
+        "$axis": "decor",
+        "map": {
+          "ville": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 40,
+      "gridRows": 1,
+      "density": 8,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0.96
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "rectangles": {
+          "usage": 35,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 60,
+          "foregroundUsage": 40
+        },
+        "rhythmicDots": {
+          "usage": 65,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0,
+        "medium": 0.09
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "pluie",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "vent",
+        "map": {
+          "droit": [
+            90
+          ],
+          "oblique": [
+            75
+          ],
+          "rafale": [
+            60,
+            65
+          ]
+        }
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "accentUsage": 20,
+          "foregroundUsage": 60
+        }
+      },
+      "sizeMultipliers": {
+        "small": {
+          "$axis": "gouttes",
+          "map": {
+            "bruine": 0.4,
+            "averse": 0.9,
+            "deluge": 1.4
+          }
+        }
+      },
+      "lineWidth": {
+        "$axis": "gouttes",
+        "map": {
+          "bruine": 1,
+          "averse": 1.5,
+          "deluge": 2.2
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "pluie-1",
+      "axes": {
+        "palette": "cyberpunk",
+        "decor": "ville",
+        "vent": "oblique",
+        "gouttes": "averse"
+      },
+      "caption": "Averse sur la ville, la nuit.",
+      "i18n": {
+        "en": {
+          "caption": "Shower over the city, at night."
+        }
+      }
+    },
+    {
+      "seed": "pluie-2",
+      "axes": {
+        "palette": "desert-nocturne",
+        "decor": "montagnes",
+        "vent": "droit",
+        "gouttes": "bruine"
+      },
+      "caption": "Bruine sur les montagnes, au crépuscule.",
+      "i18n": {
+        "en": {
+          "caption": "Drizzle over the mountains, at dusk."
+        }
+      }
+    },
+    {
+      "seed": "pluie-3",
+      "axes": {
+        "palette": "agrume",
+        "decor": "plaine",
+        "vent": "rafale",
+        "gouttes": "deluge"
+      },
+      "caption": "Déluge chassé par le vent sur la plaine.",
+      "i18n": {
+        "en": {
+          "caption": "Wind-driven downpour over the plain."
+        }
+      }
+    }
+  ]
+}

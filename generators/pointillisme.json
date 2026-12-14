@@ -1,0 +1,296 @@
+{
+  "id": "pointillisme",
+  "title": "Pointillisme",
+  "description": "Une multitude de petites touches dont la taille compose un nuage, un horizon ou un halo.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Pointillism",
+      "description": "A multitude of small dabs whose size forms a cloud, a horizon or a halo."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "pastel": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fdf6f0"
+      },
+      "sable": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f4ead5"
+      },
+      "menthe": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e8f6ef"
+      },
+      "sakura": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff5f7"
+      },
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      },
+      "agrume": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff8e7"
+      },
+      "mediterranee": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f6f1e7"
+      },
+      "terracotta": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e9d8c4"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "pastel": 10,
+        "sable": 10,
+        "menthe": 10,
+        "sakura": 10,
+        "glacier": 10,
+        "agrume": 10,
+        "mediterranee": 10,
+        "terracotta": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 60,
+        "max": 160,
+        "step": 20
+      },
+      "samples": 5
+    },
+    "touche": {
+      "label": "Touche",
+      "values": {
+        "fine": 10,
+        "moyenne": 10,
+        "large": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Brush",
+          "values": {
+            "fine": "fine",
+            "moyenne": "medium",
+            "large": "broad"
+          }
+        }
+      }
+    },
+    "composition": {
+      "label": "Composition",
+      "values": {
+        "nuage": 10,
+        "horizon": 10,
+        "halo": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Composition",
+          "values": {
+            "nuage": "cloud",
+            "horizon": "horizon",
+            "halo": "halo"
+          }
+        }
+      }
+    },
+    "complementaires": {
+      "label": "Complémentaires",
+      "values": {
+        "sans": 40,
+        "avec": 60
+      },
+      "description": "Une seconde couche de touches en surimpression.",
+      "i18n": {
+        "en": {
+          "label": "Complementaries",
+          "description": "A second layer of dabs, overprinted.",
+          "values": {
+            "sans": "without",
+            "avec": "with"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "touches",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "jitter": 0.5,
+          "accentUsage": 40,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "small": {
+          "$axis": "touche",
+          "map": {
+            "fine": 0.15,
+            "moyenne": 0.25,
+            "large": 0.4
+          }
+        }
+      },
+      "sizeField": {
+        "$axis": "composition",
+        "map": {
+          "nuage": {
+            "type": "noise",
+            "scale": 3,
+            "min": 0.2,
+            "max": 1.5
+          },
+          "horizon": {
+            "type": "linear",
+            "angle": 90,
+            "min": 0.2,
+            "max": 1.5
+          },
+          "halo": {
+            "type": "radial",
+            "min": 0.2,
+            "max": 1.5
+          }
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "complementaires",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "complementaires",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "density": 40,
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "jitter": 0.5,
+          "accentUsage": 0,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "small": {
+          "$axis": "touche",
+          "map": {
+            "fine": 0.15,
+            "moyenne": 0.25,
+            "large": 0.4
+          }
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      },
+      "layerOpacity": 0.7
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "pointillisme-1",
+      "axes": {
+        "palette": "pastel"
+      },
+      "caption": "Palette Pastel.",
+      "i18n": {
+        "en": {
+          "caption": "Pastel palette."
+        }
+      }
+    },
+    {
+      "seed": "pointillisme-2",
+      "axes": {
+        "palette": "sakura"
+      },
+      "caption": "Palette Sakura.",
+      "i18n": {
+        "en": {
+          "caption": "Sakura palette."
+        }
+      }
+    },
+    {
+      "seed": "pointillisme-3",
+      "axes": {
+        "palette": "mediterranee"
+      },
+      "caption": "Palette Méditerranée.",
+      "i18n": {
+        "en": {
+          "caption": "Mediterranean palette."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "id": "manifesto",
+  "title": "Manifesto",
+  "description": "Affiche Bauhaus : une grille de rectangles en couleurs franches, un grand disque et quelques traits structurants.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Manifesto",
+      "description": "Bauhaus poster: a grid of rectangles in bold colors, a large disc and a few structuring lines."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "palettes": {
+      "primaires": { "background": "#f2efe6", "accent": "#d62828", "foreground": "#1d3557", "base": "#f2b705", "ink": "#1a1a1a" },
+      "de-stijl": { "background": "#fafafa", "accent": "#dd0100", "foreground": "#225095", "base": "#fac901", "ink": "#000000" },
+      "jaune": { "background": "#f2b705", "accent": "#1a1a1a", "foreground": "#d62828", "base": "#f2efe6", "ink": "#1a1a1a" },
+      "rouge": { "background": "#c1121f", "accent": "#fdf0d5", "foreground": "#003049", "base": "#f4a259", "ink": "#1a1a1a" },
+      "bleu": { "background": "#1d3557", "accent": "#f1faee", "foreground": "#e63946", "base": "#a8dadc", "ink": "#f1faee" },
+      "nuit": { "background": "#14141a", "accent": "#e63946", "foreground": "#f2efe6", "base": "#3a86ff", "ink": "#f2efe6" },
+      "kandinsky": { "background": "#f4ecd8", "accent": "#2a4d9b", "foreground": "#e4572e", "base": "#f3a712", "ink": "#1b1b1b" },
+      "craie": { "background": "#e9e4d8", "accent": "#c8553d", "foreground": "#588b8b", "base": "#f2d0a4", "ink": "#2b2b2b" },
+      "terre": { "background": "#e7d8c9", "accent": "#9c4a1a", "foreground": "#3d405b", "base": "#d4a373", "ink": "#2b2118" },
+      "menthe": { "background": "#dff3e4", "accent": "#ef476f", "foreground": "#073b4c", "base": "#06d6a0", "ink": "#073b4c" }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "values": { "primaires": 18, "de-stijl": 12, "jaune": 10, "rouge": 8, "bleu": 8, "nuit": 8, "kandinsky": 10, "craie": 9, "terre": 8, "menthe": 9 },
+      "i18n": {
+        "en": {
+          "label": "Palette",
+          "values": {
+            "primaires": "primaries",
+            "de-stijl": "De Stijl",
+            "jaune": "yellow",
+            "rouge": "red",
+            "bleu": "blue",
+            "nuit": "night",
+            "kandinsky": "Kandinsky",
+            "craie": "chalk",
+            "terre": "earth",
+            "menthe": "mint"
+          }
+        }
+      }
+    },
+    "composition": {
+      "label": "Composition",
+      "description": "Organisation des rectangles : grille stricte, décalée, partiellement libre, décentrée sur un tiers, ou rayonnante autour du nombre d'or.",
+      "values": { "grille": 35, "decalee": 20, "libre": 15, "asymetrique": 15, "rayonnante": 15 },
+      "i18n": {
+        "en": {
+          "label": "Composition",
+          "description": "How the rectangles are arranged: strict grid, offset, partly free, off-center on a third, or radiating around the golden ratio.",
+          "values": {
+            "grille": "grid",
+            "decalee": "offset",
+            "libre": "free",
+            "asymetrique": "asymmetric",
+            "rayonnante": "radiating"
+          }
+        }
+      }
+    },
+    "inclinaison": {
+      "label": "Inclinaison",
+      "description": "Rotation de toute la composition (en degrés).",
+      "i18n": {
+        "en": {
+          "label": "Tilt",
+          "description": "Rotation of the whole composition (in degrees)."
+        }
+      },
+      "values": { "0": 40, "5": 10, "15": 15, "30": 15, "45": 20 }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": { "min": 3, "max": 9, "step": 1 },
+      "samples": 7
+    },
+    "disque": {
+      "label": "Disque",
+      "values": { "aucun": 25, "un": 35, "deux": 15, "trois": 10, "anneau": 15 },
+      "i18n": {
+        "en": {
+          "label": "Disc",
+          "values": {
+            "aucun": "none",
+            "un": "one",
+            "deux": "two",
+            "trois": "three",
+            "anneau": "ring"
+          }
+        }
+      }
+    },
+    "traits": {
+      "label": "Traits",
+      "values": { "sans": 30, "fins": 25, "epais": 25, "diagonales": 20 },
+      "i18n": {
+        "en": {
+          "label": "Lines",
+          "values": {
+            "sans": "none",
+            "fins": "thin",
+            "epais": "thick",
+            "diagonales": "diagonal"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "fond",
+      "palette": { "$axis": "palette", "from": "palettes" },
+      "density": { "$axis": "densite" },
+      "rotationMode": "straight",
+      "layoutModes": { "$axis": "composition", "map": {
+        "grille": { "orthogonal-grid": 100 },
+        "decalee": { "loose-grid": 100 },
+        "libre": { "orthogonal-grid": 60, "random": 40 },
+        "asymetrique": { "orthogonal-grid": 100 },
+        "rayonnante": { "phyllotaxy": 100 }
+      } },
+      "layoutTransform": {
+        "origin": { "$axis": "composition", "map": { "asymetrique": "thirds", "rayonnante": "golden" }, "default": "center" },
+        "rotation": { "$axis": "inclinaison" },
+        "scale": { "$axis": "inclinaison", "map": { "0": 1, "5": 1.1, "15": 1.25, "30": 1.45, "45": 1.6 } }
+      },
+      "gridCols": 6,
+      "gridRows": 5,
+      "shapes": {
+        "rectangles": { "usage": 20, "sizeSmall": 20, "sizeMedium": 80, "sizeLarge": 0, "accentUsage": 40, "foregroundUsage": 40 },
+        "circles": { "usage": 8, "sizeSmall": 100, "sizeMedium": 0, "sizeLarge": 0, "accentUsage": 100 },
+        "lines": { "usage": 4, "sizeSmall": 0, "sizeMedium": 0, "sizeLarge": 100, "accentUsage": 0, "foregroundUsage": 100 }
+      },
+      "styles": { "fill": true, "outline": false, "shadow": false },
+      "styleProbabilities": { "opacity": 20 },
+      "lineWidth": 2,
+      "bgTexture": { "type": "paper", "variant": 2, "opacity": 0.12, "blend": "multiply" }
+    },
+    {
+      "id": "disque",
+      "presence": { "$axis": "disque", "map": { "aucun": 0 }, "default": 100 },
+      "density": { "$axis": "disque", "map": { "deux": 0.4, "trois": 0.6 }, "default": 0.2 },
+      "palette": { "$axis": "palette", "from": "palettes" },
+      "layoutModes": { "phyllotaxy": 100 },
+      "layoutTransform": { "origin": "golden", "scale": 0.9 },
+      "shapes": { "circles": { "usage": 1, "sizeSmall": 0, "sizeMedium": 0, "sizeLarge": 100, "accentUsage": 60, "foregroundUsage": 40 } },
+      "sizeMultipliers": { "$axis": "disque", "map": { "deux": { "large": 2.8 }, "trois": { "large": 2.3 } }, "default": { "large": 3.4 } },
+      "styles": { "$axis": "disque", "map": {
+        "anneau": { "fill": false, "outline": true, "shadow": false, "opacity": false }
+      }, "default": { "fill": true, "outline": false, "shadow": false, "opacity": false } },
+      "lineWidth": { "$axis": "disque", "map": { "anneau": 14 }, "default": 1 },
+      "layerOpacity": 0.92
+    },
+    {
+      "id": "traits",
+      "presence": { "$axis": "traits", "map": { "sans": 0 }, "default": 100 },
+      "lineWidth": { "$axis": "traits", "map": { "fins": 2, "epais": 9, "diagonales": 4 }, "default": 1 },
+      "density": { "$axis": "traits", "map": { "diagonales": 1.2 }, "default": 0.8 },
+      "accentColor": { "$axis": "palette", "from": "palettes", "field": "ink" },
+      "rotationMode": { "$axis": "traits", "map": { "diagonales": "fixed" }, "default": "straight" },
+      "rotationAngles": [45, 135],
+      "layoutModes": { "random": 100 },
+      "layoutTransform": { "rotation": { "$axis": "inclinaison" } },
+      "shapes": { "lines": { "usage": 1, "sizeSmall": 0, "sizeMedium": 0, "sizeLarge": 100, "accentUsage": 100 } },
+      "sizeMultipliers": { "large": 3 },
+      "styles": { "fill": true, "outline": true, "shadow": false, "opacity": false }
+    }
+  ],
+  "showcase": [
+    { "seed": "manifesto-1919", "axes": { "palette": "primaires", "composition": "grille", "inclinaison": 0, "disque": "un" }, "caption": "La version canonique : grille stricte, disque bleu au nombre d'or.", "i18n": { "en": { "caption": "The canonical version: strict grid, blue disc on the golden ratio." } } },
+    { "seed": "dessau", "axes": { "palette": "jaune", "inclinaison": 45, "traits": "epais" }, "caption": "Grille inclinée à 45° sur fond jaune.", "i18n": { "en": { "caption": "Grid tilted 45° on a yellow background." } } },
+    { "seed": "de-stijl", "axes": { "palette": "de-stijl", "composition": "asymetrique", "disque": "anneau", "traits": "fins" }, "caption": "Grille décentrée sur un tiers, anneau rouge.", "i18n": { "en": { "caption": "Grid off-center on a third, red ring." } } },
+    { "seed": "weimar", "axes": { "palette": "nuit", "composition": "rayonnante", "disque": "deux" }, "caption": "Version nocturne, composition rayonnante.", "i18n": { "en": { "caption": "Night version, radiating composition." } } }
+  ]
+}

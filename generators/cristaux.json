@@ -1,0 +1,256 @@
+{
+  "id": "cristaux",
+  "title": "Cristaux",
+  "description": "Polygones orientés selon un système cristallin, pleins ou réduits à leurs arêtes.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Crystals",
+      "description": "Polygons oriented along a crystal system, solid or reduced to their edges."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      },
+      "lavande": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3effa"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "aurore-boreale": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#06141b"
+      },
+      "jade": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d1f1a"
+      },
+      "cyberpunk": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0b0014"
+      },
+      "monochrome": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f5f5f5"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "glacier": 10,
+        "lavande": 10,
+        "nuit": 10,
+        "aurore-boreale": 10,
+        "jade": 10,
+        "cyberpunk": 10,
+        "monochrome": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 8,
+        "max": 24,
+        "step": 2
+      },
+      "samples": 5
+    },
+    "systeme": {
+      "label": "Système",
+      "values": {
+        "hexagonal": 10,
+        "cubique": 10,
+        "triclinique": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "System",
+          "values": {
+            "hexagonal": "hexagonal",
+            "cubique": "cubic",
+            "triclinique": "triclinic"
+          }
+        }
+      }
+    },
+    "croissance": {
+      "label": "Croissance",
+      "values": {
+        "amas": 10,
+        "geode": 10,
+        "druse": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Growth",
+          "values": {
+            "amas": "cluster",
+            "geode": "geode",
+            "druse": "druse"
+          }
+        }
+      }
+    },
+    "facettes": {
+      "label": "Facettes",
+      "values": {
+        "pleines": 10,
+        "aretes": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Facets",
+          "values": {
+            "pleines": "solid",
+            "aretes": "edges"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "cristaux",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "croissance",
+        "map": {
+          "amas": {
+            "swarm-small": 100
+          },
+          "geode": {
+            "phyllotaxy": 100
+          },
+          "druse": {
+            "loose-grid": 100
+          }
+        }
+      },
+      "gridCols": 7,
+      "gridRows": 4,
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "systeme",
+        "map": {
+          "hexagonal": [
+            0,
+            60,
+            120
+          ],
+          "cubique": [
+            0,
+            90
+          ],
+          "triclinique": [
+            0,
+            37,
+            71,
+            113
+          ]
+        }
+      },
+      "shapes": {
+        "polygons": {
+          "usage": 1,
+          "sizeSmall": 40,
+          "sizeMedium": 40,
+          "sizeLarge": 20,
+          "accentUsage": 40,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.6,
+        "medium": 1,
+        "large": 1.6
+      },
+      "lineWidth": 1.5,
+      "styles": {
+        "$axis": "facettes",
+        "map": {
+          "aretes": {
+            "fill": false,
+            "outline": true,
+            "shadow": false,
+            "opacity": true
+          }
+        },
+        "default": {
+          "fill": true,
+          "outline": false,
+          "shadow": false,
+          "opacity": true
+        }
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "cristaux-1",
+      "axes": {
+        "palette": "glacier"
+      },
+      "caption": "Palette Glacier.",
+      "i18n": {
+        "en": {
+          "caption": "Glacier palette."
+        }
+      }
+    },
+    {
+      "seed": "cristaux-2",
+      "axes": {
+        "palette": "aurore-boreale"
+      },
+      "caption": "Palette Aurore boréale.",
+      "i18n": {
+        "en": {
+          "caption": "Northern lights palette."
+        }
+      }
+    },
+    {
+      "seed": "cristaux-3",
+      "axes": {
+        "palette": "monochrome"
+      },
+      "caption": "Palette Monochrome.",
+      "i18n": {
+        "en": {
+          "caption": "Monochrome palette."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="demo.pageTitle">VisualSeed — Démonstration</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/fonts.css">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --panel: rgba(255, 255, 255, 0.03);
+            --line: rgba(255, 255, 255, 0.09);
+            --field-line: #6e6e78; /* bordure des champs : 3:1 au moins sur les fonds (RGAA 3.3) */
+            --text: #ffffff;
+            --dim: #a0a0ab;
+            --accent: #6d5dfc;
+            --accent-glow: rgba(109, 93, 252, 0.35);
+            --warn: #ffb347;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font: 15px/1.55 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+
+        a { color: inherit; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        .wrap { max-width: 1400px; margin: 0 auto; padding: 0 32px 64px; }
+
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+        }
+
+        header.top {
+            display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center;
+            padding: 22px 32px; max-width: 1400px; margin: 0 auto;
+            font-size: .9rem; color: var(--dim);
+        }
+        header.top nav { flex: 1; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+        header.top a { text-decoration: none; }
+        header.top a:hover, header.top a[aria-current="page"] { color: var(--text); }
+        header.top .brand { font-family: 'Outfit', sans-serif; font-weight: 900; color: var(--text); font-size: 1.1rem; margin-right: auto; }
+
+        .locale-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+        .locale-switch button {
+            background: transparent; color: var(--dim); border: 0; padding: 4px 11px;
+            font: 600 .75rem 'Inter', system-ui, sans-serif; letter-spacing: .05em; cursor: pointer;
+        }
+        .locale-switch button:hover { color: var(--text); }
+        .locale-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+        .locale-switch button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+
+        .hero { padding: 28px 0 8px; }
+        .hero h1 {
+            font-family: 'Outfit', sans-serif; font-weight: 900; letter-spacing: -1.5px;
+            font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05;
+        }
+        .hero p { color: var(--dim); max-width: 70ch; margin-top: 12px; font-size: 1.1rem; }
+
+        .toc { margin-top: 22px; }
+        .toc h2 { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+        .toc ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .toc a {
+            display: inline-block; text-decoration: none; border: 1px solid var(--line); background: var(--panel);
+            border-radius: 99px; padding: 5px 14px; font-size: .85rem;
+        }
+        .toc a:hover { border-color: var(--accent); }
+
+        .status { margin-top: 24px; color: var(--dim); }
+        .status.error { color: var(--warn); }
+        .status:empty { display: none; }
+
+        section { margin-top: 64px; scroll-margin-top: 16px; }
+        section > h2 { font-family: 'Outfit', sans-serif; font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.15; }
+        section > p.lead { color: var(--dim); max-width: 75ch; margin: 8px 0 20px; }
+        h3 { font-size: 1rem; line-height: 1.35; }
+
+        ul.grid { list-style: none; display: grid; gap: 16px; }
+        .covers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .posts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .episodes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+        @media (max-width: 1000px) {
+            .covers, .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .episodes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        figure {
+            background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+        }
+        figure canvas { display: block; width: 100%; height: auto; }
+        figcaption { padding: 8px 12px 10px; font-size: .8rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+        figcaption b { color: var(--text); font-size: .95rem; font-weight: 600; flex-basis: 100%; }
+        figcaption > span, figcaption > code { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        figcaption > code + span { flex: 0 1 auto; }
+        figcaption code { font: .78rem 'JetBrains Mono', ui-monospace, monospace; color: var(--text); }
+        .strip figcaption { padding: 4px 8px 6px; font-size: .74rem; }
+
+        .posts article { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+        .posts article figure { order: -1; }
+
+        .btn {
+            border: 1px solid var(--line); background: var(--panel); color: var(--text);
+            padding: 8px 15px; border-radius: 10px; font: 600 .85rem 'Inter', system-ui, sans-serif; cursor: pointer;
+            text-decoration: none; display: inline-flex; gap: 6px; align-items: center;
+        }
+        .btn:hover { border-color: var(--accent); }
+        .btn.primary { background: var(--accent); border-color: var(--accent); }
+        .btn.small { padding: 3px 9px; border-radius: 8px; font-size: .74rem; margin-left: auto; white-space: nowrap; flex: none; }
+
+        .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; margin: 0 0 18px; }
+        .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .field.grow { flex: 1 1 18rem; max-width: 32rem; }
+        .field label { font-size: .8rem; font-weight: 600; color: var(--dim); }
+        .field input, .field select {
+            background: var(--bg); color: var(--text); border: 1px solid var(--field-line); border-radius: 10px;
+            padding: 8px 11px; font: .9rem 'Inter', system-ui, sans-serif; max-width: 100%;
+        }
+        .field input[aria-invalid="true"] { border-color: var(--warn); }
+        .help { color: var(--dim); font-size: .76rem; max-width: 52ch; }
+        .help.error { color: var(--warn); }
+        .help[hidden] { display: none; }
+        .controls .btn { align-self: flex-start; margin-top: 23px; }
+        .field select, .field input[type="date"] { color-scheme: dark; }
+
+        .preview { max-width: 760px; }
+        .day { max-width: 900px; }
+        .strip-caption { color: var(--dim); font-size: .88rem; margin: 18px 0 8px; }
+
+        details { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+        summary { cursor: pointer; padding: 10px 14px; font-weight: 600; font-size: .88rem; }
+        details pre {
+            margin: 0; padding: 14px 16px; border-top: 1px solid var(--line); overflow: auto;
+            font: .8rem/1.55 'JetBrains Mono', ui-monospace, monospace; color: #e4e4ea;
+        }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+        /* Pied de page hors de main (zone contentinfo, RGAA 9.2) : même largeur que le contenu */
+        .site-footer {
+            max-width: 1400px; margin: 8px auto 0; padding: 0 32px 48px;
+            color: var(--dim); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 8px 18px;
+        }
+        .site-footer::before { content: ''; flex-basis: 100%; border-top: 1px solid var(--line); margin-bottom: 10px; }
+
+        /* Lien d'évitement (RGAA 12.7) : hors de l'écran, visible quand il reçoit le focus */
+        .skip-link {
+            position: absolute; left: 12px; top: -100px; z-index: 10;
+            padding: 8px 14px; border-radius: 10px; background: var(--accent); color: #fff;
+            font: 600 .9rem 'Inter', system-ui, sans-serif; text-decoration: none;
+        }
+        .skip-link:focus { top: 12px; outline: 2px solid var(--text); outline-offset: 2px; }
+
+        @media (max-width: 700px) {
+            .wrap, header.top, .site-footer { padding-left: 16px; padding-right: 16px; }
+            .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .covers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .posts { grid-template-columns: 1fr; }
+            .episodes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        }
+    </style>
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="nav.skip">Aller au contenu</a>
+    <header class="top">
+        <nav aria-label="Navigation principale" data-i18n="nav.label" data-i18n-attr="aria-label">
+            <a class="brand" href="index.html" data-i18n="nav.brand">VisualSeed</a>
+            <a href="index.html" data-i18n="nav.galleries">Galeries</a>
+            <a href="demo.html" aria-current="page" data-i18n="nav.demo">Démo</a>
+            <a href="lab.html" data-i18n="nav.lab">Labo</a>
+        </nav>
+        <div id="locale-switch"></div>
+    </header>
+
+    <main class="wrap" id="main">
+        <div class="hero">
+            <h1 data-i18n="demo.title">Une graine, une image.</h1>
+            <p data-i18n="demo.lead">Des images abstraites déterministes pour les pochettes, les en-têtes et les séries, en JavaScript pur, sans dépendance ni étape de build.</p>
+        </div>
+
+        <nav class="toc" aria-labelledby="toc-title">
+            <h2 id="toc-title" data-i18n="demo.toc">Sur cette page</h2>
+            <ul>
+                <li><a href="#covers" data-i18n="demo.covers.title">Pochettes par défaut</a></li>
+                <li><a href="#blog" data-i18n="demo.blog.title">Blog technique</a></li>
+                <li><a href="#series" data-i18n="demo.series.title">Une série cohérente</a></li>
+                <li><a href="#day" data-i18n="demo.day.title">Image du jour</a></li>
+                <li><a href="#how" data-i18n="demo.how.title">Comment ça marche</a></li>
+                <li><a href="#create" data-i18n="demo.lab.title">Créer sans coder</a></li>
+            </ul>
+        </nav>
+
+        <p class="status" id="demo-status" role="status" data-i18n="demo.loading">Dessin des images…</p>
+        <p class="sr-only" id="demo-announce" aria-live="polite"></p>
+
+        <section id="covers" aria-labelledby="covers-title">
+            <h2 id="covers-title" data-i18n="demo.covers.title">Pochettes par défaut</h2>
+            <p class="lead" id="covers-lead" data-i18n="demo.covers.lead"></p>
+            <form class="controls" id="covers-form" novalidate>
+                <div class="field grow">
+                    <label for="cover-title" data-i18n="demo.covers.field">Titre</label>
+                    <input id="cover-title" type="text" autocomplete="off" spellcheck="false" aria-describedby="cover-title-help">
+                    <p class="help" id="cover-title-help" data-i18n="demo.covers.help"></p>
+                    <p class="help error" id="cover-title-error" hidden data-i18n="demo.covers.empty"></p>
+                </div>
+                <button class="btn primary" type="submit" data-i18n="demo.covers.add">Ajouter la pochette</button>
+            </form>
+            <ul class="grid covers" id="covers-list" aria-label="Pochettes" data-i18n="demo.covers.listLabel" data-i18n-attr="aria-label"></ul>
+            <details>
+                <summary data-i18n="demo.seeCode">Voir le code</summary>
+                <pre tabindex="0"><code id="covers-code"></code></pre>
+            </details>
+        </section>
+
+        <section id="blog" aria-labelledby="blog-title">
+            <h2 id="blog-title" data-i18n="demo.blog.title">Blog technique</h2>
+            <p class="lead" data-i18n="demo.blog.lead"></p>
+            <ul class="grid posts" id="posts-list" aria-label="Articles" data-i18n="demo.blog.listLabel" data-i18n-attr="aria-label"></ul>
+            <h3 class="strip-caption" id="blog-preview-title" data-i18n="demo.blog.preview">Aperçu de l'en-tête</h3>
+            <div class="controls">
+                <div class="field grow">
+                    <label for="blog-address" data-i18n="demo.blog.address">Adresse de la page</label>
+                    <input id="blog-address" type="text" autocomplete="off" spellcheck="false" value="/blog/understanding-recursion" aria-describedby="blog-address-help">
+                    <p class="help" id="blog-address-help" data-i18n="demo.blog.addressHelp"></p>
+                </div>
+                <div class="field">
+                    <label for="blog-topic" data-i18n="demo.blog.topic">Sujet</label>
+                    <select id="blog-topic"></select>
+                </div>
+            </div>
+            <div class="preview" id="blog-preview"></div>
+            <details>
+                <summary data-i18n="demo.seeCode">Voir le code</summary>
+                <pre tabindex="0"><code id="blog-code"></code></pre>
+            </details>
+        </section>
+
+        <section id="series" aria-labelledby="series-title">
+            <h2 id="series-title" data-i18n="demo.series.title">Une série cohérente</h2>
+            <p class="lead" data-i18n="demo.series.lead"></p>
+            <div class="controls">
+                <div class="field">
+                    <label for="series-generator" data-i18n="demo.series.generator">Générateur</label>
+                    <select id="series-generator"></select>
+                </div>
+                <div class="field">
+                    <label for="series-palette" data-i18n="demo.series.palette">Palette</label>
+                    <select id="series-palette"></select>
+                </div>
+            </div>
+            <ul class="grid episodes" id="episodes-list" aria-label="Épisodes" data-i18n="demo.series.listLabel" data-i18n-attr="aria-label"></ul>
+            <details>
+                <summary data-i18n="demo.seeCode">Voir le code</summary>
+                <pre tabindex="0"><code id="series-code"></code></pre>
+            </details>
+        </section>
+
+        <section id="day" aria-labelledby="day-title">
+            <h2 id="day-title" data-i18n="demo.day.title">Image du jour</h2>
+            <p class="lead" data-i18n="demo.day.lead"></p>
+            <div class="controls">
+                <div class="field">
+                    <label for="day-date" data-i18n="demo.day.date">Date</label>
+                    <input id="day-date" type="date" aria-describedby="day-date-error">
+                    <p class="help error" id="day-date-error" hidden data-i18n="demo.day.invalid"></p>
+                </div>
+            </div>
+            <div class="day" id="day-image"></div>
+            <details>
+                <summary data-i18n="demo.seeCode">Voir le code</summary>
+                <pre tabindex="0"><code id="day-code"></code></pre>
+            </details>
+        </section>
+
+        <section id="how" aria-labelledby="how-title">
+            <h2 id="how-title" data-i18n="demo.how.title">Comment ça marche</h2>
+            <p class="lead" data-i18n="demo.how.lead"></p>
+            <h3 class="strip-caption" id="how-palettes-title" data-i18n="demo.how.palettes"></h3>
+            <ul class="grid strip" id="how-palettes" aria-labelledby="how-palettes-title"></ul>
+            <h3 class="strip-caption" id="how-seeds-title" data-i18n="demo.how.seeds"></h3>
+            <ul class="grid strip" id="how-seeds" aria-labelledby="how-seeds-title"></ul>
+            <details>
+                <summary data-i18n="demo.seeCode">Voir le code</summary>
+                <pre tabindex="0"><code id="how-code"></code></pre>
+            </details>
+        </section>
+
+        <section id="create" aria-labelledby="create-title">
+            <h2 id="create-title" data-i18n="demo.lab.title">Créer sans coder</h2>
+            <p class="lead" data-i18n="demo.lab.lead"></p>
+            <div class="actions">
+                <a class="btn primary" href="lab.html" data-i18n="demo.lab.openLab">Ouvrir le Labo</a>
+                <a class="btn" href="index.html" id="galleries-link" data-i18n="demo.lab.galleries"></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a href="https://github.com/dmong-studio/visualseed" data-i18n="demo.source">Code source sur GitHub</a>
+        <span data-i18n="demo.license">Licence MIT</span>
+    </footer>
+
+    <script type="module" src="js/pages/demo.js"></script>
+</body>
+
+</html>

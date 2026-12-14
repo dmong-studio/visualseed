@@ -1,0 +1,319 @@
+{
+  "id": "tunnel",
+  "title": "Tunnel",
+  "description": "Des cadres emboîtés autour d'un point de fuite et les arêtes qui y convergent.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Tunnel",
+      "description": "Nested frames around a vanishing point, and the edges converging on it."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "neon": {
+        "blend": "screen",
+        "bg": "#0d0221"
+      },
+      "monochrome": {
+        "blend": "multiply",
+        "bg": "#f5f5f5"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "volcan": {
+        "blend": "screen",
+        "bg": "#160b0b"
+      },
+      "nordique": {
+        "blend": "multiply",
+        "bg": "#eceff4"
+      },
+      "cyberpunk": {
+        "blend": "screen",
+        "bg": "#0b0014"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "synthwave": 10,
+        "neon": 10,
+        "monochrome": 10,
+        "abysse": 10,
+        "volcan": 10,
+        "nordique": 10,
+        "cyberpunk": 10
+      }
+    },
+    "fuite": {
+      "label": "Point de fuite",
+      "values": {
+        "centre": 10,
+        "or-gauche": 10,
+        "haut": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Vanishing point",
+          "values": {
+            "centre": "center",
+            "or-gauche": "golden ratio (left)",
+            "haut": "top"
+          }
+        }
+      }
+    },
+    "cadre": {
+      "label": "Cadres",
+      "values": {
+        "droits": 10,
+        "tournants": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Frames",
+          "values": {
+            "droits": "straight",
+            "tournants": "turning"
+          }
+        }
+      }
+    },
+    "densite": {
+      "label": "Nombre de cadres",
+      "i18n": {
+        "en": {
+          "label": "Number of frames"
+        }
+      },
+      "range": {
+        "min": 6,
+        "max": 16,
+        "step": 2
+      },
+      "samples": 6
+    },
+    "aretes": {
+      "label": "Arêtes",
+      "values": {
+        "sans": 20,
+        "diagonales": 50,
+        "croix": 30
+      },
+      "i18n": {
+        "en": {
+          "label": "Edges",
+          "values": {
+            "sans": "none",
+            "diagonales": "diagonal",
+            "croix": "cross"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "cadres",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "fuite",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "or-gauche": {
+              "x": 0.382,
+              "y": 0.382
+            },
+            "haut": {
+              "x": 0.5,
+              "y": 0.28
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": {
+        "$axis": "cadre",
+        "map": {
+          "droits": "none"
+        },
+        "default": "random"
+      },
+      "shapes": {
+        "rectangles": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 40,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "small": 2,
+        "medium": 5,
+        "large": 9
+      },
+      "lineWidth": 1.8,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "aretes",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "fuite",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "or-gauche": {
+              "x": 0.382,
+              "y": 0.382
+            },
+            "haut": {
+              "x": 0.5,
+              "y": 0.28
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": "fixed",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 30,
+          "sizeLarge": 70,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 9,
+        "large": 9
+      },
+      "lineWidth": 1.5,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "presence": {
+        "$axis": "aretes",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "density": 1.6,
+      "rotationAngles": {
+        "$axis": "aretes",
+        "map": {
+          "croix": [
+            0,
+            45,
+            90,
+            135,
+            180,
+            225,
+            270,
+            315
+          ]
+        },
+        "default": [
+          45,
+          135,
+          225,
+          315
+        ]
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "tunnel-1",
+      "axes": {
+        "palette": "synthwave",
+        "fuite": "centre",
+        "cadre": "droits",
+        "aretes": "diagonales"
+      },
+      "caption": "Tunnel centré, arêtes diagonales.",
+      "i18n": {
+        "en": {
+          "caption": "Centered tunnel, diagonal edges."
+        }
+      }
+    },
+    {
+      "seed": "tunnel-2",
+      "axes": {
+        "palette": "abysse",
+        "fuite": "or-gauche",
+        "cadre": "tournants"
+      },
+      "caption": "Cadres tournants au nombre d'or.",
+      "i18n": {
+        "en": {
+          "caption": "Turning frames on the golden ratio."
+        }
+      }
+    },
+    {
+      "seed": "tunnel-3",
+      "axes": {
+        "palette": "cyberpunk",
+        "fuite": "haut",
+        "aretes": "croix",
+        "cadre": "droits"
+      },
+      "caption": "Point de fuite haut, arêtes en croix.",
+      "i18n": {
+        "en": {
+          "caption": "High vanishing point, edges in a cross."
+        }
+      }
+    }
+  ]
+}

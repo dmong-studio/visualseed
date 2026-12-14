@@ -1,0 +1,9 @@
+*.bak
+
+# Dépendances de développement (npm install)
+node_modules/
+
+# Fichiers de travail locaux
+visualseed_bundle.md
+visualseed.code-workspace
+a-integrer/

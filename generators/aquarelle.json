@@ -1,0 +1,368 @@
+{
+  "id": "aquarelle",
+  "title": "Aquarelle",
+  "description": "Lavis superposés en couches translucides sur papier satiné, grain ou torchon.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Watercolor",
+      "description": "Washes layered in translucent coats on hot-pressed, cold-pressed or rough paper."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "pastel": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fdf6f0"
+      },
+      "sakura": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff5f7"
+      },
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      },
+      "lavande": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3effa"
+      },
+      "menthe": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e8f6ef"
+      },
+      "corail": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff1ec"
+      },
+      "sable": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f4ead5"
+      },
+      "mediterranee": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f6f1e7"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "pastel": 10,
+        "sakura": 10,
+        "glacier": 10,
+        "lavande": 10,
+        "menthe": 10,
+        "corail": 10,
+        "sable": 10,
+        "mediterranee": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 2,
+        "max": 6,
+        "step": 0.5
+      },
+      "samples": 5
+    },
+    "couches": {
+      "label": "Couches",
+      "values": {
+        "une": 10,
+        "deux": 10,
+        "trois": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Layers",
+          "values": {
+            "une": "one",
+            "deux": "two",
+            "trois": "three"
+          }
+        }
+      }
+    },
+    "taille": {
+      "label": "Taille",
+      "values": {
+        "touches": 10,
+        "nappes": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Size",
+          "values": {
+            "touches": "dabs",
+            "nappes": "washes"
+          }
+        }
+      }
+    },
+    "papier": {
+      "label": "Papier",
+      "values": {
+        "satine": 10,
+        "grain": 10,
+        "torchon": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Paper",
+          "values": {
+            "satine": "hot-pressed",
+            "grain": "cold-pressed",
+            "torchon": "rough"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "lavis",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "swarm-small": 60,
+        "random": 40
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 40,
+          "sizeLarge": 60,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "touches": {
+            "medium": 0.9,
+            "large": 1.3
+          },
+          "nappes": {
+            "medium": 1.5,
+            "large": 2.3
+          }
+        }
+      },
+      "texture": {
+        "type": "liquid",
+        "variant": 1,
+        "opacity": 0.35,
+        "blend": "multiply"
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "bgTexture": {
+        "$axis": "papier",
+        "map": {
+          "satine": {
+            "type": "paper",
+            "variant": 0,
+            "opacity": 0.15,
+            "blend": "multiply"
+          },
+          "grain": {
+            "type": "paper",
+            "variant": 3,
+            "opacity": 0.35,
+            "blend": "multiply"
+          },
+          "torchon": {
+            "type": "organic",
+            "variant": 0,
+            "opacity": 0.25,
+            "blend": "multiply"
+          }
+        }
+      }
+    },
+    {
+      "id": "lavis-2",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "swarm-small": 60,
+        "random": 40
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 40,
+          "sizeLarge": 60,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "touches": {
+            "medium": 0.9,
+            "large": 1.3
+          },
+          "nappes": {
+            "medium": 1.5,
+            "large": 2.3
+          }
+        }
+      },
+      "texture": {
+        "type": "liquid",
+        "variant": 1,
+        "opacity": 0.35,
+        "blend": "multiply"
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "presence": {
+        "$axis": "couches",
+        "map": {
+          "une": 0
+        },
+        "default": 100
+      },
+      "compositeOperation": "multiply",
+      "layerOpacity": 0.65
+    },
+    {
+      "id": "lavis-3",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "swarm-small": 60,
+        "random": 40
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 40,
+          "sizeLarge": 60,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "touches": {
+            "medium": 0.9,
+            "large": 1.3
+          },
+          "nappes": {
+            "medium": 1.5,
+            "large": 2.3
+          }
+        }
+      },
+      "texture": {
+        "type": "liquid",
+        "variant": 1,
+        "opacity": 0.35,
+        "blend": "multiply"
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "presence": {
+        "$axis": "couches",
+        "map": {
+          "trois": 100
+        },
+        "default": 0
+      },
+      "compositeOperation": "multiply",
+      "layerOpacity": 0.5
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "aquarelle-1",
+      "axes": {
+        "palette": "pastel"
+      },
+      "caption": "Palette Pastel.",
+      "i18n": {
+        "en": {
+          "caption": "Pastel palette."
+        }
+      }
+    },
+    {
+      "seed": "aquarelle-2",
+      "axes": {
+        "palette": "lavande"
+      },
+      "caption": "Palette Lavande.",
+      "i18n": {
+        "en": {
+          "caption": "Lavender palette."
+        }
+      }
+    },
+    {
+      "seed": "aquarelle-3",
+      "axes": {
+        "palette": "sable"
+      },
+      "caption": "Palette Sable.",
+      "i18n": {
+        "en": {
+          "caption": "Sand palette."
+        }
+      }
+    }
+  ]
+}

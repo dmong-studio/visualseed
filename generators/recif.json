@@ -1,0 +1,342 @@
+{
+  "id": "recif",
+  "title": "Récif",
+  "description": "Des coraux ramifiés au fond, une colonne de bulles et un banc de poissons en pointillé.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Reef",
+      "description": "Branching corals on the seabed, a column of bubbles and a dotted school of fish."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "lagon": {
+        "blend": "multiply",
+        "bg": "#e6fbf7"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "emeraude": {
+        "blend": "screen",
+        "bg": "#04150f"
+      },
+      "peche": {
+        "blend": "multiply",
+        "bg": "#fff0e5"
+      },
+      "ocean": {
+        "blend": "screen",
+        "bg": "#04161f"
+      },
+      "polaire": {
+        "blend": "screen",
+        "bg": "#0b1320"
+      },
+      "retro": {
+        "blend": "multiply",
+        "bg": "#f2e8cf"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "lagon": 10,
+        "abysse": 10,
+        "emeraude": 10,
+        "peche": 10,
+        "ocean": 10,
+        "polaire": 10,
+        "retro": 10
+      }
+    },
+    "coraux": {
+      "label": "Coraux",
+      "values": {
+        "epars": 10,
+        "foisonnant": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Corals",
+          "values": {
+            "epars": "scattered",
+            "foisonnant": "lush"
+          }
+        }
+      }
+    },
+    "taille": {
+      "label": "Taille",
+      "values": {
+        "bas": 10,
+        "hauts": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Size",
+          "values": {
+            "bas": "low",
+            "hauts": "tall"
+          }
+        }
+      }
+    },
+    "colonne": {
+      "label": "Bulles",
+      "values": {
+        "gauche": 10,
+        "centre": 10,
+        "droite": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Bubbles",
+          "values": {
+            "gauche": "left",
+            "centre": "center",
+            "droite": "right"
+          }
+        }
+      }
+    },
+    "poissons": {
+      "label": "Poissons",
+      "values": {
+        "sans": 30,
+        "banc": 70
+      },
+      "i18n": {
+        "en": {
+          "label": "Fish",
+          "values": {
+            "sans": "none",
+            "banc": "school"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "coraux",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": {
+        "$axis": "coraux",
+        "map": {
+          "epars": 5,
+          "foisonnant": 9
+        }
+      },
+      "gridRows": 1,
+      "density": {
+        "$axis": "coraux",
+        "map": {
+          "epars": 1,
+          "foisonnant": 1.8
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0.97
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        -12,
+        0,
+        12
+      ],
+      "shapes": {
+        "fractalTree": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 40,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "taille",
+          "map": {
+            "bas": 1.1,
+            "hauts": 1.7
+          }
+        }
+      },
+      "lineWidth": 1.8,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "bulles",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 3,
+      "layoutModes": {
+        "curve-track": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "colonne",
+          "map": {
+            "gauche": {
+              "x": 0.28,
+              "y": 0.5
+            },
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "droite": {
+              "x": 0.72,
+              "y": 0.5
+            }
+          }
+        },
+        "rotation": 90,
+        "scale": 0.85
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 60,
+          "sizeMedium": 40,
+          "sizeLarge": 0,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.5,
+        "medium": 0.8
+      },
+      "lineWidth": 1.2,
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "banc",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "poissons",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "density": 8,
+      "layoutModes": {
+        "swarm-small": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.62,
+          "y": 0.32
+        },
+        "scale": 0.35
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0,
+        8
+      ],
+      "shapes": {
+        "rhythmicDots": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 70,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 0.6
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "recif-1",
+      "axes": {
+        "palette": "lagon",
+        "coraux": "foisonnant",
+        "poissons": "banc",
+        "colonne": "droite"
+      },
+      "caption": "Récif foisonnant et banc de poissons.",
+      "i18n": {
+        "en": {
+          "caption": "Lush reef and a school of fish."
+        }
+      }
+    },
+    {
+      "seed": "recif-2",
+      "axes": {
+        "palette": "peche",
+        "coraux": "epars",
+        "colonne": "gauche",
+        "taille": "hauts"
+      },
+      "caption": "Coraux épars, bulles à gauche.",
+      "i18n": {
+        "en": {
+          "caption": "Scattered corals, bubbles on the left."
+        }
+      }
+    },
+    {
+      "seed": "recif-3",
+      "axes": {
+        "palette": "retro",
+        "coraux": "foisonnant",
+        "taille": "hauts",
+        "poissons": "sans",
+        "colonne": "centre"
+      },
+      "caption": "Grands coraux, sans poissons.",
+      "i18n": {
+        "en": {
+          "caption": "Tall corals, no fish."
+        }
+      }
+    }
+  ]
+}

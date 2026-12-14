@@ -1,0 +1,661 @@
+{
+  "id": "trame-textile",
+  "title": "Trame textile",
+  "description": "Fils de chaîne et de trame entrecroisés, unis ou chinés, et un motif qui se répète à intervalles réguliers : tartan, losanges ou pois.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Woven Fabric",
+      "description": "Interlaced warp and weft threads, plain or heathered, and a pattern repeating at regular intervals: tartan, diamonds or polka dots."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "kraft": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#c9a97c"
+      },
+      "terracotta": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e9d8c4"
+      },
+      "jade": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d1f1a"
+      },
+      "ocean": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#04161f"
+      },
+      "cerise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#2a0a12"
+      },
+      "olive": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#2b2d1f"
+      },
+      "lavande": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3effa"
+      },
+      "sable": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f4ead5"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "kraft": 10,
+        "terracotta": 10,
+        "jade": 10,
+        "ocean": 10,
+        "cerise": 10,
+        "olive": 10,
+        "lavande": 10,
+        "sable": 10
+      }
+    },
+    "maille": {
+      "label": "Maille",
+      "values": {
+        "lache": 10,
+        "serree": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Weave",
+          "values": {
+            "lache": "loose",
+            "serree": "tight"
+          }
+        }
+      }
+    },
+    "fil": {
+      "label": "Fil",
+      "values": {
+        "fin": 10,
+        "epais": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Thread",
+          "values": {
+            "fin": "fine",
+            "epais": "thick"
+          }
+        }
+      }
+    },
+    "fils": {
+      "label": "Couleur des fils",
+      "description": "Une couleur par sens, ou des fils de couleurs mêlées.",
+      "values": {
+        "unies": 50,
+        "chinees": 50
+      },
+      "i18n": {
+        "en": {
+          "label": "Thread colors",
+          "description": "One color per direction, or threads of mixed colors.",
+          "values": {
+            "unies": "plain",
+            "chinees": "heathered"
+          }
+        }
+      }
+    },
+    "motif": {
+      "label": "Motif",
+      "values": {
+        "uni": 20,
+        "tartan": 30,
+        "losanges": 25,
+        "pois": 25
+      },
+      "i18n": {
+        "en": {
+          "label": "Pattern",
+          "values": {
+            "uni": "plain",
+            "tartan": "tartan",
+            "losanges": "diamonds",
+            "pois": "polka dots"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "chaine",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        90
+      ],
+      "gridCols": {
+        "$axis": "maille",
+        "map": {
+          "lache": 20,
+          "serree": 40
+        }
+      },
+      "gridRows": 1,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0
+        }
+      },
+      "sizeMultipliers": {
+        "large": 8
+      },
+      "density": {
+        "$axis": "maille",
+        "map": {
+          "lache": 4,
+          "serree": 8
+        }
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": {
+            "$axis": "fils",
+            "map": {
+              "unies": 0
+            },
+            "default": 30
+          },
+          "foregroundUsage": {
+            "$axis": "fils",
+            "map": {
+              "unies": 100
+            },
+            "default": 40
+          }
+        }
+      },
+      "lineWidth": {
+        "$axis": "fil",
+        "map": {
+          "fin": 2,
+          "epais": 5
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "trame",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0
+      ],
+      "gridCols": 1,
+      "gridRows": {
+        "$axis": "maille",
+        "map": {
+          "lache": 13,
+          "serree": 26
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.5
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "density": {
+        "$axis": "maille",
+        "map": {
+          "lache": 2.6,
+          "serree": 5.2
+        }
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": {
+            "$axis": "fils",
+            "map": {
+              "unies": 0
+            },
+            "default": 40
+          },
+          "foregroundUsage": {
+            "$axis": "fils",
+            "map": {
+              "unies": 100
+            },
+            "default": 40
+          }
+        }
+      },
+      "lineWidth": {
+        "$axis": "fil",
+        "map": {
+          "fin": 2,
+          "epais": 5
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      },
+      "layerOpacity": 0.85
+    },
+    {
+      "id": "tartan-bandes-v",
+      "presence": {
+        "$axis": "motif",
+        "map": {
+          "tartan": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        90
+      ],
+      "gridCols": 5,
+      "gridRows": 1,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 0
+        }
+      },
+      "sizeMultipliers": {
+        "large": 8
+      },
+      "density": 1,
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 100,
+          "foregroundUsage": 0
+        }
+      },
+      "lineWidth": 18,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      },
+      "layerOpacity": 0.45
+    },
+    {
+      "id": "tartan-bandes-h",
+      "presence": {
+        "$axis": "motif",
+        "map": {
+          "tartan": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0
+      ],
+      "gridCols": 1,
+      "gridRows": 3,
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.5
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "density": 0.6,
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 100,
+          "foregroundUsage": 0
+        }
+      },
+      "lineWidth": 18,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      },
+      "layerOpacity": 0.45
+    },
+    {
+      "id": "tartan-filets-v",
+      "presence": {
+        "$axis": "motif",
+        "map": {
+          "tartan": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        90
+      ],
+      "gridCols": 5,
+      "gridRows": 1,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.6,
+          "y": 0
+        }
+      },
+      "sizeMultipliers": {
+        "large": 8
+      },
+      "density": 1,
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "lineWidth": 2.5,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      },
+      "layerOpacity": 0.9
+    },
+    {
+      "id": "tartan-filets-h",
+      "presence": {
+        "$axis": "motif",
+        "map": {
+          "tartan": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0
+      ],
+      "gridCols": 1,
+      "gridRows": 3,
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.6666666666666666
+        }
+      },
+      "sizeMultipliers": {
+        "large": 13
+      },
+      "density": 0.6,
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "lineWidth": 2.5,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      },
+      "layerOpacity": 0.9
+    },
+    {
+      "id": "losanges",
+      "presence": {
+        "$axis": "motif",
+        "map": {
+          "losanges": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 10,
+      "gridRows": 6,
+      "density": 12,
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        45
+      ],
+      "shapes": {
+        "rectangles": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 100,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 0.65
+      },
+      "lineWidth": {
+        "$axis": "fil",
+        "map": {
+          "fin": 2,
+          "epais": 3.5
+        }
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "pois",
+      "presence": {
+        "$axis": "motif",
+        "map": {
+          "pois": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 16,
+      "gridRows": 10,
+      "density": 32,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 100,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "fil",
+          "map": {
+            "fin": 0.28,
+            "epais": 0.4
+          }
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "trame-textile-1",
+      "axes": {
+        "palette": "kraft",
+        "motif": "tartan",
+        "fils": "unies",
+        "maille": "serree"
+      },
+      "caption": "Tartan sur toile kraft.",
+      "i18n": {
+        "en": {
+          "caption": "Tartan on kraft cloth."
+        }
+      }
+    },
+    {
+      "seed": "trame-textile-2",
+      "axes": {
+        "palette": "ocean",
+        "motif": "losanges",
+        "fils": "chinees",
+        "maille": "lache"
+      },
+      "caption": "Losanges sur un tissage chiné.",
+      "i18n": {
+        "en": {
+          "caption": "Diamonds on a heathered weave."
+        }
+      }
+    },
+    {
+      "seed": "trame-textile-3",
+      "axes": {
+        "palette": "lavande",
+        "motif": "pois",
+        "fils": "unies",
+        "fil": "fin"
+      },
+      "caption": "Pois réguliers sur toile fine.",
+      "i18n": {
+        "en": {
+          "caption": "Even polka dots on fine cloth."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,386 @@
+{
+  "id": "systeme-solaire",
+  "title": "Système solaire",
+  "description": "Des orbites et leurs planètes autour d'une étoile, avec sa couronne et parfois une étoile compagne.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Solar System",
+      "description": "Orbits and their planets around a star, with its corona and sometimes a companion star."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "nuit": {
+        "blend": "screen",
+        "bg": "#07070d"
+      },
+      "minuit": {
+        "blend": "screen",
+        "bg": "#070b1a"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "polaire": {
+        "blend": "screen",
+        "bg": "#0b1320"
+      },
+      "volcan": {
+        "blend": "screen",
+        "bg": "#160b0b"
+      },
+      "desert-nocturne": {
+        "blend": "screen",
+        "bg": "#1d1a2f"
+      },
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "nuit": 10,
+        "minuit": 10,
+        "abysse": 10,
+        "polaire": 10,
+        "volcan": 10,
+        "desert-nocturne": 10,
+        "synthwave": 10
+      }
+    },
+    "etoile": {
+      "label": "Étoile",
+      "values": {
+        "centre": 10,
+        "or-gauche": 10,
+        "coin": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Star",
+          "values": {
+            "centre": "center",
+            "or-gauche": "golden ratio (left)",
+            "coin": "corner"
+          }
+        }
+      }
+    },
+    "densite": {
+      "label": "Orbites",
+      "i18n": {
+        "en": {
+          "label": "Orbits"
+        }
+      },
+      "range": {
+        "min": 1,
+        "max": 3,
+        "step": 0.5
+      },
+      "samples": 5
+    },
+    "couronne": {
+      "label": "Couronne",
+      "values": {
+        "sans": 30,
+        "avec": 70
+      },
+      "i18n": {
+        "en": {
+          "label": "Corona",
+          "values": {
+            "sans": "without",
+            "avec": "with"
+          }
+        }
+      }
+    },
+    "binaire": {
+      "label": "Compagne",
+      "values": {
+        "sans": 50,
+        "avec": 50
+      },
+      "i18n": {
+        "en": {
+          "label": "Companion",
+          "values": {
+            "sans": "without",
+            "avec": "with"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "orbites",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "etoile",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "or-gauche": {
+              "x": 0.382,
+              "y": 0.382
+            },
+            "coin": {
+              "x": 0.04,
+              "y": 0.06
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "orbitSystem": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 40,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.5,
+        "medium": 3,
+        "large": 5
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "etoile",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "etoile",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "or-gauche": {
+              "x": 0.382,
+              "y": 0.382
+            },
+            "coin": {
+              "x": 0.04,
+              "y": 0.06
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "jitter": 0,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 1.6
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "compositeOperation": "screen"
+    },
+    {
+      "id": "couronne",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "etoile",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "or-gauche": {
+              "x": 0.382,
+              "y": 0.382
+            },
+            "coin": {
+              "x": 0.04,
+              "y": 0.06
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": "random",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 30,
+          "sizeLarge": 70,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 0.9,
+        "large": 1.2
+      },
+      "lineWidth": 2,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "presence": {
+        "$axis": "couronne",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "density": 4,
+      "compositeOperation": "screen"
+    },
+    {
+      "id": "compagne",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 1,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.84,
+          "y": 0.24
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "orbitSystem": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 40,
+          "foregroundUsage": 50
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.8,
+        "medium": 1.4,
+        "large": 2
+      },
+      "lineWidth": 1,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "presence": {
+        "$axis": "binaire",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "compositeOperation": "screen"
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "systeme-solaire-1",
+      "axes": {
+        "palette": "nuit",
+        "etoile": "centre",
+        "couronne": "avec",
+        "binaire": "sans"
+      },
+      "caption": "Étoile centrale et sa couronne.",
+      "i18n": {
+        "en": {
+          "caption": "Central star and its corona."
+        }
+      }
+    },
+    {
+      "seed": "systeme-solaire-2",
+      "axes": {
+        "palette": "polaire",
+        "etoile": "or-gauche",
+        "binaire": "avec"
+      },
+      "caption": "Système décentré avec une compagne.",
+      "i18n": {
+        "en": {
+          "caption": "Off-center system with a companion."
+        }
+      }
+    },
+    {
+      "seed": "systeme-solaire-3",
+      "axes": {
+        "palette": "synthwave",
+        "etoile": "coin",
+        "densite": 3
+      },
+      "caption": "Étoile dans le coin, orbites géantes.",
+      "i18n": {
+        "en": {
+          "caption": "Star in the corner, giant orbits."
+        }
+      }
+    }
+  ]
+}

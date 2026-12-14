@@ -1,0 +1,313 @@
+{
+  "id": "lanternes",
+  "title": "Lanternes",
+  "description": "Lumières rondes dans la nuit, entourées d'un halo doux.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Lanterns",
+      "description": "Round lights in the night, surrounded by a soft halo."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "braise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1a0b06"
+      },
+      "cuivre": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1b1512"
+      },
+      "desert-nocturne": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1d1a2f"
+      },
+      "minuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#070b1a"
+      },
+      "cerise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#2a0a12"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "olive": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#2b2d1f"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "braise": 10,
+        "cuivre": 10,
+        "desert-nocturne": 10,
+        "minuit": 10,
+        "cerise": 10,
+        "nuit": 10,
+        "olive": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 3,
+        "max": 10,
+        "step": 1
+      },
+      "samples": 5
+    },
+    "disposition": {
+      "label": "Disposition",
+      "values": {
+        "spirale": 10,
+        "ciel": 10,
+        "guirlande": 10,
+        "rangees": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Layout",
+          "values": {
+            "spirale": "spiral",
+            "ciel": "sky",
+            "guirlande": "garland",
+            "rangees": "rows"
+          }
+        }
+      }
+    },
+    "taille": {
+      "label": "Taille",
+      "values": {
+        "petites": 10,
+        "grandes": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Size",
+          "values": {
+            "petites": "small",
+            "grandes": "large"
+          }
+        }
+      }
+    },
+    "halo": {
+      "label": "Halo",
+      "values": {
+        "sans": 20,
+        "doux": 50,
+        "fort": 30
+      },
+      "i18n": {
+        "en": {
+          "label": "Halo",
+          "values": {
+            "sans": "none",
+            "doux": "soft",
+            "fort": "strong"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "lanternes",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "disposition",
+        "map": {
+          "spirale": {
+            "golden-ratio": 100
+          },
+          "ciel": {
+            "random": 100
+          },
+          "guirlande": {
+            "curve-track": 100
+          },
+          "rangees": {
+            "loose-grid": 100
+          }
+        }
+      },
+      "gridCols": 6,
+      "gridRows": 3,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 30,
+          "sizeMedium": 50,
+          "sizeLarge": 20,
+          "accentUsage": 55,
+          "foregroundUsage": 35
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "petites": {
+            "small": 0.5,
+            "medium": 0.8,
+            "large": 1.2
+          },
+          "grandes": {
+            "small": 0.9,
+            "medium": 1.5,
+            "large": 2.2
+          }
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "halo",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "disposition",
+        "map": {
+          "spirale": {
+            "golden-ratio": 100
+          },
+          "ciel": {
+            "random": 100
+          },
+          "guirlande": {
+            "curve-track": 100
+          },
+          "rangees": {
+            "loose-grid": 100
+          }
+        }
+      },
+      "gridCols": 6,
+      "gridRows": 3,
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 30,
+          "sizeMedium": 50,
+          "sizeLarge": 20,
+          "accentUsage": 55,
+          "foregroundUsage": 35
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "petites": {
+            "small": 1.1,
+            "medium": 1.8,
+            "large": 2.6
+          },
+          "grandes": {
+            "small": 2,
+            "medium": 3.2,
+            "large": 4.6
+          }
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "seedFrom": "lanternes",
+      "presence": {
+        "$axis": "halo",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "compositeOperation": "screen",
+      "layerOpacity": {
+        "$axis": "halo",
+        "map": {
+          "fort": 0.4
+        },
+        "default": 0.22
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "lanternes-1",
+      "axes": {
+        "palette": "braise"
+      },
+      "caption": "Palette Braise.",
+      "i18n": {
+        "en": {
+          "caption": "Embers palette."
+        }
+      }
+    },
+    {
+      "seed": "lanternes-2",
+      "axes": {
+        "palette": "minuit"
+      },
+      "caption": "Palette Minuit.",
+      "i18n": {
+        "en": {
+          "caption": "Midnight palette."
+        }
+      }
+    },
+    {
+      "seed": "lanternes-3",
+      "axes": {
+        "palette": "olive"
+      },
+      "caption": "Palette Olive.",
+      "i18n": {
+        "en": {
+          "caption": "Olive palette."
+        }
+      }
+    }
+  ]
+}

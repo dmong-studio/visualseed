@@ -1,0 +1,488 @@
+{
+  "id": "eclipses",
+  "title": "Éclipses",
+  "description": "Quelques astres pleins ou en anneau, partiellement masqués en croissant ; parfois un arbre ou des toits en silhouette au premier plan.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Eclipses",
+      "description": "A few orbs, solid or ringed, partly masked into crescents; sometimes a tree or rooftops in silhouette in the foreground."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "monochrome": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f5f5f5"
+      },
+      "encre": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3f0e8"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "braise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1a0b06"
+      },
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      },
+      "ardoise": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#1e2124"
+      },
+      "pop": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#ffde00"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "monochrome": 10,
+        "encre": 10,
+        "nuit": 10,
+        "braise": 10,
+        "glacier": 10,
+        "ardoise": 10,
+        "pop": 10
+      }
+    },
+    "astres": {
+      "label": "Astres",
+      "values": {
+        "un": 10,
+        "trois": 10,
+        "sept": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Orbs",
+          "values": {
+            "un": "one",
+            "trois": "three",
+            "sept": "seven"
+          }
+        }
+      }
+    },
+    "rendu": {
+      "label": "Rendu",
+      "values": {
+        "plein": 10,
+        "anneau": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Style",
+          "values": {
+            "plein": "solid",
+            "anneau": "ring"
+          }
+        }
+      }
+    },
+    "phase": {
+      "label": "Phase",
+      "values": {
+        "pleine": 30,
+        "gibbeuse": 35,
+        "croissant": 35
+      },
+      "i18n": {
+        "en": {
+          "label": "Phase",
+          "values": {
+            "pleine": "full",
+            "gibbeuse": "gibbous",
+            "croissant": "crescent"
+          }
+        }
+      }
+    },
+    "disposition": {
+      "label": "Disposition",
+      "values": {
+        "centre": 10,
+        "arc": 10,
+        "spirale": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Layout",
+          "values": {
+            "centre": "center",
+            "arc": "arc",
+            "spirale": "spiral"
+          }
+        }
+      }
+    },
+    "premierPlan": {
+      "label": "Premier plan",
+      "description": "Silhouettes discrètes, au bord de l'image, qui laissent l'astre visible.",
+      "values": {
+        "rien": 30,
+        "arbre": 35,
+        "toits": 35
+      },
+      "i18n": {
+        "en": {
+          "label": "Foreground",
+          "description": "Discreet silhouettes at the edge of the image that keep the orb visible.",
+          "values": {
+            "rien": "none",
+            "arbre": "tree",
+            "toits": "rooftops"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "astres",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "astres",
+        "map": {
+          "un": 0.2,
+          "trois": 0.6,
+          "sept": 1.4
+        }
+      },
+      "layoutModes": {
+        "$axis": "disposition",
+        "map": {
+          "centre": {
+            "phyllotaxy": 100
+          },
+          "arc": {
+            "corner-arc": 100
+          },
+          "spirale": {
+            "golden-ratio": 100
+          }
+        }
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 20,
+          "sizeMedium": 30,
+          "sizeLarge": 50,
+          "jitter": 0.6,
+          "accentUsage": 60,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "astres",
+        "map": {
+          "un": {
+            "small": 2.5,
+            "medium": 3.5,
+            "large": 4.5
+          }
+        },
+        "default": {
+          "small": 1.2,
+          "medium": 2,
+          "large": 3
+        }
+      },
+      "lineWidth": 4,
+      "styles": {
+        "$axis": "rendu",
+        "map": {
+          "anneau": {
+            "fill": false,
+            "outline": true,
+            "shadow": false,
+            "opacity": false
+          }
+        },
+        "default": {
+          "fill": true,
+          "outline": false,
+          "shadow": false,
+          "opacity": false
+        }
+      }
+    },
+    {
+      "id": "ombre",
+      "seedFrom": "astres",
+      "presence": {
+        "$axis": "phase",
+        "map": {
+          "pleine": 0
+        },
+        "default": 100
+      },
+      "accentColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "foregroundColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "baseColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "density": {
+        "$axis": "astres",
+        "map": {
+          "un": 0.2,
+          "trois": 0.6,
+          "sept": 1.4
+        }
+      },
+      "layoutModes": {
+        "$axis": "disposition",
+        "map": {
+          "centre": {
+            "phyllotaxy": 100
+          },
+          "arc": {
+            "corner-arc": 100
+          },
+          "spirale": {
+            "golden-ratio": 100
+          }
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "$axis": "phase",
+            "map": {
+              "croissant": 0.53
+            },
+            "default": 0.56
+          },
+          "y": 0.48
+        }
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 20,
+          "sizeMedium": 30,
+          "sizeLarge": 50,
+          "jitter": 0.6,
+          "accentUsage": 60,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "astres",
+        "map": {
+          "un": {
+            "small": 2.5,
+            "medium": 3.5,
+            "large": 4.5
+          }
+        },
+        "default": {
+          "small": 1.2,
+          "medium": 2,
+          "large": 3
+        }
+      },
+      "lineWidth": 6,
+      "styles": {
+        "$axis": "rendu",
+        "map": {
+          "anneau": {
+            "fill": false,
+            "outline": true,
+            "shadow": false,
+            "opacity": false
+          }
+        },
+        "default": {
+          "fill": true,
+          "outline": false,
+          "shadow": false,
+          "opacity": false
+        }
+      }
+    },
+    {
+      "id": "arbres",
+      "presence": {
+        "$axis": "premierPlan",
+        "map": {
+          "arbre": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "density": 0.4,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": [
+            0.04,
+            0.96
+          ],
+          "y": 1.02
+        },
+        "scale": 0.12
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "fractalTree": {
+          "usage": 1,
+          "sizeSmall": 40,
+          "sizeMedium": 40,
+          "sizeLarge": 20,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 2.2,
+        "medium": 2.7,
+        "large": 3.2
+      },
+      "lineWidth": 3.5
+    },
+    {
+      "id": "toits",
+      "presence": {
+        "$axis": "premierPlan",
+        "map": {
+          "toits": 100
+        },
+        "default": 0
+      },
+      "palette": {
+        "$axis": "palette"
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      },
+      "density": 5.6,
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 14,
+      "gridRows": 1,
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 1
+        }
+      },
+      "rotationMode": "none",
+      "shapes": {
+        "rectangles": {
+          "usage": 1,
+          "sizeSmall": 40,
+          "sizeMedium": 40,
+          "sizeLarge": 20,
+          "jitter": 1,
+          "accentUsage": 0,
+          "foregroundUsage": 0
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.8,
+        "medium": 1.1,
+        "large": 1.5
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "eclipses-1",
+      "axes": {
+        "palette": "monochrome",
+        "astres": "un",
+        "rendu": "plein",
+        "phase": "croissant",
+        "disposition": "centre",
+        "premierPlan": "arbre"
+      },
+      "caption": "Un astre plein, en croissant, derrière un arbre.",
+      "i18n": {
+        "en": {
+          "caption": "A solid orb, as a crescent, behind a tree."
+        }
+      }
+    },
+    {
+      "seed": "eclipses-2",
+      "axes": {
+        "palette": "braise",
+        "astres": "trois",
+        "rendu": "plein",
+        "phase": "gibbeuse",
+        "premierPlan": "toits"
+      },
+      "caption": "Trois astres gibbeux au-dessus des toits.",
+      "i18n": {
+        "en": {
+          "caption": "Three gibbous orbs above the rooftops."
+        }
+      }
+    },
+    {
+      "seed": "eclipses-3",
+      "axes": {
+        "palette": "pop",
+        "astres": "sept",
+        "rendu": "anneau",
+        "phase": "croissant",
+        "premierPlan": "rien"
+      },
+      "caption": "Sept anneaux échancrés.",
+      "i18n": {
+        "en": {
+          "caption": "Seven notched rings."
+        }
+      }
+    }
+  ]
+}

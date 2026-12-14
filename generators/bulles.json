@@ -1,0 +1,295 @@
+{
+  "id": "bulles",
+  "title": "Bulles",
+  "description": "Bulles en essaim, en colonne ou éparses, cerclées ou translucides, sous l'eau.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Bubbles",
+      "description": "Bubbles in a swarm, a column or scattered, outlined or translucent, underwater."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "ocean": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#04161f"
+      },
+      "aurore-boreale": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#06141b"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "jade": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d1f1a"
+      },
+      "cyberpunk": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0b0014"
+      },
+      "minuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#070b1a"
+      },
+      "tempete": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#22303c"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "ocean": 10,
+        "aurore-boreale": 10,
+        "nuit": 10,
+        "jade": 10,
+        "cyberpunk": 10,
+        "minuit": 10,
+        "tempete": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 6,
+        "max": 20,
+        "step": 2
+      },
+      "samples": 5
+    },
+    "courant": {
+      "label": "Courant",
+      "values": {
+        "essaim": 10,
+        "colonne": 10,
+        "eparses": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Current",
+          "values": {
+            "essaim": "swarm",
+            "colonne": "column",
+            "eparses": "scattered"
+          }
+        }
+      }
+    },
+    "taille": {
+      "label": "Taille",
+      "values": {
+        "fines": 10,
+        "grosses": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Size",
+          "values": {
+            "fines": "fine",
+            "grosses": "big"
+          }
+        }
+      }
+    },
+    "reflets": {
+      "label": "Reflets",
+      "values": {
+        "sans": 40,
+        "avec": 60
+      },
+      "i18n": {
+        "en": {
+          "label": "Highlights",
+          "values": {
+            "sans": "without",
+            "avec": "with"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "bulles",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "$axis": "courant",
+        "map": {
+          "essaim": {
+            "swarm-small": 100
+          },
+          "colonne": {
+            "curve-track": 100
+          },
+          "eparses": {
+            "random": 100
+          }
+        }
+      },
+      "layoutTransform": {
+        "rotation": {
+          "$axis": "courant",
+          "map": {
+            "colonne": 90
+          },
+          "default": 0
+        },
+        "scale": {
+          "$axis": "courant",
+          "map": {
+            "colonne": 1.3
+          },
+          "default": 1
+        }
+      },
+      "shapes": {
+        "circles": {
+          "usage": 60,
+          "sizeSmall": 40,
+          "sizeMedium": 40,
+          "sizeLarge": 20,
+          "accentUsage": 40,
+          "foregroundUsage": 50
+        },
+        "discs": {
+          "usage": 40,
+          "sizeSmall": 50,
+          "sizeMedium": 40,
+          "sizeLarge": 10,
+          "accentUsage": 40,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "fines": {
+            "small": 0.5,
+            "medium": 0.8,
+            "large": 1.2
+          },
+          "grosses": {
+            "small": 1,
+            "medium": 1.8,
+            "large": 2.8
+          }
+        }
+      },
+      "lineWidth": 1.5,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "reflets",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "reflets",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "density": 8,
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.15
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "bulles-1",
+      "axes": {
+        "palette": "ocean"
+      },
+      "caption": "Palette Océan.",
+      "i18n": {
+        "en": {
+          "caption": "Ocean palette."
+        }
+      }
+    },
+    {
+      "seed": "bulles-2",
+      "axes": {
+        "palette": "jade"
+      },
+      "caption": "Palette Jade.",
+      "i18n": {
+        "en": {
+          "caption": "Jade palette."
+        }
+      }
+    },
+    {
+      "seed": "bulles-3",
+      "axes": {
+        "palette": "tempete"
+      },
+      "caption": "Palette Tempête.",
+      "i18n": {
+        "en": {
+          "caption": "Storm palette."
+        }
+      }
+    }
+  ]
+}

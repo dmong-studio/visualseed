@@ -1,0 +1,429 @@
+{
+  "id": "skyline",
+  "title": "Skyline",
+  "description": "Une ligne d'immeubles en ombre chinoise ou en couleurs, devant un soleil couchant et ses rayons.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Skyline",
+      "description": "A row of buildings in silhouette or in color, against a setting sun and its rays."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "retro": {
+        "blend": "multiply",
+        "bg": "#f2e8cf"
+      },
+      "volcan": {
+        "blend": "screen",
+        "bg": "#160b0b"
+      },
+      "peche": {
+        "blend": "multiply",
+        "bg": "#fff0e5"
+      },
+      "nuit": {
+        "blend": "screen",
+        "bg": "#07070d"
+      },
+      "desert-nocturne": {
+        "blend": "screen",
+        "bg": "#1d1a2f"
+      },
+      "papier-japon": {
+        "blend": "multiply",
+        "bg": "#f4efe6"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "synthwave": 10,
+        "retro": 10,
+        "volcan": 10,
+        "peche": 10,
+        "nuit": 10,
+        "desert-nocturne": 10,
+        "papier-japon": 10
+      }
+    },
+    "soleil": {
+      "label": "Soleil",
+      "values": {
+        "horizon-centre": 10,
+        "horizon-gauche": 10,
+        "horizon-droite": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Sun",
+          "values": {
+            "horizon-centre": "horizon center",
+            "horizon-gauche": "horizon left",
+            "horizon-droite": "horizon right"
+          }
+        }
+      }
+    },
+    "astre": {
+      "label": "Astre",
+      "values": {
+        "soleil": 10,
+        "lune": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Orb",
+          "values": {
+            "soleil": "sun",
+            "lune": "moon"
+          }
+        }
+      }
+    },
+    "rayons": {
+      "label": "Rayons",
+      "values": {
+        "sans": 35,
+        "avec": 65
+      },
+      "i18n": {
+        "en": {
+          "label": "Rays",
+          "values": {
+            "sans": "without",
+            "avec": "with"
+          }
+        }
+      }
+    },
+    "ville": {
+      "label": "Ville",
+      "values": {
+        "clairsemee": 10,
+        "dense": 10,
+        "compacte": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "City",
+          "values": {
+            "clairsemee": "sparse",
+            "dense": "dense",
+            "compacte": "packed"
+          }
+        }
+      }
+    },
+    "hauteur": {
+      "label": "Hauteur",
+      "values": {
+        "basse": 10,
+        "haute": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Height",
+          "values": {
+            "basse": "low",
+            "haute": "tall"
+          }
+        }
+      }
+    },
+    "rendu": {
+      "label": "Rendu",
+      "values": {
+        "silhouette": 10,
+        "couleurs": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Style",
+          "values": {
+            "silhouette": "silhouette",
+            "couleurs": "colors"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "astre",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "horizon-centre": {
+              "x": 0.5,
+              "y": 0.6
+            },
+            "horizon-gauche": {
+              "x": 0.28,
+              "y": 0.55
+            },
+            "horizon-droite": {
+              "x": 0.72,
+              "y": 0.5
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "jitter": 0,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": {
+          "$axis": "astre",
+          "map": {
+            "soleil": 3.2,
+            "lune": 1.8
+          }
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "rayons",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "horizon-centre": {
+              "x": 0.5,
+              "y": 0.6
+            },
+            "horizon-gauche": {
+              "x": 0.28,
+              "y": 0.55
+            },
+            "horizon-droite": {
+              "x": 0.72,
+              "y": 0.5
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": "fixed",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 30,
+          "sizeLarge": 70,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 5,
+        "large": 8
+      },
+      "lineWidth": 3,
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "presence": {
+        "$axis": "rayons",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "density": 3,
+      "rotationAngles": [
+        190,
+        205,
+        220,
+        235,
+        250,
+        270,
+        290,
+        305,
+        320,
+        335,
+        350
+      ],
+      "compositeOperation": "screen",
+      "layerOpacity": 0.5
+    },
+    {
+      "id": "immeubles",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        270
+      ],
+      "gridCols": {
+        "$axis": "ville",
+        "map": {
+          "clairsemee": 10,
+          "dense": 18,
+          "compacte": 26
+        }
+      },
+      "gridRows": 1,
+      "density": {
+        "$axis": "ville",
+        "map": {
+          "clairsemee": 2,
+          "dense": 3.6,
+          "compacte": 5.2
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 1
+        }
+      },
+      "lineWidth": {
+        "$axis": "ville",
+        "map": {
+          "clairsemee": 30,
+          "dense": 20,
+          "compacte": 13
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "hauteur",
+          "map": {
+            "basse": 1.1,
+            "haute": 2.2
+          }
+        }
+      },
+      "shapes": {
+        "$axis": "rendu",
+        "map": {
+          "silhouette": {
+            "lines": {
+              "usage": 1,
+              "sizeSmall": 0,
+              "sizeMedium": 100,
+              "sizeLarge": 0,
+              "accentUsage": 0,
+              "foregroundUsage": 0
+            }
+          }
+        },
+        "default": {
+          "lines": {
+            "usage": 1,
+            "sizeSmall": 0,
+            "sizeMedium": 100,
+            "sizeLarge": 0,
+            "accentUsage": 30,
+            "foregroundUsage": 30
+          }
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "skyline-1",
+      "axes": {
+        "palette": "synthwave",
+        "soleil": "horizon-centre",
+        "astre": "soleil",
+        "rendu": "silhouette",
+        "rayons": "avec"
+      },
+      "caption": "Silhouette devant le soleil couchant.",
+      "i18n": {
+        "en": {
+          "caption": "Silhouette against the setting sun."
+        }
+      }
+    },
+    {
+      "seed": "skyline-2",
+      "axes": {
+        "palette": "peche",
+        "soleil": "horizon-gauche",
+        "astre": "lune",
+        "rendu": "couleurs",
+        "ville": "dense"
+      },
+      "caption": "Ville dense et colorée sous la lune.",
+      "i18n": {
+        "en": {
+          "caption": "Dense, colorful city under the moon."
+        }
+      }
+    },
+    {
+      "seed": "skyline-3",
+      "axes": {
+        "palette": "papier-japon",
+        "soleil": "horizon-droite",
+        "ville": "compacte",
+        "hauteur": "haute",
+        "rendu": "silhouette"
+      },
+      "caption": "Grande ville, soleil à droite.",
+      "i18n": {
+        "en": {
+          "caption": "Big city, sun on the right."
+        }
+      }
+    }
+  ]
+}

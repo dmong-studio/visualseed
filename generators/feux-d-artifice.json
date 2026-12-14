@@ -1,0 +1,2631 @@
+{
+  "id": "feux-d-artifice",
+  "title": "Feux d'artifice",
+  "description": "Des gerbes d'étincelles multicolores qui éclatent dans un ciel noir ou bleu de nuit, en pivoine ou en chrysanthème, avec leur halo de lumière.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Fireworks",
+      "description": "Bursts of multicolored sparks exploding in a black or midnight-blue sky, as peonies or chrysanthemums, with their halo of light."
+    }
+  },
+  "engineVersion": 2,
+  "axes": {
+    "ciel": {
+      "label": "Ciel",
+      "values": {
+        "noir": 10,
+        "bleu-nuit": 10,
+        "bleu-profond": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Sky",
+          "values": {
+            "noir": "black",
+            "bleu-nuit": "midnight blue",
+            "bleu-profond": "deep blue"
+          }
+        }
+      }
+    },
+    "couleurs": {
+      "label": "Couleurs",
+      "description": "Chaque gerbe tire ses couleurs dans cette famille.",
+      "values": {
+        "multicolore": 40,
+        "chaud": 20,
+        "froid": 20,
+        "or-argent": 20
+      },
+      "i18n": {
+        "en": {
+          "label": "Colors",
+          "description": "Each burst draws its colors from this family.",
+          "values": {
+            "multicolore": "multicolored",
+            "chaud": "warm",
+            "froid": "cool",
+            "or-argent": "gold and silver"
+          }
+        }
+      }
+    },
+    "gerbes": {
+      "label": "Gerbes",
+      "values": {
+        "une": 10,
+        "deux": 10,
+        "trois": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Bursts",
+          "values": {
+            "une": "one",
+            "deux": "two",
+            "trois": "three"
+          }
+        }
+      }
+    },
+    "forme": {
+      "label": "Forme",
+      "values": {
+        "pivoine": 10,
+        "chrysantheme": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Shape",
+          "values": {
+            "pivoine": "peony",
+            "chrysantheme": "chrysanthemum"
+          }
+        }
+      }
+    },
+    "taille": {
+      "label": "Taille",
+      "values": {
+        "petites": 10,
+        "grandes": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Size",
+          "values": {
+            "petites": "small",
+            "grandes": "large"
+          }
+        }
+      }
+    },
+    "lueur": {
+      "label": "Lueur",
+      "description": "Lumière diffusée autour des étincelles.",
+      "values": {
+        "douce": 45,
+        "forte": 35,
+        "aucune": 20
+      },
+      "i18n": {
+        "en": {
+          "label": "Glow",
+          "description": "Light spread around the sparks.",
+          "values": {
+            "douce": "soft",
+            "forte": "strong",
+            "aucune": "none"
+          }
+        }
+      }
+    },
+    "densite": {
+      "label": "Étincelles",
+      "i18n": {
+        "en": {
+          "label": "Sparks"
+        }
+      },
+      "range": {
+        "min": 10,
+        "max": 24,
+        "step": 2
+      },
+      "samples": 4
+    }
+  },
+  "layers": [
+    {
+      "id": "ciel",
+      "backgroundColor": {
+        "$axis": "ciel",
+        "map": {
+          "noir": "#040408",
+          "bleu-nuit": "#060b1c",
+          "bleu-profond": "#03122a"
+        }
+      },
+      "accentColor": "#ffffff",
+      "foregroundColor": "#9fb4ff",
+      "baseColor": "#5a6a9a",
+      "density": 6,
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 100,
+          "sizeMedium": 0,
+          "sizeLarge": 0,
+          "jitter": 0.7,
+          "accentUsage": 30,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.11
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "gerbe-1-traine",
+      "seedFrom": "gerbe-1",
+      "palette": {
+        "$axis": "couleurs",
+        "map": {
+          "chaud": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8a1f",
+                "foreground": "#ffd59a",
+                "base": "#ff8a1f"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff3b3b",
+                "foreground": "#ffb199",
+                "base": "#ff3b3b"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff4fb8",
+                "foreground": "#ffc6e8",
+                "base": "#ff4fb8"
+              }
+            }
+          ],
+          "froid": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#3d8bff",
+                "foreground": "#b4dcff",
+                "base": "#3d8bff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#2ef2ff",
+                "foreground": "#d0fcff",
+                "base": "#2ef2ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b45cff",
+                "foreground": "#ebc6ff",
+                "base": "#b45cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ],
+          "or-argent": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ]
+        },
+        "default": [
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ffcf4a",
+              "foreground": "#fff1b8",
+              "base": "#ffcf4a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#e8f0ff",
+              "foreground": "#aebcff",
+              "base": "#e8f0ff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff3b3b",
+              "foreground": "#ffb199",
+              "base": "#ff3b3b"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#4dff7a",
+              "foreground": "#d2ffb8",
+              "base": "#4dff7a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#3d8bff",
+              "foreground": "#b4dcff",
+              "base": "#3d8bff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#b45cff",
+              "foreground": "#ebc6ff",
+              "base": "#b45cff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff4fb8",
+              "foreground": "#ffc6e8",
+              "base": "#ff4fb8"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff8a1f",
+              "foreground": "#ffd59a",
+              "base": "#ff8a1f"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#2ef2ff",
+              "foreground": "#d0fcff",
+              "base": "#2ef2ff"
+            }
+          }
+        ]
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "min": 0.2,
+            "max": 0.4
+          },
+          "y": {
+            "min": 0.22,
+            "max": 0.42
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": {
+        "$axis": "forme",
+        "map": {
+          "pivoine": "random"
+        },
+        "default": "fixed"
+      },
+      "rotationAngles": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330
+      ],
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "petites": {
+            "small": 0.3,
+            "medium": 0.42,
+            "large": 0.55
+          },
+          "grandes": {
+            "small": 0.5,
+            "medium": 0.7,
+            "large": 0.9
+          }
+        }
+      },
+      "compositeOperation": "screen",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "lineWidth": {
+        "$axis": "lueur",
+        "map": {
+          "forte": 4
+        },
+        "default": 2.5
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "layerOpacity": {
+        "$axis": "lueur",
+        "map": {
+          "forte": 0.32,
+          "aucune": 0
+        },
+        "default": 0.2
+      }
+    },
+    {
+      "id": "gerbe-1-halo",
+      "seedFrom": "gerbe-1",
+      "palette": {
+        "$axis": "couleurs",
+        "map": {
+          "chaud": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8a1f",
+                "foreground": "#ffd59a",
+                "base": "#ff8a1f"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff3b3b",
+                "foreground": "#ffb199",
+                "base": "#ff3b3b"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff4fb8",
+                "foreground": "#ffc6e8",
+                "base": "#ff4fb8"
+              }
+            }
+          ],
+          "froid": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#3d8bff",
+                "foreground": "#b4dcff",
+                "base": "#3d8bff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#2ef2ff",
+                "foreground": "#d0fcff",
+                "base": "#2ef2ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b45cff",
+                "foreground": "#ebc6ff",
+                "base": "#b45cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ],
+          "or-argent": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ]
+        },
+        "default": [
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ffcf4a",
+              "foreground": "#fff1b8",
+              "base": "#ffcf4a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#e8f0ff",
+              "foreground": "#aebcff",
+              "base": "#e8f0ff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff3b3b",
+              "foreground": "#ffb199",
+              "base": "#ff3b3b"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#4dff7a",
+              "foreground": "#d2ffb8",
+              "base": "#4dff7a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#3d8bff",
+              "foreground": "#b4dcff",
+              "base": "#3d8bff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#b45cff",
+              "foreground": "#ebc6ff",
+              "base": "#b45cff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff4fb8",
+              "foreground": "#ffc6e8",
+              "base": "#ff4fb8"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff8a1f",
+              "foreground": "#ffd59a",
+              "base": "#ff8a1f"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#2ef2ff",
+              "foreground": "#d0fcff",
+              "base": "#2ef2ff"
+            }
+          }
+        ]
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "min": 0.2,
+            "max": 0.4
+          },
+          "y": {
+            "min": 0.22,
+            "max": 0.42
+          }
+        },
+        "scale": 0
+      },
+      "compositeOperation": "screen",
+      "density": 0,
+      "layerGradient": {
+        "type": "radial",
+        "center": "origin",
+        "radius": {
+          "$axis": "taille",
+          "map": {
+            "petites": 120,
+            "grandes": 175
+          }
+        },
+        "stops": [
+          {
+            "at": 0,
+            "color": "accent",
+            "opacity": 0.55
+          },
+          {
+            "at": 0.2,
+            "color": "accent",
+            "opacity": 0.26
+          },
+          {
+            "at": 0.55,
+            "color": "accent",
+            "opacity": 0.07
+          },
+          {
+            "at": 1,
+            "color": "accent",
+            "opacity": 0
+          }
+        ]
+      },
+      "layerOpacity": {
+        "$axis": "lueur",
+        "map": {
+          "forte": 0.9,
+          "aucune": 0
+        },
+        "default": 0.55
+      }
+    },
+    {
+      "id": "gerbe-1",
+      "palette": {
+        "$axis": "couleurs",
+        "map": {
+          "chaud": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8a1f",
+                "foreground": "#ffd59a",
+                "base": "#ff8a1f"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff3b3b",
+                "foreground": "#ffb199",
+                "base": "#ff3b3b"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff4fb8",
+                "foreground": "#ffc6e8",
+                "base": "#ff4fb8"
+              }
+            }
+          ],
+          "froid": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#3d8bff",
+                "foreground": "#b4dcff",
+                "base": "#3d8bff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#2ef2ff",
+                "foreground": "#d0fcff",
+                "base": "#2ef2ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b45cff",
+                "foreground": "#ebc6ff",
+                "base": "#b45cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ],
+          "or-argent": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ]
+        },
+        "default": [
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ffcf4a",
+              "foreground": "#fff1b8",
+              "base": "#ffcf4a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#e8f0ff",
+              "foreground": "#aebcff",
+              "base": "#e8f0ff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff3b3b",
+              "foreground": "#ffb199",
+              "base": "#ff3b3b"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#4dff7a",
+              "foreground": "#d2ffb8",
+              "base": "#4dff7a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#3d8bff",
+              "foreground": "#b4dcff",
+              "base": "#3d8bff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#b45cff",
+              "foreground": "#ebc6ff",
+              "base": "#b45cff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff4fb8",
+              "foreground": "#ffc6e8",
+              "base": "#ff4fb8"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff8a1f",
+              "foreground": "#ffd59a",
+              "base": "#ff8a1f"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#2ef2ff",
+              "foreground": "#d0fcff",
+              "base": "#2ef2ff"
+            }
+          }
+        ]
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "min": 0.2,
+            "max": 0.4
+          },
+          "y": {
+            "min": 0.22,
+            "max": 0.42
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": {
+        "$axis": "forme",
+        "map": {
+          "pivoine": "random"
+        },
+        "default": "fixed"
+      },
+      "rotationAngles": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330
+      ],
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "petites": {
+            "small": 0.3,
+            "medium": 0.42,
+            "large": 0.55
+          },
+          "grandes": {
+            "small": 0.5,
+            "medium": 0.7,
+            "large": 0.9
+          }
+        }
+      },
+      "compositeOperation": "screen",
+      "shapes": {
+        "rhythmicDots": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": {
+          "$axis": "lueur",
+          "map": {
+            "forte": true
+          },
+          "default": false
+        },
+        "opacity": false
+      },
+      "shadowColor": "fill",
+      "shadowOffset": 0,
+      "shadowBlur": 5
+    },
+    {
+      "id": "gerbe-2-traine",
+      "seedFrom": "gerbe-2",
+      "palette": {
+        "$axis": "couleurs",
+        "map": {
+          "chaud": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8a1f",
+                "foreground": "#ffd59a",
+                "base": "#ff8a1f"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff3b3b",
+                "foreground": "#ffb199",
+                "base": "#ff3b3b"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff4fb8",
+                "foreground": "#ffc6e8",
+                "base": "#ff4fb8"
+              }
+            }
+          ],
+          "froid": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#3d8bff",
+                "foreground": "#b4dcff",
+                "base": "#3d8bff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#2ef2ff",
+                "foreground": "#d0fcff",
+                "base": "#2ef2ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b45cff",
+                "foreground": "#ebc6ff",
+                "base": "#b45cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ],
+          "or-argent": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ]
+        },
+        "default": [
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ffcf4a",
+              "foreground": "#fff1b8",
+              "base": "#ffcf4a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#e8f0ff",
+              "foreground": "#aebcff",
+              "base": "#e8f0ff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff3b3b",
+              "foreground": "#ffb199",
+              "base": "#ff3b3b"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#4dff7a",
+              "foreground": "#d2ffb8",
+              "base": "#4dff7a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#3d8bff",
+              "foreground": "#b4dcff",
+              "base": "#3d8bff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#b45cff",
+              "foreground": "#ebc6ff",
+              "base": "#b45cff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff4fb8",
+              "foreground": "#ffc6e8",
+              "base": "#ff4fb8"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff8a1f",
+              "foreground": "#ffd59a",
+              "base": "#ff8a1f"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#2ef2ff",
+              "foreground": "#d0fcff",
+              "base": "#2ef2ff"
+            }
+          }
+        ]
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "min": 0.6,
+            "max": 0.8
+          },
+          "y": {
+            "min": 0.16,
+            "max": 0.36
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": {
+        "$axis": "forme",
+        "map": {
+          "pivoine": "random"
+        },
+        "default": "fixed"
+      },
+      "rotationAngles": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330
+      ],
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "petites": {
+            "small": 0.3,
+            "medium": 0.42,
+            "large": 0.55
+          },
+          "grandes": {
+            "small": 0.5,
+            "medium": 0.7,
+            "large": 0.9
+          }
+        }
+      },
+      "compositeOperation": "screen",
+      "presence": {
+        "$axis": "gerbes",
+        "map": {
+          "une": 0
+        },
+        "default": 100
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "lineWidth": {
+        "$axis": "lueur",
+        "map": {
+          "forte": 4
+        },
+        "default": 2.5
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "layerOpacity": {
+        "$axis": "lueur",
+        "map": {
+          "forte": 0.32,
+          "aucune": 0
+        },
+        "default": 0.2
+      }
+    },
+    {
+      "id": "gerbe-2-halo",
+      "seedFrom": "gerbe-2",
+      "palette": {
+        "$axis": "couleurs",
+        "map": {
+          "chaud": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8a1f",
+                "foreground": "#ffd59a",
+                "base": "#ff8a1f"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff3b3b",
+                "foreground": "#ffb199",
+                "base": "#ff3b3b"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff4fb8",
+                "foreground": "#ffc6e8",
+                "base": "#ff4fb8"
+              }
+            }
+          ],
+          "froid": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#3d8bff",
+                "foreground": "#b4dcff",
+                "base": "#3d8bff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#2ef2ff",
+                "foreground": "#d0fcff",
+                "base": "#2ef2ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b45cff",
+                "foreground": "#ebc6ff",
+                "base": "#b45cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ],
+          "or-argent": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ]
+        },
+        "default": [
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ffcf4a",
+              "foreground": "#fff1b8",
+              "base": "#ffcf4a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#e8f0ff",
+              "foreground": "#aebcff",
+              "base": "#e8f0ff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff3b3b",
+              "foreground": "#ffb199",
+              "base": "#ff3b3b"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#4dff7a",
+              "foreground": "#d2ffb8",
+              "base": "#4dff7a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#3d8bff",
+              "foreground": "#b4dcff",
+              "base": "#3d8bff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#b45cff",
+              "foreground": "#ebc6ff",
+              "base": "#b45cff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff4fb8",
+              "foreground": "#ffc6e8",
+              "base": "#ff4fb8"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff8a1f",
+              "foreground": "#ffd59a",
+              "base": "#ff8a1f"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#2ef2ff",
+              "foreground": "#d0fcff",
+              "base": "#2ef2ff"
+            }
+          }
+        ]
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "min": 0.6,
+            "max": 0.8
+          },
+          "y": {
+            "min": 0.16,
+            "max": 0.36
+          }
+        },
+        "scale": 0
+      },
+      "compositeOperation": "screen",
+      "presence": {
+        "$axis": "gerbes",
+        "map": {
+          "une": 0
+        },
+        "default": 100
+      },
+      "density": 0,
+      "layerGradient": {
+        "type": "radial",
+        "center": "origin",
+        "radius": {
+          "$axis": "taille",
+          "map": {
+            "petites": 120,
+            "grandes": 175
+          }
+        },
+        "stops": [
+          {
+            "at": 0,
+            "color": "accent",
+            "opacity": 0.55
+          },
+          {
+            "at": 0.2,
+            "color": "accent",
+            "opacity": 0.26
+          },
+          {
+            "at": 0.55,
+            "color": "accent",
+            "opacity": 0.07
+          },
+          {
+            "at": 1,
+            "color": "accent",
+            "opacity": 0
+          }
+        ]
+      },
+      "layerOpacity": {
+        "$axis": "lueur",
+        "map": {
+          "forte": 0.9,
+          "aucune": 0
+        },
+        "default": 0.55
+      }
+    },
+    {
+      "id": "gerbe-2",
+      "palette": {
+        "$axis": "couleurs",
+        "map": {
+          "chaud": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8a1f",
+                "foreground": "#ffd59a",
+                "base": "#ff8a1f"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff3b3b",
+                "foreground": "#ffb199",
+                "base": "#ff3b3b"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff4fb8",
+                "foreground": "#ffc6e8",
+                "base": "#ff4fb8"
+              }
+            }
+          ],
+          "froid": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#3d8bff",
+                "foreground": "#b4dcff",
+                "base": "#3d8bff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#2ef2ff",
+                "foreground": "#d0fcff",
+                "base": "#2ef2ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b45cff",
+                "foreground": "#ebc6ff",
+                "base": "#b45cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ],
+          "or-argent": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ]
+        },
+        "default": [
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ffcf4a",
+              "foreground": "#fff1b8",
+              "base": "#ffcf4a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#e8f0ff",
+              "foreground": "#aebcff",
+              "base": "#e8f0ff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff3b3b",
+              "foreground": "#ffb199",
+              "base": "#ff3b3b"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#4dff7a",
+              "foreground": "#d2ffb8",
+              "base": "#4dff7a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#3d8bff",
+              "foreground": "#b4dcff",
+              "base": "#3d8bff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#b45cff",
+              "foreground": "#ebc6ff",
+              "base": "#b45cff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff4fb8",
+              "foreground": "#ffc6e8",
+              "base": "#ff4fb8"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff8a1f",
+              "foreground": "#ffd59a",
+              "base": "#ff8a1f"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#2ef2ff",
+              "foreground": "#d0fcff",
+              "base": "#2ef2ff"
+            }
+          }
+        ]
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "min": 0.6,
+            "max": 0.8
+          },
+          "y": {
+            "min": 0.16,
+            "max": 0.36
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": {
+        "$axis": "forme",
+        "map": {
+          "pivoine": "random"
+        },
+        "default": "fixed"
+      },
+      "rotationAngles": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330
+      ],
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "petites": {
+            "small": 0.3,
+            "medium": 0.42,
+            "large": 0.55
+          },
+          "grandes": {
+            "small": 0.5,
+            "medium": 0.7,
+            "large": 0.9
+          }
+        }
+      },
+      "compositeOperation": "screen",
+      "presence": {
+        "$axis": "gerbes",
+        "map": {
+          "une": 0
+        },
+        "default": 100
+      },
+      "shapes": {
+        "rhythmicDots": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": {
+          "$axis": "lueur",
+          "map": {
+            "forte": true
+          },
+          "default": false
+        },
+        "opacity": false
+      },
+      "shadowColor": "fill",
+      "shadowOffset": 0,
+      "shadowBlur": 5
+    },
+    {
+      "id": "gerbe-3-traine",
+      "seedFrom": "gerbe-3",
+      "palette": {
+        "$axis": "couleurs",
+        "map": {
+          "chaud": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8a1f",
+                "foreground": "#ffd59a",
+                "base": "#ff8a1f"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff3b3b",
+                "foreground": "#ffb199",
+                "base": "#ff3b3b"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff4fb8",
+                "foreground": "#ffc6e8",
+                "base": "#ff4fb8"
+              }
+            }
+          ],
+          "froid": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#3d8bff",
+                "foreground": "#b4dcff",
+                "base": "#3d8bff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#2ef2ff",
+                "foreground": "#d0fcff",
+                "base": "#2ef2ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b45cff",
+                "foreground": "#ebc6ff",
+                "base": "#b45cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ],
+          "or-argent": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ]
+        },
+        "default": [
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ffcf4a",
+              "foreground": "#fff1b8",
+              "base": "#ffcf4a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#e8f0ff",
+              "foreground": "#aebcff",
+              "base": "#e8f0ff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff3b3b",
+              "foreground": "#ffb199",
+              "base": "#ff3b3b"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#4dff7a",
+              "foreground": "#d2ffb8",
+              "base": "#4dff7a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#3d8bff",
+              "foreground": "#b4dcff",
+              "base": "#3d8bff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#b45cff",
+              "foreground": "#ebc6ff",
+              "base": "#b45cff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff4fb8",
+              "foreground": "#ffc6e8",
+              "base": "#ff4fb8"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff8a1f",
+              "foreground": "#ffd59a",
+              "base": "#ff8a1f"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#2ef2ff",
+              "foreground": "#d0fcff",
+              "base": "#2ef2ff"
+            }
+          }
+        ]
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "min": 0.42,
+            "max": 0.6
+          },
+          "y": {
+            "min": 0.48,
+            "max": 0.64
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": {
+        "$axis": "forme",
+        "map": {
+          "pivoine": "random"
+        },
+        "default": "fixed"
+      },
+      "rotationAngles": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330
+      ],
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "petites": {
+            "small": 0.3,
+            "medium": 0.42,
+            "large": 0.55
+          },
+          "grandes": {
+            "small": 0.5,
+            "medium": 0.7,
+            "large": 0.9
+          }
+        }
+      },
+      "compositeOperation": "screen",
+      "presence": {
+        "$axis": "gerbes",
+        "map": {
+          "trois": 100
+        },
+        "default": 0
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "lineWidth": {
+        "$axis": "lueur",
+        "map": {
+          "forte": 4
+        },
+        "default": 2.5
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "layerOpacity": {
+        "$axis": "lueur",
+        "map": {
+          "forte": 0.32,
+          "aucune": 0
+        },
+        "default": 0.2
+      }
+    },
+    {
+      "id": "gerbe-3-halo",
+      "seedFrom": "gerbe-3",
+      "palette": {
+        "$axis": "couleurs",
+        "map": {
+          "chaud": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8a1f",
+                "foreground": "#ffd59a",
+                "base": "#ff8a1f"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff3b3b",
+                "foreground": "#ffb199",
+                "base": "#ff3b3b"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff4fb8",
+                "foreground": "#ffc6e8",
+                "base": "#ff4fb8"
+              }
+            }
+          ],
+          "froid": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#3d8bff",
+                "foreground": "#b4dcff",
+                "base": "#3d8bff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#2ef2ff",
+                "foreground": "#d0fcff",
+                "base": "#2ef2ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b45cff",
+                "foreground": "#ebc6ff",
+                "base": "#b45cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ],
+          "or-argent": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ]
+        },
+        "default": [
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ffcf4a",
+              "foreground": "#fff1b8",
+              "base": "#ffcf4a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#e8f0ff",
+              "foreground": "#aebcff",
+              "base": "#e8f0ff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff3b3b",
+              "foreground": "#ffb199",
+              "base": "#ff3b3b"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#4dff7a",
+              "foreground": "#d2ffb8",
+              "base": "#4dff7a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#3d8bff",
+              "foreground": "#b4dcff",
+              "base": "#3d8bff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#b45cff",
+              "foreground": "#ebc6ff",
+              "base": "#b45cff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff4fb8",
+              "foreground": "#ffc6e8",
+              "base": "#ff4fb8"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff8a1f",
+              "foreground": "#ffd59a",
+              "base": "#ff8a1f"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#2ef2ff",
+              "foreground": "#d0fcff",
+              "base": "#2ef2ff"
+            }
+          }
+        ]
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "min": 0.42,
+            "max": 0.6
+          },
+          "y": {
+            "min": 0.48,
+            "max": 0.64
+          }
+        },
+        "scale": 0
+      },
+      "compositeOperation": "screen",
+      "presence": {
+        "$axis": "gerbes",
+        "map": {
+          "trois": 100
+        },
+        "default": 0
+      },
+      "density": 0,
+      "layerGradient": {
+        "type": "radial",
+        "center": "origin",
+        "radius": {
+          "$axis": "taille",
+          "map": {
+            "petites": 120,
+            "grandes": 175
+          }
+        },
+        "stops": [
+          {
+            "at": 0,
+            "color": "accent",
+            "opacity": 0.55
+          },
+          {
+            "at": 0.2,
+            "color": "accent",
+            "opacity": 0.26
+          },
+          {
+            "at": 0.55,
+            "color": "accent",
+            "opacity": 0.07
+          },
+          {
+            "at": 1,
+            "color": "accent",
+            "opacity": 0
+          }
+        ]
+      },
+      "layerOpacity": {
+        "$axis": "lueur",
+        "map": {
+          "forte": 0.9,
+          "aucune": 0
+        },
+        "default": 0.55
+      }
+    },
+    {
+      "id": "gerbe-3",
+      "palette": {
+        "$axis": "couleurs",
+        "map": {
+          "chaud": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff8a1f",
+                "foreground": "#ffd59a",
+                "base": "#ff8a1f"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff3b3b",
+                "foreground": "#ffb199",
+                "base": "#ff3b3b"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ff4fb8",
+                "foreground": "#ffc6e8",
+                "base": "#ff4fb8"
+              }
+            }
+          ],
+          "froid": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#3d8bff",
+                "foreground": "#b4dcff",
+                "base": "#3d8bff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#2ef2ff",
+                "foreground": "#d0fcff",
+                "base": "#2ef2ff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#b45cff",
+                "foreground": "#ebc6ff",
+                "base": "#b45cff"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ],
+          "or-argent": [
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#ffcf4a",
+                "foreground": "#fff1b8",
+                "base": "#ffcf4a"
+              }
+            },
+            {
+              "weight": 1,
+              "value": {
+                "background": "#000000",
+                "accent": "#e8f0ff",
+                "foreground": "#aebcff",
+                "base": "#e8f0ff"
+              }
+            }
+          ]
+        },
+        "default": [
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ffcf4a",
+              "foreground": "#fff1b8",
+              "base": "#ffcf4a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#e8f0ff",
+              "foreground": "#aebcff",
+              "base": "#e8f0ff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff3b3b",
+              "foreground": "#ffb199",
+              "base": "#ff3b3b"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#4dff7a",
+              "foreground": "#d2ffb8",
+              "base": "#4dff7a"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#3d8bff",
+              "foreground": "#b4dcff",
+              "base": "#3d8bff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#b45cff",
+              "foreground": "#ebc6ff",
+              "base": "#b45cff"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff4fb8",
+              "foreground": "#ffc6e8",
+              "base": "#ff4fb8"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#ff8a1f",
+              "foreground": "#ffd59a",
+              "base": "#ff8a1f"
+            }
+          },
+          {
+            "weight": 1,
+            "value": {
+              "background": "#000000",
+              "accent": "#2ef2ff",
+              "foreground": "#d0fcff",
+              "base": "#2ef2ff"
+            }
+          }
+        ]
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": {
+            "min": 0.42,
+            "max": 0.6
+          },
+          "y": {
+            "min": 0.48,
+            "max": 0.64
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": {
+        "$axis": "forme",
+        "map": {
+          "pivoine": "random"
+        },
+        "default": "fixed"
+      },
+      "rotationAngles": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330
+      ],
+      "sizeMultipliers": {
+        "$axis": "taille",
+        "map": {
+          "petites": {
+            "small": 0.3,
+            "medium": 0.42,
+            "large": 0.55
+          },
+          "grandes": {
+            "small": 0.5,
+            "medium": 0.7,
+            "large": 0.9
+          }
+        }
+      },
+      "compositeOperation": "screen",
+      "presence": {
+        "$axis": "gerbes",
+        "map": {
+          "trois": 100
+        },
+        "default": 0
+      },
+      "shapes": {
+        "rhythmicDots": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 50,
+          "foregroundUsage": 50
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": {
+          "$axis": "lueur",
+          "map": {
+            "forte": true
+          },
+          "default": false
+        },
+        "opacity": false
+      },
+      "shadowColor": "fill",
+      "shadowOffset": 0,
+      "shadowBlur": 5
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "feux-d-artifice-1",
+      "axes": {
+        "ciel": "bleu-nuit",
+        "couleurs": "multicolore",
+        "gerbes": "trois",
+        "forme": "pivoine"
+      },
+      "caption": "Trois pivoines multicolores.",
+      "i18n": {
+        "en": {
+          "caption": "Three multicolored peonies."
+        }
+      }
+    },
+    {
+      "seed": "feux-d-artifice-2",
+      "axes": {
+        "ciel": "noir",
+        "couleurs": "or-argent",
+        "gerbes": "deux",
+        "forme": "chrysantheme",
+        "taille": "grandes",
+        "lueur": "forte"
+      },
+      "caption": "Deux grands chrysanthèmes d'or et d'argent.",
+      "i18n": {
+        "en": {
+          "caption": "Two large gold and silver chrysanthemums."
+        }
+      }
+    },
+    {
+      "seed": "feux-d-artifice-3",
+      "axes": {
+        "ciel": "bleu-profond",
+        "couleurs": "froid",
+        "gerbes": "une",
+        "taille": "grandes"
+      },
+      "caption": "Une gerbe solitaire aux couleurs froides.",
+      "i18n": {
+        "en": {
+          "caption": "A lone burst in cool colors."
+        }
+      }
+    }
+  ]
+}

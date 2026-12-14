@@ -1,0 +1,315 @@
+{
+  "id": "herbier",
+  "title": "Herbier",
+  "description": "Planches botaniques : petits arbres fractals sur papier, parfois rehaussés d'aquarelle.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Herbarium",
+      "description": "Botanical plates: small fractal trees on paper, sometimes touched up with watercolor."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "kraft": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#c9a97c"
+      },
+      "sable": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f4ead5"
+      },
+      "terracotta": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e9d8c4"
+      },
+      "encre": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3f0e8"
+      },
+      "sakura": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#fff5f7"
+      },
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      },
+      "menthe": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#e8f6ef"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "kraft": 10,
+        "sable": 10,
+        "terracotta": 10,
+        "encre": 10,
+        "sakura": 10,
+        "glacier": 10,
+        "menthe": 10
+      }
+    },
+    "taille": {
+      "label": "Taille",
+      "values": {
+        "petits": 10,
+        "moyens": 10,
+        "grands": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Size",
+          "values": {
+            "petits": "small",
+            "moyens": "medium",
+            "grands": "large"
+          }
+        }
+      }
+    },
+    "trait": {
+      "label": "Trait",
+      "values": {
+        "fin": 10,
+        "moyen": 10,
+        "appuye": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Stroke",
+          "values": {
+            "fin": "thin",
+            "moyen": "medium",
+            "appuye": "heavy"
+          }
+        }
+      }
+    },
+    "vent": {
+      "label": "Vent",
+      "values": {
+        "calme": 50,
+        "brise": 30,
+        "tempete": 20
+      },
+      "description": "Inclinaison des tiges.",
+      "i18n": {
+        "en": {
+          "label": "Wind",
+          "description": "Slant of the stems.",
+          "values": {
+            "calme": "calm",
+            "brise": "breeze",
+            "tempete": "storm"
+          }
+        }
+      }
+    },
+    "aquarelle": {
+      "label": "Aquarelle",
+      "values": {
+        "sans": 40,
+        "rehauts": 60
+      },
+      "i18n": {
+        "en": {
+          "label": "Watercolor",
+          "values": {
+            "sans": "none",
+            "rehauts": "highlights"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "planche",
+      "palette": {
+        "$axis": "palette"
+      },
+      "bgTexture": {
+        "type": "paper",
+        "variant": 2,
+        "opacity": 0.25,
+        "blend": "multiply"
+      },
+      "layoutModes": {
+        "loose-grid": 100
+      },
+      "gridCols": {
+        "$axis": "taille",
+        "map": {
+          "petits": 5,
+          "moyens": 4,
+          "grands": 3
+        }
+      },
+      "gridRows": {
+        "$axis": "taille",
+        "map": {
+          "petits": 4,
+          "moyens": 3,
+          "grands": 2
+        }
+      },
+      "density": {
+        "$axis": "taille",
+        "map": {
+          "petits": 4,
+          "moyens": 2.4,
+          "grands": 1.2
+        }
+      },
+      "sizeMultipliers": {
+        "medium": {
+          "$axis": "taille",
+          "map": {
+            "petits": 1,
+            "moyens": 1.5,
+            "grands": 2.2
+          }
+        }
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "vent",
+        "map": {
+          "calme": [
+            0
+          ],
+          "brise": [
+            -10,
+            0,
+            10
+          ],
+          "tempete": [
+            -25,
+            -12,
+            12,
+            25
+          ]
+        }
+      },
+      "shapes": {
+        "fractalTree": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "accentUsage": 40,
+          "foregroundUsage": 40
+        }
+      },
+      "lineWidth": {
+        "$axis": "trait",
+        "map": {
+          "fin": 1,
+          "moyen": 1.6,
+          "appuye": 2.6
+        }
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "rehauts",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "aquarelle",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "density": 1.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 40,
+          "sizeLarge": 60,
+          "accentUsage": 50,
+          "foregroundUsage": 30
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.2,
+        "large": 1.8
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "multiply",
+      "layerOpacity": 0.35
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "herbier-1",
+      "axes": {
+        "palette": "kraft"
+      },
+      "caption": "Palette Kraft.",
+      "i18n": {
+        "en": {
+          "caption": "Kraft palette."
+        }
+      }
+    },
+    {
+      "seed": "herbier-2",
+      "axes": {
+        "palette": "encre"
+      },
+      "caption": "Palette Encre.",
+      "i18n": {
+        "en": {
+          "caption": "Ink palette."
+        }
+      }
+    },
+    {
+      "seed": "herbier-3",
+      "axes": {
+        "palette": "menthe"
+      },
+      "caption": "Palette Menthe.",
+      "i18n": {
+        "en": {
+          "caption": "Mint palette."
+        }
+      }
+    }
+  ]
+}

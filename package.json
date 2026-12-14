@@ -1,0 +1,38 @@
+{
+  "name": "visualseed",
+  "version": "1.0.0",
+  "description": "Deterministic abstract image generator: one seed, one image. Generators, galleries and a lab, in plain JavaScript.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "dmong-studio <dmong-studio@proton.me>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmong-studio/visualseed.git"
+  },
+  "homepage": "https://github.com/dmong-studio/visualseed#readme",
+  "bugs": {
+    "url": "https://github.com/dmong-studio/visualseed/issues"
+  },
+  "keywords": [
+    "generative-art",
+    "procedural",
+    "deterministic",
+    "seed",
+    "canvas"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test",
+    "test:browser": "node tests/run-browser.mjs",
+    "format": "prettier --write \"js/**/*.js\" \"tools/**/*.mjs\" \"tests/**/*.{js,mjs}\"",
+    "format:check": "prettier --check \"js/**/*.js\" \"tools/**/*.mjs\" \"tests/**/*.{js,mjs}\""
+  },
+  "devDependencies": {
+    "axe-core": "4.11.0",
+    "prettier": "3.8.3"
+  }
+}

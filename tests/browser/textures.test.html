@@ -1,0 +1,118 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests textures</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+// Textures créées par env.createCanvas : mêmes motifs qu'avec un canvas de la page, et
+// mêmes pixels dans un Web Worker (sans document) que dans la page.
+import { VisualSeed } from '../../js/VisualSeed.js';
+import { TextureEngine } from '../../js/TextureEngine.js';
+import { env } from '../../js/engine/env.js';
+import { resolveGenerator } from '../../js/generator.js';
+
+const out = [];
+const errors = [];
+const ok = (name, cond, extra = '') => {
+    const detail = String(extra).replace(/\s+/g, ' ').trim();
+    out.push(`${cond ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`);
+};
+window.addEventListener('error', e => errors.push(e.message));
+window.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+
+/** Nombre de pixels qui diffèrent entre deux tableaux RGBA de même taille. */
+const differingPixels = (a, b) => {
+    if (a.length !== b.length) return Infinity;
+    let n = 0;
+    for (let i = 0; i < a.length; i += 4)
+        if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2] || a[i + 3] !== b[i + 3]) n++;
+    return n;
+};
+const pixelsOf = (source, w, h) => {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(source, 0, 0);
+    return ctx.getImageData(0, 0, w, h).data;
+};
+
+try {
+    // 1. Motifs préparés dans un OffscreenCanvas (par défaut) ou dans un canvas de la page
+    ok('le canvas par défaut est un OffscreenCanvas', env.createCanvas(4, 4) instanceof OffscreenCanvas);
+    const offscreen = new TextureEngine(256, 256);
+    await offscreen.pregenerate();
+    const original = env.createCanvas;
+    VisualSeed.createCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const inPage = new TextureEngine(256, 256);
+    try {
+        await inPage.pregenerate();
+    } finally {
+        VisualSeed.createCanvas = original;
+    }
+    const keys = Object.keys(offscreen.cache);
+    const differing = keys.filter(k => differingPixels(pixelsOf(offscreen.cache[k], 256, 256), pixelsOf(inPage.cache[k], 256, 256)) > 0);
+    ok('30 motifs, identiques avec un canvas de la page et un OffscreenCanvas', keys.length === 30 && differing.length === 0, differing.join(', '));
+
+    // 2. Images dessinées dans un Web Worker, comparées à celles de la page : Manifesto
+    // (textures) et Skyline (témoin sans texture)
+    const [width, height] = [600, 375];
+    const cases = [];
+    for (const [id, seed] of [['manifesto', 'dessau'], ['skyline', null]]) {
+        const gen = await (await fetch(`../../generators/${id}.json`)).json();
+        const s = seed ? gen.showcase.find(x => x.seed === seed) : gen.showcase[0];
+        cases.push({ id, gen, seed: s.seed, axes: s.axes ?? {} });
+    }
+    await VisualSeed.initTextures();
+    const renderIn = (canvas, { gen, seed, axes }) => {
+        VisualSeed.render(canvas, seed, resolveGenerator(gen, seed, axes).doc);
+        return canvas.getContext('2d').getImageData(0, 0, width, height).data;
+    };
+    const inPageCanvas = c => renderIn(Object.assign(document.createElement('canvas'), { width, height }), c);
+    const inOffscreen = c => renderIn(new OffscreenCanvas(width, height), c);
+    // Manifesto sans textures : ordre de grandeur de ce que les textures changent
+    const engine = env.texEngine;
+    env.texEngine = null;
+    const noTextures = inOffscreen(cases[0]);
+    env.texEngine = engine;
+    const worker = new Worker(new URL('./texture-worker.js', import.meta.url), { type: 'module' });
+    let res = null;
+    worker.onmessage = e => (res = e.data);
+    worker.onerror = e => (res = { error: e.message });
+    worker.postMessage({ cases: cases.map(({ gen, seed, axes }) => ({ gen, seed, axes })), width, height });
+    // Chrome headless (--virtual-time-budget) fait avancer un temps virtuel dès que la page
+    // n'a plus rien à faire, sans attendre le Worker : une attente par minuterie finirait
+    // avant lui. La page reste donc occupée (messages enchaînés) jusqu'à sa réponse.
+    const channel = new MessageChannel();
+    const tick = () => new Promise(r => { channel.port1.onmessage = r; channel.port2.postMessage(0); });
+    let ticks = 0;
+    while (!res && ticks++ < 5e6) await tick();
+    worker.terminate();
+    res ??= { error: `pas de réponse après ${ticks} attentes` };
+    ok('Web Worker : textures préparées sans document', !res.error && !res.hasDocument && res.textures === 30, res.error ?? res.textures);
+    // Le Worker dessine dans un OffscreenCanvas : on le compare à un OffscreenCanvas de la
+    // page, au pixel près. Le <canvas> de la page n'est cité que pour information : avec la
+    // carte graphique (Chrome du 21 octobre 2026), il lisse les bords autrement qu'un
+    // OffscreenCanvas, textures ou non (Skyline : 4,9 % des pixels ; Chrome headless : 0 %).
+    const share = (a, b) => (100 * differingPixels(a, b)) / (width * height);
+    const pct = v => `${v.toFixed(2)} %`;
+    const detail = [];
+    let workerDiff = 0;
+    cases.forEach((c, i) => {
+        const fromWorker = res.images?.[i];
+        const vsOffscreen = fromWorker ? differingPixels(fromWorker, inOffscreen(c)) : Infinity;
+        workerDiff += vsOffscreen;
+        const vsPage = fromWorker ? pct(share(fromWorker, inPageCanvas(c))) : '?';
+        detail.push(`${c.id} : ${vsOffscreen} pixels différents (pour information, contre le <canvas> de la page : ${vsPage})`);
+    });
+    // Les textures changent la plupart des pixels : un Worker qui les perdrait se verrait
+    const texturesShare = share(inOffscreen(cases[0]), noTextures);
+    detail.push(`textures de Manifesto : ${pct(texturesShare)} des pixels`);
+    ok("Web Worker : Manifesto et Skyline ont les mêmes pixels qu'un OffscreenCanvas de la page", workerDiff === 0 && texturesShare > 50, detail.join(' ; '));
+} catch (e) {
+    errors.push(`scénario : ${e.stack}`);
+}
+ok('aucune erreur JS', errors.length === 0, errors.join(' | '));
+document.getElementById('out').textContent = out.join('\n');
+</script>
+</body>

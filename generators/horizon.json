@@ -1,0 +1,337 @@
+{
+  "id": "horizon",
+  "title": "Horizon",
+  "description": "Un champ de points en perspective sous un grand soleil, rayé ou non.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Horizon",
+      "description": "A field of dots in perspective under a large sun, striped or not."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "retro": {
+        "blend": "multiply",
+        "bg": "#f2e8cf"
+      },
+      "desert-nocturne": {
+        "blend": "screen",
+        "bg": "#1d1a2f"
+      },
+      "volcan": {
+        "blend": "screen",
+        "bg": "#160b0b"
+      },
+      "peche": {
+        "blend": "multiply",
+        "bg": "#fff0e5"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "papier-japon": {
+        "blend": "multiply",
+        "bg": "#f4efe6"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "synthwave": 10,
+        "retro": 10,
+        "desert-nocturne": 10,
+        "volcan": 10,
+        "peche": 10,
+        "abysse": 10,
+        "papier-japon": 10
+      }
+    },
+    "soleil": {
+      "label": "Soleil",
+      "values": {
+        "ciel-centre": 10,
+        "ciel-gauche": 10,
+        "ciel-droite": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Sun",
+          "values": {
+            "ciel-centre": "center",
+            "ciel-gauche": "left",
+            "ciel-droite": "right"
+          }
+        }
+      }
+    },
+    "stries": {
+      "label": "Stries du soleil",
+      "values": {
+        "sans": 30,
+        "fines": 35,
+        "larges": 35
+      },
+      "i18n": {
+        "en": {
+          "label": "Sun stripes",
+          "values": {
+            "sans": "none",
+            "fines": "thin",
+            "larges": "wide"
+          }
+        }
+      }
+    },
+    "champ": {
+      "label": "Champ",
+      "values": {
+        "serre": 10,
+        "large": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Field",
+          "values": {
+            "serre": "tight",
+            "large": "wide"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "champ",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": {
+        "$axis": "champ",
+        "map": {
+          "serre": 28,
+          "large": 18
+        }
+      },
+      "gridRows": 16,
+      "density": {
+        "$axis": "champ",
+        "map": {
+          "serre": 89.6,
+          "large": 57.6
+        }
+      },
+      "layoutTransform": {
+        "origin": {
+          "x": 0.5,
+          "y": 1.02
+        }
+      },
+      "sizeField": {
+        "type": "linear",
+        "angle": 90,
+        "min": 0.05,
+        "max": 1.5
+      },
+      "sizeMultipliers": {
+        "medium": 0.45
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 100,
+          "sizeLarge": 0,
+          "jitter": 0,
+          "accentUsage": 30,
+          "foregroundUsage": 50
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "soleil",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": 0.2,
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "soleil",
+          "map": {
+            "ciel-centre": {
+              "x": 0.5,
+              "y": 0.36
+            },
+            "ciel-gauche": {
+              "x": 0.32,
+              "y": 0.34
+            },
+            "ciel-droite": {
+              "x": 0.68,
+              "y": 0.34
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "discs": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "jitter": 0,
+          "accentUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "large": 3.2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "stries",
+      "accentColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "foregroundColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "baseColor": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "bg"
+      },
+      "presence": {
+        "$axis": "stries",
+        "map": {
+          "sans": 0
+        },
+        "default": 100
+      },
+      "layoutModes": {
+        "orthogonal-grid": 100
+      },
+      "gridCols": 1,
+      "gridRows": 8,
+      "density": 1.6,
+      "rotationMode": "fixed",
+      "rotationAngles": [
+        0
+      ],
+      "layoutTransform": {
+        "origin": {
+          "x": 0,
+          "y": 0.4
+        },
+        "scale": 0.24
+      },
+      "sizeMultipliers": {
+        "large": 9
+      },
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 0,
+          "sizeLarge": 100,
+          "accentUsage": 100
+        }
+      },
+      "lineWidth": {
+        "$axis": "stries",
+        "map": {
+          "fines": 2,
+          "larges": 5
+        },
+        "default": 2
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "horizon-1",
+      "axes": {
+        "palette": "synthwave",
+        "soleil": "ciel-centre",
+        "stries": "fines"
+      },
+      "caption": "Soleil rayé au centre.",
+      "i18n": {
+        "en": {
+          "caption": "Striped sun in the center."
+        }
+      }
+    },
+    {
+      "seed": "horizon-2",
+      "axes": {
+        "palette": "volcan",
+        "soleil": "ciel-gauche",
+        "stries": "sans",
+        "champ": "large"
+      },
+      "caption": "Soleil plein à gauche.",
+      "i18n": {
+        "en": {
+          "caption": "Solid sun on the left."
+        }
+      }
+    },
+    {
+      "seed": "horizon-3",
+      "axes": {
+        "palette": "papier-japon",
+        "soleil": "ciel-droite",
+        "stries": "larges",
+        "champ": "serre"
+      },
+      "caption": "Champ serré, stries larges.",
+      "i18n": {
+        "en": {
+          "caption": "Tight field, wide stripes."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,441 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests Labo — panneau Générateur</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+import { runInFrame } from './harness.js';
+import { validateGenerator, translatableTexts } from '../../js/generator.js';
+import { VisualSeed } from '../../js/VisualSeed.js';
+
+const DRAFT_KEY = 'visualseed:draft-generator';
+localStorage.removeItem(DRAFT_KEY);
+// Interface en français, quelle que soit la langue du navigateur de test
+localStorage.setItem('visualseed:locale', 'fr');
+const draft = () => JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null');
+
+runInFrame('../../lab.html', async ({ w, d, ok, wait }) => {
+    const $ = id => d.getElementById(id);
+    const panel = () => $('gen-body');
+    const q = sel => panel().querySelector(sel);
+    const fire = (el, type) => el.dispatchEvent(new w.Event(type, { bubbles: true }));
+    const click = sel => q(sel).click();
+    const type = (sel, value) => { const el = q(sel); el.value = value; fire(el, 'input'); };
+    const opened = [];
+    w.open = url => opened.push(url);
+    const step = 350;
+
+    await wait(1500);
+    click('[data-action="start"]'); await wait(step);
+    ok('générateur démarré, base nommée', draft()?.layers?.[0]?.id === 'fond');
+    ok('générateur démarré dans la langue de l\'interface', draft()?.lang === 'fr', draft()?.lang);
+    ok('statut : édition de la base', /Base/.test(q('#gen-status').textContent));
+
+    type('[data-field="new-axis-label"]', 'Palette');
+    click('[data-action="add-axis"]'); await wait(step);
+    ok('axe à variantes créé', draft().axes.palette?.label === 'Palette');
+
+    type('[data-field="new-value"][data-axis="palette"]', 'nuit');
+    click('[data-action="add-value"][data-axis="palette"]'); await wait(step);
+    ok('édition de la valeur nuit', /Palette = nuit/.test(q('#gen-status').textContent));
+    ok('bandeau sur l\'image : valeur éditée', /Palette = nuit/.test($('gen-mode-badge').textContent) && !$('gen-mode-badge').hidden);
+    $('p-palette').value = 'nuit'; fire($('p-palette'), 'change'); await wait(step);
+    ok('variante enregistrée comme patch', draft().axes.palette.patches.nuit?.fond?.palette === 'nuit', JSON.stringify(draft().axes.palette.patches));
+    ok('la palette n\'est plus masquée par une couleur de fond', $('p-bg').value === '' && draft().axes.palette.patches.nuit.fond.backgroundColor === null,
+        JSON.stringify(draft().axes.palette.patches.nuit.fond));
+    ok('la base n\'est pas modifiée', draft().layers[0].palette === undefined);
+
+    click('[data-action="edit-base"]'); await wait(step);
+    ok('retour à la base dans le Labo', $('p-palette').value === 'none');
+
+    type('[data-field="new-value"][data-axis="palette"]', 'aube');
+    click('[data-action="add-value"][data-axis="palette"]'); await wait(step);
+    ok('nouvelle valeur : message « réglez maintenant l\'image »', /Valeur « aube » créée à partir de la base/.test(q('#gen-status').textContent));
+    ok('nouvelle valeur : marquée identique à la base avant réglage',
+        /identique à la base/.test(q('[data-action="edit-value"][data-value="aube"]').textContent));
+    $('p-palette').value = 'aube'; fire($('p-palette'), 'change'); await wait(step);
+    ok('après réglage : la valeur n\'est plus identique à la base',
+        !/identique à la base/.test(q('[data-action="edit-value"][data-value="aube"]').textContent));
+    ok('deuxième valeur capturée', draft().axes.palette.patches.aube?.fond?.palette === 'aube');
+
+    q('[data-action="edit-value"][data-value="nuit"]').click(); await wait(step);
+    ok('rouvrir une valeur recharge sa variante', $('p-palette').value === 'nuit');
+
+    type('[data-field="new-axis-label"]', 'Densité');
+    click('[data-action="add-range-axis"]'); await wait(step);
+    const dens = draft().axes['densite'];
+    ok('axe continu créé sur la densité', dens?.range && dens.targets[0].path === 'density', JSON.stringify(dens));
+
+    // --- Axes prêts à l'emploi ---
+    const recipe = (key, layer) => {
+        q('[data-field="recipe"]').value = key;
+        if (layer) q('[data-field="recipe-layer"]').value = layer;
+        click('[data-action="add-recipe"]');
+    };
+    recipe('palette-sombres'); await wait(step);
+    const pal = Object.values(draft().axes).find(a => a.label === 'Palette' && Object.keys(a.values).length > 2);
+    const darkCount = Object.values(VisualSeed.PALETTES).filter(p => VisualSeed.paletteTone(p) === 'dark').length;
+    ok(`recette palettes sombres : ${darkCount} valeurs`, pal && Object.keys(pal.values).length === darkCount, pal && Object.keys(pal.values).join(','));
+    recipe('densite'); await wait(step);
+    ok('recette densité : axe continu', Object.values(draft().axes).some(a => a.range && a.targets?.[0]?.path === 'density' && a.label === 'Densité'));
+    // Étape 5 : les erreurs de saisie s'affichent sous leur champ (plus d'alert)
+    const axesBeforeRecipe = JSON.stringify(draft().axes);
+    recipe('presence-calque', 'fond'); await wait(step);
+    const layerSelect = q('[data-field="recipe-layer"]');
+    ok('recette de calque refusée sur la base : rien n\'est ajouté', JSON.stringify(draft().axes) === axesBeforeRecipe);
+    ok('erreur sous « Calque visé », reliée, focus sur le menu', $('gen-recipe-error')?.textContent === 'Cette recette porte sur un calque superposé : choisissez un autre calque que la base.'
+        && layerSelect.getAttribute('aria-invalid') === 'true' && layerSelect.getAttribute('aria-describedby') === 'gen-recipe-error' && d.activeElement === layerSelect
+        && layerSelect.value === 'fond', `${$('gen-recipe-error')?.textContent} / ${d.activeElement?.outerHTML.slice(0, 60)}`);
+    layerSelect.value = 'fond'; fire(layerSelect, 'change'); await wait(100);
+    ok('menu changé : l\'erreur s\'efface', !$('gen-recipe-error') && !layerSelect.hasAttribute('aria-invalid') && !layerSelect.hasAttribute('aria-describedby'));
+    type('[data-field="new-value"][data-axis="palette"]', 'nuit');
+    click('[data-action="add-value"][data-axis="palette"]'); await wait(step);
+    const newValue = q('[data-field="new-value"][data-axis="palette"]');
+    const valueError = d.getElementById(newValue.getAttribute('aria-describedby') ?? '');
+    ok('valeur existante : erreur sous le champ, reliée, focus, saisie gardée', valueError?.textContent === 'La valeur « nuit » existe déjà.' && valueError.classList.contains('field-error')
+        && newValue.getAttribute('aria-invalid') === 'true' && d.activeElement === newValue && newValue.value === 'nuit' && Object.keys(draft().axes.palette.values).length === 2,
+        `${valueError?.textContent} / ${d.activeElement?.outerHTML.slice(0, 60)}`);
+    type('[data-field="new-value"][data-axis="palette"]', 'nuit2'); await wait(50);
+    ok('saisie suivante : l\'erreur s\'efface', !valueError.isConnected && !newValue.hasAttribute('aria-invalid') && d.activeElement === newValue);
+    type('[data-field="new-value"][data-axis="palette"]', '');
+    const jadeBtn = [...panel().querySelectorAll('[data-action="edit-value"]')].find(b => b.dataset.value === 'jade');
+    jadeBtn.click(); await wait(step);
+    ok('valeur de recette éditable : palette jade chargée', $('p-palette').value === 'jade' && $('p-bg').value === '');
+    q('[data-action="edit-value"][data-axis="palette"][data-value="nuit"]').click(); await wait(step);
+
+    // --- Aperçu en direct de l'axe ---
+    const preview = $('axis-preview');
+    const thumbs = () => [...preview.querySelectorAll('figure')];
+    ok('aperçu visible, suit l\'axe édité', !preview.hidden && preview.querySelector('select').value === 'palette');
+    ok('aperçu : base + une vignette par valeur', thumbs().length === 3 && thumbs()[0].dataset.base === '1', thumbs().map(f => f.querySelector('figcaption').textContent).join(','));
+    ok('aperçu : valeur éditée mise en évidence', thumbs().find(f => f.classList.contains('editing'))?.dataset.value === 'nuit');
+    const bgOf = f => { const c = f.querySelector('canvas'); return [...c.getContext('2d').getImageData(2, 2, 1, 1).data].slice(0, 3).join(','); };
+    ok('aperçu : les palettes donnent des fonds différents', bgOf(thumbs()[1]) !== bgOf(thumbs()[2]), `${bgOf(thumbs()[1])} / ${bgOf(thumbs()[2])}`);
+    const before = bgOf(thumbs()[1]);
+    $('p-bg').value = '#ff0000'; fire($('p-bg'), 'input');
+    // La bande se redessine peu après la retouche : on l'attend, 3 s au plus (machine chargée)
+    for (let i = 0; i < 60 && bgOf(preview.querySelector('figure[data-value="nuit"]')) !== '255,0,0'; i++) await wait(50);
+    ok('aperçu mis à jour en direct après une retouche', bgOf(preview.querySelector('figure[data-value="nuit"]')) === '255,0,0' && before !== '255,0,0');
+    $('p-bg').value = ''; fire($('p-bg'), 'input'); await wait(step);
+    preview.querySelector('figure[data-value="aube"]').click(); await wait(step);
+    ok('clic sur une vignette : ouvre la valeur', /Palette = aube/.test($('gen-mode-badge').textContent) && $('p-palette').value === 'aube');
+    preview.querySelector('select').value = 'densite'; fire(preview.querySelector('select'), 'change'); await wait(step);
+    ok('aperçu d\'un axe continu', thumbs().length === 5 && !thumbs().some(f => f.dataset.base));
+    const last = thumbs()[4];
+    const target = Number(last.dataset.value);
+    last.click(); await wait(step + 300);
+    ok('axe continu : un clic affiche la valeur dans l\'image principale',
+        Number($('p-density').value) === target && /Base/.test($('gen-mode-badge').textContent), `densité ${$('p-density').value} / ${target}`);
+    ok('axe continu : la vignette affichée est mise en évidence',
+        preview.querySelector('figure.editing')?.dataset.value === String(target));
+    ok('axe continu : message explicatif', /tirée entre/.test(q('#gen-status').textContent));
+    ok('l\'onglet « Aperçu de l\'axe » est au premier plan', $('tab-axis').getAttribute('aria-selected') === 'true' && !$('axis-preview').hidden && $('json-panel').hidden);
+    const right = $('panel-right').getBoundingClientRect();
+    ok('la bande n\'élargit pas la zone d\'image (colonne de droite visible)', right.right <= w.innerWidth + 1 && right.width >= 280, `${Math.round(right.right)} / ${w.innerWidth}`);
+    q('[data-action="edit-value"][data-axis="palette"][data-value="nuit"]').click(); await wait(step);
+
+    // Vitrine : composée dans la vue « Combinaison » (étape 4 ; tests détaillés : lab-combination.test.html)
+    click('[data-action="add-showcase"]'); await wait(step);
+    ok('vitrine : rien n\'est ajouté hors de la vue « Combinaison »', draft().showcase.length === 0);
+    click('[data-action="edit-combination"]'); await wait(step);
+    ok('vue « Combinaison » depuis la valeur nuit : nuit choisie pour son axe', q('select[data-field="combo"][data-axis="palette"]')?.value === 'nuit' && /Combinaison/.test($('gen-mode-badge').textContent));
+    click('[data-action="add-showcase"]'); await wait(step);
+    const shot = draft().showcase[0];
+    ok('vitrine : image ajoutée avec les valeurs de la combinaison', shot?.axes?.palette === 'nuit' && Object.keys(shot.axes).length === Object.keys(draft().axes).length, JSON.stringify(shot));
+    ok('vitrine : ajout annoncé', $('lab-announce').textContent === 'Image 1 ajoutée à la vitrine.' && $('lab-announce').getAttribute('aria-live') === 'polite', $('lab-announce').textContent);
+
+    // Étiquettes des champs générés (axes à variantes et continus, vitrine, aperçu) : RGAA 11
+    const generated = [...panel().querySelectorAll('input, select, textarea'), ...preview.querySelectorAll('select')];
+    const named = el => el.labels.length > 0 || el.getAttribute('aria-label')?.trim() || d.getElementById(el.getAttribute('aria-labelledby') ?? '');
+    const unnamed = generated.filter(el => !named(el)).map(el => el.dataset.field || el.outerHTML.slice(0, 60));
+    ok(`panneau : chaque champ a une étiquette (${generated.length} champs)`, generated.length > 40 && unnamed.length === 0, unnamed.join(' | '));
+    const orphans = [...panel().querySelectorAll('label'), ...preview.querySelectorAll('label')].filter(l => !l.htmlFor || d.getElementById(l.htmlFor) !== l.control);
+    ok('panneau : étiquettes reliées par for / id', orphans.length === 0, orphans.map(l => l.textContent).join(' | '));
+    const crosses = [...panel().querySelectorAll('button.gen-x')];
+    ok('boutons « × » : nom explicite', crosses.length > 5 && crosses.every(b => /^(Supprimer|Retirer) /.test(b.getAttribute('aria-label') ?? '')), crosses.map(b => b.getAttribute('aria-label')).slice(0, 3).join(' | '));
+    ok('poids d\'une valeur : nom explicite', /^Poids du tirage de « (nuit|Nuit) »$/.test(q('[data-field="weight"][data-axis="palette"][data-value="nuit"]').getAttribute('aria-label')));
+
+    // --- Traductions : fenêtre « Traductions EN » ---
+    type('[data-field="caption"][data-index="0"]', 'Nuit étoilée');
+    recipe('disposition'); await wait(step);
+    const texts = translatableTexts(draft());
+    const m = texts.length;
+    const trButton = () => q('[data-action="translations"]');
+    const shown = () => trButton().querySelector('[aria-hidden]').textContent;
+    // Valeurs de l'axe de palette créé par la recette : déjà traduites (noms des palettes), pas à saisir
+    const darkAxis = Object.entries(draft().axes).find(([, a]) => a.label === 'Palette' && Object.keys(a.values).length > 2)[0];
+    ok(`bouton « Traductions EN · 0/${m} » (palettes exclues)`, shown() === `Traductions EN · 0/${m}` && !texts.some(e => e.path[1] === darkAxis && e.path[2] === 'values')
+        && texts.some(e => e.path.join('|') === 'axes|disposition|values|spirale'), `${shown()} · ${darkAxis}`);
+    ok('bouton : nom explicite', trButton().querySelector('.sr-only').textContent === `Traductions en anglais : 0 texte traduit sur ${m}` && trButton().getAttribute('aria-haspopup') === 'dialog');
+    trButton().click(); await wait(step);
+    const dlg = $('gen-translations');
+    ok('fenêtre modale, nommée par son titre, décrite par son aide', dlg.open && dlg.matches(':modal') && d.getElementById(dlg.getAttribute('aria-labelledby'))?.textContent === 'Traductions en anglais'
+        && /^Le texte original reste la référence/.test(d.getElementById(dlg.getAttribute('aria-describedby'))?.textContent));
+    ok('focus dans la fenêtre', dlg.contains(d.activeElement) && d.activeElement.matches('[data-tr]'));
+    const fields = [...dlg.querySelectorAll('[data-tr]')];
+    ok(`une ligne par texte (${m}), chaque champ relié à son étiquette`, fields.length === m && fields.every(f => f.labels.length === 1 && f.labels[0].htmlFor === f.id),
+        fields.filter(f => f.labels.length !== 1).map(f => f.id).join());
+    ok('colonnes : originaux en lang="fr", traductions en lang="en"', fields.every(f => f.lang === 'en')
+        && [...dlg.querySelectorAll('.gen-tr-original')].every(s => s.lang === 'fr') && [...dlg.querySelectorAll('thead th')].map(th => th.textContent).join() === 'Original (français),Traduction (anglais)');
+    const field = path => fields[texts.findIndex(e => e.path.join('|') === path.join('|'))];
+    ok('étiquette d\'une valeur : nature, axe et original', field(['axes', 'disposition', 'values', 'spirale']).labels[0].textContent.replace(/\s+/g, ' ').trim() === 'Valeur de l\'axe « Disposition » spirale',
+        field(['axes', 'disposition', 'values', 'spirale']).labels[0].textContent);
+    const typeIn = (el, value) => { el.value = value; fire(el, 'input'); fire(el, 'change'); };
+    typeIn(field(['title']), 'Starry generator');
+    typeIn(field(['axes', 'disposition', 'values', 'spirale']), 'spiral');
+    typeIn(field(['showcase', 0, 'caption']), 'Starry night');
+    await wait(step);
+    ok('traductions écrites dans le brouillon', draft().i18n?.en?.title === 'Starry generator' && draft().axes.disposition.i18n?.en?.values?.spirale === 'spiral'
+        && draft().showcase[0].i18n?.en?.caption === 'Starry night', JSON.stringify(draft().i18n));
+    ok('compteurs à jour : fenêtre et bouton', $('gen-tr-progress').textContent === `3 textes traduits sur ${m}` && shown() === `Traductions EN · 3/${m}`, `${$('gen-tr-progress').textContent} / ${shown()}`);
+    typeIn(field(['title']), '   ');
+    await wait(step);
+    ok('traduction vide : non écrite dans le JSON', draft().i18n === undefined && shown() === `Traductions EN · 2/${m}`, JSON.stringify(draft().i18n));
+    ok('brouillon valide avec ses traductions', validateGenerator(draft()).length === 0, validateGenerator(draft()).join(' | '));
+    dlg.querySelector('[data-tr-close]').click(); await wait(step);
+    const focused = () => d.activeElement?.outerHTML.slice(0, 80) ?? 'aucun';
+    ok('fermeture : focus rendu au bouton', !dlg.open && d.activeElement === trButton(), focused());
+    if (typeof dlg.requestClose === 'function') {
+        trButton().click(); await wait(step);
+        dlg.requestClose(); await wait(step); // comme Échap
+        ok('Échap : fermeture et focus rendu au bouton', !dlg.open && d.activeElement === trButton(), focused());
+    }
+    q('[data-action="remove-value"][data-axis="disposition"][data-value="spirale"]').click(); await wait(step);
+    ok('valeur supprimée : sa traduction aussi', draft().axes.disposition.values.spirale === undefined && draft().axes.disposition.i18n === undefined
+        && validateGenerator(draft()).length === 0, JSON.stringify(draft().axes.disposition.i18n));
+
+    ok('brouillon valide', validateGenerator(draft()).length === 0, validateGenerator(draft()).join(' | '));
+    ok('statut : générateur valide', /Générateur valide/.test(q('#gen-status').textContent));
+
+    click('[data-action="preview"]'); await wait(100);
+    ok('aperçu : ouvre la galerie du brouillon', opened.includes('index.html?draft=1'), opened.join(','));
+
+    // Ajouter un calque dans une variante est signalé (il doit d'abord exister dans la base)
+    q('[data-action="edit-value"][data-axis="palette"][data-value="nuit"]').click(); await wait(step);
+    $('add-layer').click(); await wait(step);
+    ok('calque ajouté dans une variante : avertissement', /ajouté/.test(q('#gen-status').textContent));
+
+    // Ordre des calques : verrouillé sur une valeur d'axe (les variantes n'enregistrent pas l'ordre)
+    const up = $('move-layer-up'), down = $('move-layer-down');
+    const disabled = btn => btn.getAttribute('aria-disabled') === 'true';
+    ok('valeur d\'axe : monter et descendre désactivés, avec la raison', disabled(up) && disabled(down) && !$('layers-order-locked').hidden);
+    click('[data-action="edit-base"]'); await wait(step);
+    ok('base : la raison du verrou disparaît', $('layers-order-locked').hidden);
+    $('add-layer').click(); await wait(step);
+    $('add-layer').click(); await wait(step);
+    const ids = () => draft().layers.map(l => l.id);
+    const start = ids();
+    const axesBefore = JSON.stringify(draft().axes);
+    ok('base : le dernier calque ajouté peut descendre', start.length >= 3 && !disabled(down) && disabled(up), start.join(','));
+    down.click(); await wait(step);
+    const moved = [...start.slice(0, -2), start.at(-1), start.at(-2)];
+    ok('base : nouvel ordre enregistré dans le générateur', ids().join(',') === moved.join(','), ids().join(','));
+    ok('base : axes et variantes inchangés', JSON.stringify(draft().axes) === axesBefore);
+    click('[data-action="edit-free"]'); await wait(step);
+    ok('mode libre : l\'ordre se change de nouveau', !disabled(up) && $('layers-order-locked').hidden);
+
+    // Export de l'image : en mode Générateur, le fichier porte l'identifiant du générateur
+    const downloads = [];
+    w.HTMLAnchorElement.prototype.click = function () {
+        if (this.download) downloads.push(this.download);
+    };
+    click('[data-action="edit-base"]'); await wait(step);
+    $('export-image').click(); await wait(step);
+    $('export-format').value = 'lab'; $('export-format').dispatchEvent(new w.Event('change'));
+    $('export-png').checked = true; $('export-png').dispatchEvent(new w.Event('change'));
+    $('export-download').click();
+    for (let i = 0; i < 200 && !downloads.length; i++) await wait(50);
+    const seed = $('p-seed').value;
+    ok('export en mode Générateur : <identifiant du générateur>-<graine>-<l>x<h>.png', downloads[0]?.startsWith(`${draft().id}-`) && downloads[0].endsWith(`-${$('p-canvas-width').value}x${$('p-canvas-height').value}.png`)
+        && downloads[0].includes(seed.replace(/[^\p{L}\p{N}_.]+/gu, '-')), downloads[0]);
+    $('export-close').click();
+    localStorage.removeItem('visualseed:lab-export');
+
+    // --- Publier : une seule fenêtre pour les quatre issues (étape 5) ---
+    const modal = $('lab-dialog');
+    const dlgText = () => modal.textContent.replace(/\s+/g, ' ').trim();
+    const cancelDialog = () => modal.dispatchEvent(new w.Event('cancel', { cancelable: true }));
+    const dialogButton = label => [...modal.querySelectorAll('button')].find(b => b.textContent === label);
+    const publishBtn = () => q('[data-action="publish"]');
+    type('[data-field="new-axis-label"]', 'Vide');
+    click('[data-action="add-axis"]'); await wait(step);
+    ok('validation annoncée quand elle change (axe sans valeur)', $('lab-announce').textContent === q('#gen-status .gen-warn').textContent && /^2 points à régler : axe "vide" : aucune valeur/.test($('lab-announce').textContent), $('lab-announce').textContent);
+    publishBtn().click(); await wait(step);
+    ok('publier, points à corriger : fenêtre modale nommée par son titre, liste décrite', modal.open && modal.matches(':modal') && $('lab-dialog-title').textContent === `Publier « ${draft().title} »`
+        && modal.querySelectorAll('ul li').length === validateGenerator(draft()).length && dlgText().includes('À corriger avant la publication :')
+        && d.getElementById(modal.getAttribute('aria-describedby'))?.contains(modal.querySelector('ul')), dlgText());
+    ok('publier : focus sur « Fermer »', d.activeElement === dialogButton('Fermer'), d.activeElement?.outerHTML.slice(0, 60));
+    dialogButton('Fermer').click(); await wait(step);
+    ok('« Fermer » : focus rendu au bouton « Publier »', !modal.open && d.activeElement === publishBtn());
+    click('[data-action="remove-axis"][data-axis="vide"]'); await wait(step);
+    ok('axe vide supprimé : suppression et validation annoncées ensemble', $('lab-announce').textContent === 'Axe « Vide » supprimé. Ctrl+Z pour l\'annuler. Générateur valide.', $('lab-announce').textContent);
+    // Réponses du serveur simulées : la page de test ne doit rien écrire dans generators/
+    const realFetch = w.fetch.bind(w);
+    let reply = null;
+    w.fetch = (url, opts) => (String(url).includes('api/generators') ? Promise.resolve(reply()) : realFetch(url, opts));
+    const answer = (status, body) => () => new w.Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+    reply = () => new w.Response('', { status: 404 });
+    downloads.length = 0;
+    publishBtn().click(); await wait(step);
+    ok('sans serveur : commande à lancer, JSON téléchargé et nommé', modal.open && modal.querySelector('code')?.textContent === 'node tools/serve.mjs'
+        && downloads[0] === `${draft().id}.json` && dlgText().includes(`JSON téléchargé : ${draft().id}.json`), `${downloads.join()} / ${dlgText()}`);
+    cancelDialog(); await wait(step);
+    ok('Échap : fenêtre fermée, focus rendu au bouton « Publier »', !modal.open && d.activeElement === publishBtn());
+    // GitHub Pages et les serveurs statiques refusent un POST (405) : même issue que sans serveur
+    reply = () => new w.Response('', { status: 405 });
+    downloads.length = 0;
+    publishBtn().click(); await wait(step);
+    ok('site statique (405) : JSON téléchargé', modal.open && downloads[0] === `${draft().id}.json` && dlgText().includes(`JSON téléchargé : ${draft().id}.json`), `${downloads.join()} / ${dlgText()}`);
+    cancelDialog(); await wait(step);
+    reply = answer(422, { ok: false, issues: ['premier point', 'second point'] });
+    publishBtn().click(); await wait(step);
+    ok('publication refusée : liste des points', [...modal.querySelectorAll('li')].map(li => li.textContent).join('|') === 'premier point|second point' && dlgText().includes('Publication refusée :'), dlgText());
+    cancelDialog(); await wait(step);
+    reply = answer(200, { ok: true, created: true, path: `generators/${draft().id}.json` });
+    publishBtn().click(); await wait(step);
+    const galleryLink = modal.querySelector('a');
+    ok('publié : chemin, lien « Ouvrir la galerie (nouvel onglet) », focus sur le lien', dlgText().includes(`Publié dans generators/${draft().id}.json (nouvelle galerie).`)
+        && galleryLink?.getAttribute('href') === `index.html?gen=${draft().id}` && galleryLink.target === '_blank' && galleryLink.textContent === 'Ouvrir la galerie (nouvel onglet)'
+        && d.activeElement === galleryLink && !!dialogButton('Fermer'), dlgText());
+    cancelDialog(); await wait(step);
+    w.fetch = realFetch;
+
+    // --- Annuler / Rétablir en mode Générateur (étape 3) ---
+    const undoBtn = $('history-undo'), redoBtn = $('history-redo');
+    const off = btn => btn.getAttribute('aria-disabled') === 'true';
+    const press = (key, shift = false) => {
+        const e = new w.KeyboardEvent('keydown', { key: shift ? key.toUpperCase() : key, ctrlKey: true, shiftKey: shift, bubbles: true, cancelable: true });
+        d.body.dispatchEvent(e);
+        return e.defaultPrevented;
+    };
+    const group = 750; // retouches regroupées : 500 ms sans nouvelle retouche, plus une marge
+    const badge = () => $('gen-mode-badge').textContent;
+
+    // Retouche d'une valeur : son patch revient, la valeur est rouverte
+    q('[data-action="edit-value"][data-axis="palette"][data-value="nuit"]').click(); await wait(step);
+    const nuitBefore = JSON.stringify(draft().axes.palette.patches.nuit);
+    const baseDensity = draft().layers[0].density;
+    $('p-density').value = 77; fire($('p-density'), 'input'); await wait(group);
+    ok('valeur « nuit » retouchée : densité dans son patch', draft().axes.palette.patches.nuit.fond?.density === 77, JSON.stringify(draft().axes.palette.patches.nuit));
+    click('[data-action="edit-base"]'); await wait(step);
+    press('z'); await wait(step);
+    ok('Ctrl+Z : patch de « nuit » revenu, la valeur est rouverte', JSON.stringify(draft().axes.palette.patches.nuit) === nuitBefore && /Palette = nuit/.test(badge())
+        && $('p-palette').value === 'nuit' && $('p-density').value !== '77', `${badge()} / ${JSON.stringify(draft().axes.palette.patches.nuit)}`);
+    ok('la base n\'a pas bougé', draft().layers[0].density === baseDensity);
+    press('y'); await wait(step);
+    ok('Ctrl+Y : retouche de « nuit » rétablie', draft().axes.palette.patches.nuit.fond?.density === 77 && /Palette = nuit/.test(badge()) && $('p-density').value === '77');
+
+    // Retouche de trait sur une valeur d'axe (étape 6) : dans son patch, la base n'en a pas
+    $('p-line-width').value = '2.5'; fire($('p-line-width'), 'input'); await wait(group);
+    ok('épaisseur retouchée sur « nuit » : dans son patch, pas dans la base', draft().axes.palette.patches.nuit.fond?.lineWidth === 2.5 && !('lineWidth' in draft().layers[0])
+        && /Palette = nuit/.test(badge()), JSON.stringify(draft().axes.palette.patches.nuit));
+    click('[data-action="edit-base"]'); await wait(step);
+    ok('base rouverte : champ d\'épaisseur vide', $('p-line-width').value === '' && /Base/.test(badge()), $('p-line-width').value);
+    click('[data-action="edit-value"][data-axis="palette"][data-value="nuit"]'); await wait(step);
+    ok('« nuit » rouverte : épaisseur 2,5 affichée', $('p-line-width').value === '2.5' && /Palette = nuit/.test(badge()), $('p-line-width').value);
+
+    // Ajout d'un axe
+    type('[data-field="new-axis-label"]', 'Humeur');
+    click('[data-action="add-axis"]'); await wait(step);
+    ok('axe « Humeur » ajouté', !!draft().axes.humeur);
+    press('z'); await wait(step);
+    ok('ajout d\'axe annulé : l\'axe quitte le générateur et le panneau', !draft().axes.humeur && !q('[data-axis="humeur"]'));
+    press('y'); await wait(step);
+    ok('ajout d\'axe rétabli', !!draft().axes.humeur && !!q('[data-field="axis-label"][data-axis="humeur"]'));
+    // Le panneau est redessiné à chaque restauration : le focus revient sur le même bouton, une
+    // saisie pas encore validée (nom d'un nouvel axe) reste
+    type('[data-field="new-axis-label"]', 'Brouillon');
+    q('[data-action="add-axis"]').focus();
+    q('[data-action="add-axis"]').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true })); await wait(step);
+    ok('Ctrl+Z depuis un bouton du panneau : le focus reste sur ce bouton', !draft().axes.humeur && d.activeElement?.dataset.action === 'add-axis', d.activeElement?.outerHTML.slice(0, 80));
+    ok('Ctrl+Z : le nom d\'axe en cours de saisie reste', q('[data-field="new-axis-label"]').value === 'Brouillon');
+    press('y'); await wait(step);
+    type('[data-field="new-axis-label"]', '');
+
+    // Supprimer un axe : sans confirmation ; mention visible, annonce ; Ctrl+Z le rétablit (étape 5)
+    click('[data-action="remove-axis"][data-axis="humeur"]'); await wait(step);
+    ok('axe supprimé sans fenêtre, mention visible', !draft().axes.humeur && !modal.open && q('#gen-status .gen-notice')?.textContent === 'Axe « Humeur » supprimé. Ctrl+Z pour l\'annuler.', q('#gen-status').textContent);
+    ok('suppression annoncée', $('lab-announce').textContent.startsWith('Axe « Humeur » supprimé. Ctrl+Z pour l\'annuler.'), $('lab-announce').textContent);
+    press('z'); await wait(step);
+    ok('Ctrl+Z : l\'axe revient', !!draft().axes.humeur && !!q('[data-field="axis-label"][data-axis="humeur"]'));
+
+    // Textes du générateur : une saisie est un seul pas
+    const title = draft().title;
+    type('[data-field="title"]', 'Titre A'); await wait(100);
+    type('[data-field="title"]', 'Titre AB'); await wait(group);
+    ok('titre saisi : enregistré', draft().title === 'Titre AB');
+    undoBtn.click(); await wait(step);
+    ok('« Annuler » : le titre d\'avant la saisie revient, dans le champ aussi', draft().title === title && q('[data-field="title"]').value === title, `${draft().title} / ${title}`);
+
+    // Fermer, reprendre le brouillon, démarrer : l'historique repart de zéro ; fenêtres (étape 5)
+    const closeGenerator = async () => {
+        click('[data-action="close"]'); await wait(step);
+        dialogButton('Fermer le générateur').click(); await wait(step);
+    };
+    ok('avant la fermeture : des retouches à annuler', !off(undoBtn));
+    click('[data-action="close"]'); await wait(step);
+    ok('fermer : fenêtre de confirmation modale, nommée et décrite', modal.open && modal.matches(':modal') && $('lab-dialog-title').textContent === `Fermer le générateur « ${draft().title} » ?`
+        && /« Reprendre le brouillon » le rouvre/.test(d.getElementById(modal.getAttribute('aria-describedby'))?.textContent) && dlgText().includes('L\'historique Annuler / Rétablir sera vidé.'), dlgText());
+    ok('fermer : focus sur « Continuer l\'édition »', d.activeElement === dialogButton('Continuer l\'édition'), d.activeElement?.outerHTML.slice(0, 60));
+    ok('fenêtre ouverte : Ctrl+Z laissé de côté', !press('z'));
+    cancelDialog(); await wait(step);
+    ok('Échap : le générateur reste ouvert, focus rendu à « Fermer »', !modal.open && !off(undoBtn) && d.activeElement === q('[data-action="close"]'), d.activeElement?.outerHTML.slice(0, 60));
+    click('[data-action="close"]'); await wait(step);
+    dialogButton('Continuer l\'édition').click(); await wait(step);
+    ok('« Continuer l\'édition » : le générateur reste ouvert', !modal.open && !!q('[data-action="close"]'));
+    await closeGenerator();
+    ok('fermer le générateur : historique vidé', off(undoBtn) && off(redoBtn) && !!q('[data-action="start"]'));
+    ok('fermé : focus sur « Reprendre le brouillon », annonce', d.activeElement === q('[data-action="open-draft"]') && $('lab-announce').textContent === 'Générateur fermé. « Reprendre le brouillon » le rouvre.', $('lab-announce').textContent);
+    press('z'); await wait(step);
+    ok('Ctrl+Z après la fermeture : « Rien à annuler », le générateur reste fermé', $('history-status').textContent === 'Rien à annuler' && !!q('[data-action="start"]'), $('history-status').textContent);
+    $('p-density').value = 15; fire($('p-density'), 'input'); await wait(group);
+    ok('retouche hors générateur : Annuler actif', !off(undoBtn));
+    click('[data-action="open-draft"]'); await wait(step);
+    ok('reprendre le brouillon : sans fenêtre, historique vidé', !modal.open && off(undoBtn) && off(redoBtn) && /Base/.test(badge()));
+    $('p-density').value = 16; fire($('p-density'), 'input'); await wait(group);
+    await closeGenerator();
+    $('p-density').value = 15; fire($('p-density'), 'input'); await wait(group);
+    // Le brouillon a des retouches : « Démarrer » demande avant de le remplacer
+    const kept = localStorage.getItem(DRAFT_KEY);
+    click('[data-action="start"]'); await wait(step);
+    ok('démarrer, brouillon retouché : fenêtre « Remplacer le brouillon ? », focus sur « Garder le brouillon »', modal.open && $('lab-dialog-title').textContent === 'Remplacer le brouillon ?'
+        && dlgText().includes(`Le brouillon « ${JSON.parse(kept).title} » contient des retouches enregistrées seulement dans ce navigateur.`)
+        && dlgText().includes('Démarrer un nouveau générateur le remplace.')
+        && d.activeElement === dialogButton('Garder le brouillon'), dlgText());
+    cancelDialog(); await wait(step);
+    ok('Échap : rien ne démarre, brouillon intact, focus rendu', !modal.open && localStorage.getItem(DRAFT_KEY) === kept && d.activeElement === q('[data-action="start"]'));
+    click('[data-action="start"]'); await wait(step);
+    dialogButton('Remplacer le brouillon').click(); await wait(step);
+    ok('démarrer un générateur : historique vidé, image actuelle reprise', !modal.open && off(undoBtn) && off(redoBtn) && draft().layers[0].density === 15);
+    await closeGenerator();
+    click('[data-action="start"]'); await wait(step);
+    ok('brouillon sans retouche : « Démarrer » ne demande rien', !modal.open && !!q('[data-action="close"]'));
+
+    // Ouvrir une galerie publiée : introuvable (erreur sous le menu), puis brouillon retouché ou non
+    await closeGenerator();
+    q('[data-field="published"]').append(Object.assign(d.createElement('option'), { value: 'introuvable-xyz', textContent: 'introuvable-xyz' }));
+    q('[data-field="published"]').value = 'introuvable-xyz';
+    click('[data-action="open-published"]'); await wait(step);
+    const pub = q('[data-field="published"]');
+    ok('galerie introuvable : erreur sous le menu, reliée, annoncée, focus', $('gen-open-error')?.textContent === 'Générateur « introuvable-xyz » introuvable.'
+        && pub.getAttribute('aria-invalid') === 'true' && pub.getAttribute('aria-describedby') === 'gen-open-error' && d.activeElement === pub
+        && $('lab-announce').textContent === 'Générateur « introuvable-xyz » introuvable.' && !modal.open, `${$('gen-open-error')?.textContent} / ${$('lab-announce').textContent}`);
+    pub.value = 'manifesto'; fire(pub, 'change'); await wait(50);
+    ok('menu changé : l\'erreur s\'efface', !$('gen-open-error') && !pub.hasAttribute('aria-invalid'));
+    click('[data-action="open-published"]'); await wait(1500);
+    ok('brouillon sans retouche : Manifesto s\'ouvre sans fenêtre', !modal.open && draft()?.id === 'manifesto');
+    const density = draft().layers[0].density;
+    $('p-density').value = 9; fire($('p-density'), 'input'); await wait(group);
+    await closeGenerator();
+    q('[data-field="published"]').value = 'manifesto';
+    click('[data-action="open-published"]'); await wait(1500);
+    ok('brouillon retouché : « Ouvrir « Manifesto » le remplace. »', modal.open && dlgText().includes('Le brouillon « Manifesto » contient des retouches') && dlgText().includes('Ouvrir « Manifesto » le remplace.'), dlgText());
+    dialogButton('Remplacer le brouillon').click(); await wait(1500);
+    ok('remplacé : Manifesto rouvert tel que publié', !modal.open && draft()?.id === 'manifesto' && draft().layers[0].density === density, `${draft()?.layers?.[0]?.density} / ${density}`);
+    await closeGenerator();
+    q('[data-field="published"]').value = 'manifesto';
+    click('[data-action="open-published"]'); await wait(1500);
+    ok('rouvrir une galerie sans retouche : pas de fenêtre', !modal.open && draft()?.id === 'manifesto');
+});
+</script>
+</body>

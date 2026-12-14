@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests sécurité du Labo</title>
+<body>
+<pre id="out">en cours</pre>
+<script type="module">
+import { runInFrame } from './harness.js';
+import { toPatchForm } from '../../js/generator.js';
+
+// Brouillon de générateur piégé (faille F1 du 20 novembre 2026) :
+// poids, bornes, pas et nombre d'échantillons en chaînes contenant du HTML, textes d'auteur
+// piégés, clé __proto__ dans un patch. Ouvert par « Reprendre le brouillon ».
+localStorage.setItem('visualseed:locale', 'fr');
+const DRAFT = 'visualseed:draft-generator';
+const previous = localStorage.getItem(DRAFT);
+const html = what => `1"><img data-probe="${what}" src="data:,">`;
+const gen = toPatchForm(await (await fetch('../../generators/skyline.json')).json());
+const [axis] = Object.keys(gen.axes);
+const [value] = Object.keys(gen.axes[axis].values);
+gen.axes[axis].values[value] = html('poids');
+gen.axes[axis].label = `Axe <img data-probe="label" src="data:,">`;
+gen.title = `Titre <img data-probe="titre" src="data:,">`;
+gen.axes[axis].patches[value] = JSON.parse(`{"${gen.layers[0].id}": {"__proto__": {"pollueLabo": 1}}}`);
+gen.axes.continu = {
+    label: 'Continu',
+    range: { min: html('min'), max: 1, step: html('pas') },
+    samples: html('echantillons'),
+    targets: [{ layer: gen.layers[0].id, path: 'density' }],
+};
+gen.showcase = [{ seed: `<img data-probe="graine" src="data:,">`, caption: html('legende') }];
+localStorage.setItem(DRAFT, JSON.stringify(gen));
+localStorage.removeItem('visualseed:draft-opened');
+
+runInFrame('../../lab.html', async ({ w, d, ok, wait }) => {
+    for (let t = 0; t < 50 && !d.querySelector('[data-action="open-draft"]'); t++) await wait(100);
+    d.querySelector('[data-action="open-draft"]').click();
+    for (let t = 0; t < 30 && !d.querySelector('[data-field="weight"]'); t++) await wait(100);
+    ok('brouillon piégé ouvert', !!d.querySelector('[data-field="weight"]'));
+    const injected = [...d.querySelectorAll('img[data-probe]')].map(i => i.dataset.probe);
+    ok('aucun élément injecté dans le Labo', injected.length === 0, injected.join(', '));
+    // La vue « Combinaison » et la bande d'aperçu construisent aussi du HTML
+    d.querySelector('[data-action="edit-combination"]').click();
+    await wait(600);
+    const injectedCombo = [...d.querySelectorAll('img[data-probe]')].map(i => i.dataset.probe);
+    ok('vue « Combinaison » : aucun élément injecté', injectedCombo.length === 0, injectedCombo.join(', '));
+    ok('aucune pollution de prototype', !('pollueLabo' in {}) && !('pollueLabo' in w.Object.prototype));
+    const status = d.getElementById('gen-status')?.textContent ?? '';
+    ok('validation : la clé interdite est signalée', status.includes('clé interdite axes.'), status.slice(0, 200));
+    ok('texte d’auteur affiché tel quel, en texte', d.querySelector('[data-field="title"]')?.value.startsWith('Titre <img'));
+
+    // Axe A1 : si une faille comme F1 revenait (une valeur insérée sans esc() dans un gabarit
+    // du panneau), la politique de sécurité du contenu empêcherait le script de s'exécuter
+    const blocked = [];
+    d.addEventListener('securitypolicyviolation', e => blocked.push(e.effectiveDirective));
+    const panel = d.querySelector('[data-field="weight"]').closest('section, div');
+    panel.insertAdjacentHTML('beforeend', '<img alt="" src="/__absent__.png" onerror="window.pollueScript = 1">');
+    for (let t = 0; t < 30 && !blocked.length; t++) await wait(50);
+    await wait(200);
+    ok('attribut onerror injecté dans le panneau : non exécuté (script-src)', w.pollueScript === undefined && blocked.includes('script-src-attr'), blocked.join());
+});
+
+// Le brouillon de l'utilisateur de la machine de test est rendu tel qu'il était
+const watch = setInterval(() => {
+    if (document.getElementById('out').textContent === 'en cours') return;
+    clearInterval(watch);
+    if (previous === null) localStorage.removeItem(DRAFT);
+    else localStorage.setItem(DRAFT, previous);
+}, 100);
+</script>
+</body>

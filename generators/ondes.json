@@ -1,0 +1,329 @@
+{
+  "id": "ondes",
+  "title": "Ondes",
+  "description": "Cercles concentriques autour d'une ou deux sources, qui interfèrent.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Waves",
+      "description": "Concentric circles around one or two sources, interfering with each other."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "ocean": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#04161f"
+      },
+      "glacier": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#eef5f9"
+      },
+      "nuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#07070d"
+      },
+      "sable": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f4ead5"
+      },
+      "jade": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#0d1f1a"
+      },
+      "lavande": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f3effa"
+      },
+      "monochrome": {
+        "blend": "multiply",
+        "shade": "multiply",
+        "bg": "#f5f5f5"
+      },
+      "minuit": {
+        "blend": "screen",
+        "shade": "multiply",
+        "bg": "#070b1a"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "ocean": 10,
+        "glacier": 10,
+        "nuit": 10,
+        "sable": 10,
+        "jade": 10,
+        "lavande": 10,
+        "monochrome": 10,
+        "minuit": 10
+      }
+    },
+    "densite": {
+      "label": "Densité",
+      "i18n": {
+        "en": {
+          "label": "Density"
+        }
+      },
+      "range": {
+        "min": 6,
+        "max": 20,
+        "step": 2
+      },
+      "samples": 5
+    },
+    "source": {
+      "label": "Source",
+      "values": {
+        "centre": 10,
+        "nombre-d-or": 10,
+        "tiers": 10,
+        "coin": 10
+      },
+      "description": "Où naissent les ondes.",
+      "i18n": {
+        "en": {
+          "label": "Source",
+          "description": "Where the waves start.",
+          "values": {
+            "centre": "center",
+            "nombre-d-or": "golden ratio",
+            "tiers": "thirds",
+            "coin": "corner"
+          }
+        }
+      }
+    },
+    "portee": {
+      "label": "Portée",
+      "values": {
+        "proche": 10,
+        "lointaine": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Range",
+          "values": {
+            "proche": "near",
+            "lointaine": "far"
+          }
+        }
+      }
+    },
+    "trait": {
+      "label": "Trait",
+      "values": {
+        "fin": 10,
+        "appuye": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Stroke",
+          "values": {
+            "fin": "thin",
+            "appuye": "heavy"
+          }
+        }
+      }
+    },
+    "interference": {
+      "label": "Interférence",
+      "values": {
+        "une-source": 40,
+        "deux-sources": 60
+      },
+      "i18n": {
+        "en": {
+          "label": "Interference",
+          "values": {
+            "une-source": "one source",
+            "deux-sources": "two sources"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "source",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "source",
+          "map": {
+            "centre": "center",
+            "nombre-d-or": "golden",
+            "tiers": "thirds",
+            "coin": "corner"
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 40,
+          "foregroundUsage": 45
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "portee",
+        "map": {
+          "proche": {
+            "small": 1,
+            "medium": 2,
+            "large": 3
+          },
+          "lointaine": {
+            "small": 1.5,
+            "medium": 3.5,
+            "large": 6
+          }
+        }
+      },
+      "lineWidth": {
+        "$axis": "trait",
+        "map": {
+          "fin": 1,
+          "appuye": 2.5
+        }
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      }
+    },
+    {
+      "id": "seconde",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": "thirds",
+        "scale": 0
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 40,
+          "foregroundUsage": 45
+        }
+      },
+      "sizeMultipliers": {
+        "$axis": "portee",
+        "map": {
+          "proche": {
+            "small": 1,
+            "medium": 2,
+            "large": 3
+          },
+          "lointaine": {
+            "small": 1.5,
+            "medium": 3.5,
+            "large": 6
+          }
+        }
+      },
+      "lineWidth": {
+        "$axis": "trait",
+        "map": {
+          "fin": 1,
+          "appuye": 2.5
+        }
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": true
+      },
+      "presence": {
+        "$axis": "interference",
+        "map": {
+          "une-source": 0
+        },
+        "default": 100
+      },
+      "compositeOperation": {
+        "$axis": "palette",
+        "from": "ton",
+        "field": "blend"
+      }
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "ondes-1",
+      "axes": {
+        "palette": "ocean"
+      },
+      "caption": "Palette « ocean ».",
+      "i18n": {
+        "en": {
+          "caption": "Ocean palette."
+        }
+      }
+    },
+    {
+      "seed": "ondes-2",
+      "axes": {
+        "palette": "sable"
+      },
+      "caption": "Palette « sable ».",
+      "i18n": {
+        "en": {
+          "caption": "Sand palette."
+        }
+      }
+    },
+    {
+      "seed": "ondes-3",
+      "axes": {
+        "palette": "monochrome"
+      },
+      "caption": "Palette « monochrome ».",
+      "i18n": {
+        "en": {
+          "caption": "Monochrome palette."
+        }
+      }
+    }
+  ]
+}

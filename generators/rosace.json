@@ -1,0 +1,485 @@
+{
+  "id": "rosace",
+  "title": "Rosace",
+  "description": "Une rosace de cathédrale : verres colorés autour d'un centre, sertis de plombs rayonnants et circulaires.",
+  "lang": "fr",
+  "i18n": {
+    "en": {
+      "title": "Rose Window",
+      "description": "A cathedral rose window: colored glass around a center, set in radiating and circular leading."
+    }
+  },
+  "engineVersion": 2,
+  "defs": {
+    "ton": {
+      "cerise": {
+        "blend": "screen",
+        "bg": "#2a0a12"
+      },
+      "emeraude": {
+        "blend": "screen",
+        "bg": "#04150f"
+      },
+      "abysse": {
+        "blend": "screen",
+        "bg": "#020c1b"
+      },
+      "volcan": {
+        "blend": "screen",
+        "bg": "#160b0b"
+      },
+      "synthwave": {
+        "blend": "screen",
+        "bg": "#1a0933"
+      },
+      "bauhaus": {
+        "blend": "multiply",
+        "bg": "#f2f0e6"
+      },
+      "lavande": {
+        "blend": "multiply",
+        "bg": "#f3effa"
+      }
+    }
+  },
+  "axes": {
+    "palette": {
+      "label": "Palette",
+      "i18n": {
+        "en": {
+          "label": "Palette"
+        }
+      },
+      "values": {
+        "cerise": 10,
+        "emeraude": 10,
+        "abysse": 10,
+        "volcan": 10,
+        "synthwave": 10,
+        "bauhaus": 10,
+        "lavande": 10
+      }
+    },
+    "centre": {
+      "label": "Centre",
+      "values": {
+        "centre": 70,
+        "haut": 30
+      },
+      "i18n": {
+        "en": {
+          "label": "Center",
+          "values": {
+            "centre": "center",
+            "haut": "top"
+          }
+        }
+      }
+    },
+    "symetrie": {
+      "label": "Symétrie",
+      "i18n": {
+        "en": {
+          "label": "Symmetry"
+        }
+      },
+      "values": {
+        "8": 10,
+        "12": 10,
+        "16": 10
+      }
+    },
+    "densite": {
+      "label": "Verres",
+      "i18n": {
+        "en": {
+          "label": "Panes"
+        }
+      },
+      "range": {
+        "min": 20,
+        "max": 50,
+        "step": 10
+      },
+      "samples": 4
+    },
+    "plomb": {
+      "label": "Plomb",
+      "values": {
+        "fin": 10,
+        "epais": 10
+      },
+      "i18n": {
+        "en": {
+          "label": "Leading",
+          "values": {
+            "fin": "thin",
+            "epais": "thick"
+          }
+        }
+      }
+    },
+    "lumiere": {
+      "label": "Lumière",
+      "values": {
+        "sombre": 35,
+        "traversante": 65
+      },
+      "i18n": {
+        "en": {
+          "label": "Light",
+          "values": {
+            "sombre": "dark",
+            "traversante": "backlit"
+          }
+        }
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "verre",
+      "palette": {
+        "$axis": "palette"
+      },
+      "density": {
+        "$axis": "densite"
+      },
+      "layoutModes": {
+        "phyllotaxy": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "centre",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "haut": {
+              "x": 0.5,
+              "y": 0.28
+            }
+          }
+        },
+        "scale": 0.95
+      },
+      "rotationMode": "fixed",
+      "rotationAngles": {
+        "$axis": "symetrie",
+        "map": {
+          "8": [
+            0,
+            45,
+            90,
+            135,
+            180,
+            225,
+            270,
+            315
+          ],
+          "12": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330
+          ],
+          "16": [
+            0,
+            22.5,
+            45,
+            67.5,
+            90,
+            112.5,
+            135,
+            157.5,
+            180,
+            202.5,
+            225,
+            247.5,
+            270,
+            292.5,
+            315,
+            337.5
+          ]
+        }
+      },
+      "shapes": {
+        "polygons": {
+          "usage": 1,
+          "sizeSmall": 20,
+          "sizeMedium": 60,
+          "sizeLarge": 20,
+          "jitter": 0.3,
+          "accentUsage": 40,
+          "foregroundUsage": 35
+        }
+      },
+      "sizeMultipliers": {
+        "small": 0.6,
+        "medium": 0.9,
+        "large": 1.2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": false
+      }
+    },
+    {
+      "id": "plomb-rayons",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "centre",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "haut": {
+              "x": 0.5,
+              "y": 0.28
+            }
+          }
+        },
+        "scale": 0
+      },
+      "rotationMode": "fixed",
+      "shapes": {
+        "lines": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 30,
+          "sizeLarge": 70,
+          "accentUsage": 45,
+          "foregroundUsage": 40
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 6,
+        "large": 8
+      },
+      "lineWidth": {
+        "$axis": "plomb",
+        "map": {
+          "fin": 3,
+          "epais": 6
+        }
+      },
+      "styles": {
+        "fill": true,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "accentColor": "#111111",
+      "foregroundColor": "#111111",
+      "baseColor": "#111111",
+      "density": 4,
+      "rotationAngles": {
+        "$axis": "symetrie",
+        "map": {
+          "8": [
+            0,
+            45,
+            90,
+            135,
+            180,
+            225,
+            270,
+            315
+          ],
+          "12": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330
+          ],
+          "16": [
+            0,
+            22.5,
+            45,
+            67.5,
+            90,
+            112.5,
+            135,
+            157.5,
+            180,
+            202.5,
+            225,
+            247.5,
+            270,
+            292.5,
+            315,
+            337.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "plomb-cercles",
+      "palette": {
+        "$axis": "palette"
+      },
+      "layoutModes": {
+        "random": 100
+      },
+      "layoutTransform": {
+        "origin": {
+          "$axis": "centre",
+          "map": {
+            "centre": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "haut": {
+              "x": 0.5,
+              "y": 0.28
+            }
+          }
+        },
+        "scale": 0
+      },
+      "shapes": {
+        "circles": {
+          "usage": 1,
+          "sizeSmall": 33,
+          "sizeMedium": 34,
+          "sizeLarge": 33,
+          "accentUsage": 40,
+          "foregroundUsage": 45
+        }
+      },
+      "sizeMultipliers": {
+        "small": 1.5,
+        "medium": 3,
+        "large": 4.5
+      },
+      "lineWidth": {
+        "$axis": "plomb",
+        "map": {
+          "fin": 3,
+          "epais": 6
+        }
+      },
+      "styles": {
+        "fill": false,
+        "outline": true,
+        "shadow": false,
+        "opacity": false
+      },
+      "accentColor": "#111111",
+      "foregroundColor": "#111111",
+      "baseColor": "#111111",
+      "density": 1.2
+    },
+    {
+      "id": "lumiere",
+      "palette": {
+        "$axis": "palette"
+      },
+      "presence": {
+        "$axis": "lumiere",
+        "map": {
+          "sombre": 0
+        },
+        "default": 100
+      },
+      "density": 1,
+      "layoutModes": {
+        "swarm-small": 100
+      },
+      "shapes": {
+        "blob": {
+          "usage": 1,
+          "sizeSmall": 0,
+          "sizeMedium": 40,
+          "sizeLarge": 60,
+          "accentUsage": 0,
+          "foregroundUsage": 100
+        }
+      },
+      "sizeMultipliers": {
+        "medium": 1.5,
+        "large": 2.2
+      },
+      "styles": {
+        "fill": true,
+        "outline": false,
+        "shadow": false,
+        "opacity": true
+      },
+      "compositeOperation": "screen",
+      "layerOpacity": 0.3
+    }
+  ],
+  "showcase": [
+    {
+      "seed": "rosace-1",
+      "axes": {
+        "palette": "cerise",
+        "symetrie": 12,
+        "lumiere": "traversante",
+        "centre": "centre"
+      },
+      "caption": "Rosace d'ordre 12, lumière traversante.",
+      "i18n": {
+        "en": {
+          "caption": "Order-12 rose window, backlit."
+        }
+      }
+    },
+    {
+      "seed": "rosace-2",
+      "axes": {
+        "palette": "volcan",
+        "symetrie": 8,
+        "plomb": "epais",
+        "centre": "centre"
+      },
+      "caption": "Ordre 8, plombs épais.",
+      "i18n": {
+        "en": {
+          "caption": "Order 8, thick leading."
+        }
+      }
+    },
+    {
+      "seed": "rosace-3",
+      "axes": {
+        "palette": "lavande",
+        "symetrie": 16,
+        "centre": "haut"
+      },
+      "caption": "Ordre 16 dans le haut de la verrière.",
+      "i18n": {
+        "en": {
+          "caption": "Order 16 at the top of the window."
+        }
+      }
+    }
+  ]
+}
