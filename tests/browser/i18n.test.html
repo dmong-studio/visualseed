@@ -106,18 +106,21 @@ const pages = [
         ok('Constellation : description d\'axe traduite', text(breathing?.querySelector('small')).endsWith('· Shape size follows a halo, a wave or a cloud.'), text(breathing?.querySelector('small')));
         const captions = [...d.querySelectorAll('.showcase figcaption b')];
         ok('Constellation : légendes de la vitrine traduites, sans lang', captions.map(text).join('|') === constellation.showcase.map(s => s.i18n.en.caption).join('|') && captions.every(b => !b.hasAttribute('lang')), captions.map(text).join('|'));
-        ok('Constellation : alternative des images traduite', layout[2]?.closest('figure').querySelector('canvas').getAttribute('aria-label').includes('Layout: spiral'),
-            layout[2]?.closest('figure').querySelector('canvas').getAttribute('aria-label'));
+        ok('Constellation : nom des vignettes traduit', layout[2]?.closest('figure').querySelector('button').getAttribute('aria-label') === 'Enlarge: Layout: spiral',
+            layout[2]?.closest('figure').querySelector('button').getAttribute('aria-label'));
         const values = Object.keys(constellation.axes.palette.values);
         const row = anatomyRow(d, 'Palette');
         ok('Constellation : palettes traduites dans l\'anatomie', row.map(text).join() === values.map(v => en.palettes[v]).join(), row.map(text).join());
         ok('Constellation : noms de palettes traduits sans lang', row.length > 0 && row.every(b => !b.hasAttribute('lang')));
         const meta = [...d.querySelectorAll('h3.axis-title')].find(h => text(h.querySelector('span')) === 'Palette')?.querySelector('small');
         ok('Constellation : nombre de valeurs en anglais', text(meta).startsWith(`${values.length} values`), text(meta));
-        const canvases = [...d.querySelectorAll('.showcase canvas, .anat canvas, .explore canvas')];
-        ok('images : role="img" et alternative', canvases.length > 30 && canvases.every(c => c.getAttribute('role') === 'img' && c.getAttribute('aria-label')?.startsWith('Constellation — seed ')), canvases.length);
-        const alt = row[0]?.closest('figure').querySelector('canvas').getAttribute('aria-label') ?? '';
-        ok('images : alternative avec la palette traduite', alt.includes(`Palette: ${en.palettes[values[0]]}`), alt);
+        const buttons = [...d.querySelectorAll('.showcase .zoom-btn, .anat .zoom-btn, .explore .zoom-btn')];
+        ok('vignettes : boutons nommés en anglais, images masquées', buttons.length > 30
+            && buttons.every(b => b.getAttribute('aria-label')?.startsWith('Enlarge: ') && b.querySelector('canvas').getAttribute('aria-hidden') === 'true'), buttons.length);
+        const explored = d.querySelector('.explore .zoom-btn').getAttribute('aria-label');
+        ok('exploration : nom en anglais, titre et graine', explored === 'Enlarge: Constellation — seed constellation-0', explored);
+        const alt = row[0]?.closest('figure').querySelector('button').getAttribute('aria-label') ?? '';
+        ok('vignette : nom avec la palette traduite', alt === `Enlarge: Palette: ${en.palettes[values[0]]}`, alt);
         // Valeurs d'axes sous les images de l'exploration : noms lisibles, traduits, sans identifiants
         const lines = [...d.querySelectorAll('.explore figcaption .axes-line')];
         const line = text(lines[0]);
@@ -128,7 +131,8 @@ const pages = [
         ok('exploration : info-bulle lisible en anglais', tip.startsWith('seed constellation-0 — Palette: ') && !tip.includes('='), tip);
         row[0].closest('figure').click(); await wait(300);
         const zoom = d.getElementById('zoom');
-        ok('agrandissement : fenêtre nommée, image décrite avec son format', zoom.open && zoom.getAttribute('aria-label') === 'Enlarged image' && d.getElementById('zoom-canvas').getAttribute('aria-label') === `${alt} — 1200 × 750 pixels`, d.getElementById('zoom-canvas').getAttribute('aria-label'));
+        ok('agrandissement : fenêtre nommée, image décrite avec son format', zoom.open && zoom.getAttribute('aria-label') === 'Enlarged image' && /^Constellation — seed .+ — 1200 × 750 pixels$/.test(d.getElementById('zoom-canvas').getAttribute('aria-label'))
+            && d.getElementById('zoom-canvas').getAttribute('aria-label').includes(`Palette: ${en.palettes[values[0]]}`), d.getElementById('zoom-canvas').getAttribute('aria-label'));
         const info = text(d.getElementById('zoom-info'));
         ok('agrandissement : valeurs d\'axes lisibles en anglais', info.includes(` · Palette: ${en.palettes[values[0]]} · `) && info.includes('Layout: ') && !info.includes('=') && info.endsWith('1200 × 750 px'), info);
         ok('agrandissement : textes en anglais', text(d.getElementById('zoom-info')).startsWith('seed ') && text(d.getElementById('zoom-close')) === 'Close'

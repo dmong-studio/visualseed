@@ -16,7 +16,7 @@ In VisualSeed, the compatibility contract covers the **images** as well as the c
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-MM-DD
+## [1.0.0] - 2026-12-15
 
 First public release, under the MIT License.
 
@@ -49,10 +49,11 @@ First public release, under the MIT License.
 - Demo page (`demo.html`): default covers, blog headers, a consistent series, image of
   the day, how it works, each with its code.
 - English and French interface on every page.
-- Accessibility: audited against RGAA 4.1.2 (WCAG 2.1 AA) before release. Skip link,
-  the same navigation on every page, keyboard access to every image and layer, the Lab's
-  areas stacked below 1,000 px, with a Layers · Image · Settings bar and touch-sized
-  controls on phones and tablets. Known limits are listed in the README.
+- Accessibility, taken into account with RGAA 4.1.2 (WCAG 2.1) as a reference, without a
+  formal audit: skip link, the same navigation on every page, keyboard access to every
+  image and layer, the Lab's areas stacked below 1,000 px, with a Layers · Image · Settings
+  bar and touch-sized controls on phones and tablets. Known limits are listed in the
+  README; accessibility will keep improving in later releases.
 - Local development server (`npm start`) that can publish a generator from the Lab.
 - Node and browser test suites, including a blank-image check of every gallery and an
   SVG-to-canvas fidelity check, and an accessibility check with axe-core.

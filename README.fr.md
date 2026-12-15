@@ -264,14 +264,16 @@ Les tests navigateur rendent la planche de **chaque** galerie et vérifient qu'a
 
 ## Accessibilité
 
-Le site vise le niveau AA du [RGAA 4.1.2](https://accessibilite.numerique.gouv.fr/) (WCAG 2.1 AA). Un audit de la liste des galeries, des pages de galerie, de l'agrandissement, de la démonstration et du Labo a été fait le 14 décembre 2026, et ses corrections sont en place : lien « Aller au contenu » en tête de chaque page, même navigation sur les trois pages, images à agrandir sous forme de boutons, focus rendu après chaque fenêtre, contrastes des champs, langue de chaque texte de l'auteur.
+L'accessibilité a été prise en compte pendant le développement, avec le [RGAA 4.1.2](https://accessibilite.numerique.gouv.fr/) (WCAG 2.1) comme repère. Ce n'est pas un audit officiel, et le site ne revendique aucun niveau de conformité. Ce qui est en place : lien « Aller au contenu » en tête de chaque page, même navigation sur les trois pages, images à agrandir sous forme de boutons, focus rendu après chaque fenêtre, contrastes des champs, langue de chaque texte de l'auteur.
+
+L'accessibilité continuera d'être améliorée au fil des versions ; vos retours y aideront.
 
 Limites connues :
 
 - le Labo est pensé pour un écran d'ordinateur ; sous 1 000 pixels de large, ses zones s'empilent ;
 - l'alternative d'une image est écrite dans la langue de l'interface : une graine ou un nom dans une autre langue y est lu avec la prononciation de l'interface ;
-- le site n'a pas encore été essayé avec un lecteur d'écran ;
-- les pages d'outils (`tools/planche.html`, `tools/couvertures.html`, `tools/palettes.html`) sont des outils d'auteur, hors de l'audit.
+- le site a été essayé avec le lecteur d'écran NVDA par son auteur seulement, pas encore par des personnes qui s'en servent au quotidien ;
+- les pages d'outils (`tools/planche.html`, `tools/couvertures.html`, `tools/palettes.html`) sont des outils d'auteur, qui n'ont pas été vérifiés.
 
 Pour signaler un problème d'accessibilité, ouvrez une issue en précisant la page, le navigateur et, le cas échéant, l'aide technique utilisée.
 

@@ -286,6 +286,27 @@ export function describeImage(gen, seed, axes) {
     return parts.length ? t('card.alt', params) : t('card.altNoAxes', params);
 }
 
+/**
+ * Nom court d'une vignette cliquable, après « Agrandir : » : ce que la vignette montre déjà à
+ * l'écran (« Disposition : spirale » dans l'anatomie, la légende dans la vitrine), sinon
+ * titre et graine. Les valeurs d'axes n'y sont pas : décision de l'auteur du 15 décembre,
+ * après un passage avec NVDA (trop longues à écouter à chaque image). Elles restent lisibles
+ * sous les images de l'exploration et dans l'agrandissement.
+ */
+function cardOpenName(gen, seed, axes, { captionAxis, showcase }) {
+    if (captionAxis !== undefined)
+        return t('card.axisValue', {
+            label: axisLabelText(gen, captionAxis).text,
+            value: axisValueText(gen, captionAxis, axes[captionAxis]).text,
+        });
+    if (showcase !== undefined) {
+        const caption = generatorText(gen, ['showcase', showcase, 'caption']).text;
+        if (caption) return caption;
+    }
+    const title = generatorText(gen, ['title']).text || (gen.id ?? '');
+    return t('card.altNoAxes', { title, seed });
+}
+
 /** Pose un texte d'auteur { text, lang } dans un élément, marqué de sa langue (RGAA 8.7). */
 export function showAuthorText(node, { text, lang }, fallback = '') {
     node.textContent = text || fallback;
@@ -322,6 +343,8 @@ export function authorText(tag, gen, path, fallback = '') {
  *   size [w, h], onClick(info)
  *   decorative   l'image est ignorée des lecteurs d'écran (un texte voisin la nomme déjà) ;
  *                sinon role="img" et une alternative : titre, graine, valeurs d'axes
+ * Avec onClick, l'image est dans un bouton au nom court (voir cardOpenName), et le bouton
+ * remplace l'image pour les lecteurs d'écran.
  */
 export function renderCard(
     container,
@@ -346,19 +369,24 @@ export function renderCard(
         const summary = technical ? axesSummary(axes) : axesText(gen, axes);
         f.title = t('card.tooltip', { seed, axes: summary });
     });
-    if (decorative) canvas.setAttribute('aria-hidden', 'true');
+    if (decorative || onClick) canvas.setAttribute('aria-hidden', 'true');
     else {
         canvas.setAttribute('role', 'img');
         bindI18n(canvas, c => c.setAttribute('aria-label', describeImage(gen, seed, axes)));
     }
     if (onClick) {
         // Image cliquable : un vrai bouton (Entrée et Espace, annoncé comme tel ; RGAA 7.1),
-        // nommé « Agrandir : » suivi de l'alternative de l'image
+        // nommé « Agrandir : » suivi d'un nom court (cardOpenName)
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'zoom-btn';
         bindI18n(button, b =>
-            b.setAttribute('aria-label', t('card.open', { image: describeImage(gen, seed, axes) }))
+            b.setAttribute(
+                'aria-label',
+                t('card.open', {
+                    image: cardOpenName(gen, seed, axes, { captionAxis, showcase }),
+                })
+            )
         );
         button.append(canvas);
         fig.append(button);

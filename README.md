@@ -200,14 +200,16 @@ The browser tests draw a control sheet for **every** gallery and check that no i
 
 ## Accessibility
 
-The site aims at level AA of [RGAA 4.1.2](https://accessibilite.numerique.gouv.fr/), the French accessibility standard based on WCAG 2.1 AA. The gallery list, the gallery pages, the enlarged view, the demo and the Lab were audited on 14 December 2026, and the fixes are in place: a "Skip to content" link at the top of every page, the same navigation on the three pages, images to enlarge as buttons, focus returned after every dialog, field contrast, language of each author text.
+Accessibility was taken into account during development, with [RGAA 4.1.2](https://accessibilite.numerique.gouv.fr/), the French accessibility standard based on WCAG 2.1, as a reference. This is not a formal audit, and the site does not claim any conformance level. What is in place: a "Skip to content" link at the top of every page, the same navigation on the three pages, images to enlarge as buttons, focus returned after every dialog, field contrast, language of each author text.
+
+Accessibility will keep improving in later releases; your feedback will help.
 
 Known limits:
 
 - the Lab is designed for a computer screen; below 1,000 px wide, its areas stack;
 - an image's text alternative is written in the interface language: a seed or a name in another language is read with the interface's pronunciation;
-- the site has not yet been tried with a screen reader;
-- the tool pages (`tools/planche.html`, `tools/couvertures.html`, `tools/palettes.html`) are author tools, outside the audit.
+- the site has been tried with the NVDA screen reader by its author only, not yet by people who use one every day;
+- the tool pages (`tools/planche.html`, `tools/couvertures.html`, `tools/palettes.html`) are author tools and have not been checked.
 
 To report an accessibility problem, open an issue with the page, the browser and, if relevant, the assistive technology you use.
 

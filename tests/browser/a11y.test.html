@@ -88,8 +88,17 @@ try {
         d.querySelectorAll('ul.chips > li').length === 7 && !!d.querySelector('ul.showcase > li > figure') && !!d.querySelector('ul.anat > li > figure') && d.querySelectorAll('ul.explore > li').length === 32);
     const thumb = d.querySelector('ul.anat figure');
     const button = thumb.querySelector('button.zoom-btn');
-    ok('vignette : un bouton nommé « Agrandir : » + l\'alternative (RGAA 7.1)', !!button && !thumb.hasAttribute('tabindex')
-        && button.getAttribute('aria-label') === `Agrandir : ${thumb.querySelector('canvas').getAttribute('aria-label')}`, button?.getAttribute('aria-label'));
+    const anatAxis = thumb.closest('ul.anat').previousElementSibling?.querySelector('span')?.textContent;
+    ok('vignette : un bouton au nom court « Agrandir : axe : valeur », image masquée (RGAA 7.1 ; décision du 15 décembre)', !!button && !thumb.hasAttribute('tabindex')
+        && button.getAttribute('aria-label') === `Agrandir : ${anatAxis} : ${thumb.querySelector('figcaption b').textContent}`
+        && thumb.querySelector('canvas').getAttribute('aria-hidden') === 'true', button?.getAttribute('aria-label'));
+    const shown = d.querySelector('ul.showcase figure');
+    ok('vitrine : bouton nommé « Agrandir : » + la légende visible',
+        shown.querySelector('button.zoom-btn').getAttribute('aria-label') === `Agrandir : ${shown.querySelector('figcaption b').textContent}`,
+        shown.querySelector('button.zoom-btn').getAttribute('aria-label'));
+    const explored = [...d.querySelectorAll('ul.explore button.zoom-btn')].map(b => b.getAttribute('aria-label'));
+    ok('exploration : boutons nommés titre et graine, sans les valeurs d\'axes',
+        explored.length === 32 && explored.every((name, i) => name === `Agrandir : Skyline — graine skyline-${i}`), explored[0]);
     button.focus();
     button.click();
     await wait(400);
