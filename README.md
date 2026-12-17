@@ -11,7 +11,7 @@
 
 _Each title is the seed: `pickGenerator` chooses one of the 58 galleries, which draws the cover. No image file is stored._
 
-**[Live demo](https://dmong-studio.github.io/visualseed/demo.html)** · [Galleries](https://dmong-studio.github.io/visualseed/) · [Lab](https://dmong-studio.github.io/visualseed/lab.html)
+**[Live demo](https://dmong-studio.com/visualseed/demo.html)** · [Galleries](https://dmong-studio.com/visualseed/) · [Lab](https://dmong-studio.com/visualseed/lab.html)
 
 Give VisualSeed a string (an id, a title, a URL, a date) and a generator, and it draws an image. The same string always gives the same image, on any machine, so you never have to store or upload it. The repository comes with 58 ready-made generators, each shown in its own gallery, and a Lab to create new ones without writing code.
 
@@ -123,7 +123,7 @@ The same document always gives the same image: every document records the engine
 
 ## The pages
 
-The site is static: open it locally with `npm start` (or any static server), or online on [GitHub Pages](https://dmong-studio.github.io/visualseed/).
+The site is static: open it locally with `npm start` (or any static server), or online on [GitHub Pages](https://dmong-studio.com/visualseed/).
 
 | Page | What it does |
 |---|---|

@@ -11,7 +11,7 @@
 
 _Chaque titre sert de graine : `pickGenerator` choisit l'une des 58 galeries, qui dessine la pochette. Aucun fichier image n'est stocké._
 
-**[Démonstration en ligne](https://dmong-studio.github.io/visualseed/demo.html)** · [Galeries](https://dmong-studio.github.io/visualseed/) · [Labo](https://dmong-studio.github.io/visualseed/lab.html)
+**[Démonstration en ligne](https://dmong-studio.com/visualseed/demo.html)** · [Galeries](https://dmong-studio.com/visualseed/) · [Labo](https://dmong-studio.com/visualseed/lab.html)
 
 Donnez à VisualSeed un texte (un identifiant, un titre, une adresse, une date) et un générateur : il dessine une image. Le même texte redonne toujours la même image, sur n'importe quelle machine ; il n'y a rien à enregistrer ni à téléverser. Le dépôt contient 58 générateurs prêts à l'emploi, présentés chacun dans sa galerie, et un **Labo** pour créer de nouveaux générateurs sans écrire de code.
 
